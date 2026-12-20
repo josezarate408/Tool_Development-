@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reading a score report</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'5.3', level:4, title:'Reading a score report',
+question:`A report shows a total score and four facet scores. Which differences are real, which are noise, and which are simply common?`,
+intro:`<p>Mateo's Raíces report shows a total T score of 50 and four facet T scores: Recognition 55, Help 50, Stigma resistance 60, Culture and family 36. His counselor reads it and says, "His culture score is really low, 24 points below his stigma score. That's where we should focus."</p>
+<p>Maybe. But each of those five numbers has measurement error, differences between two error-laden scores have even more, and in this district about two out of three students have at least one pair of facets 15 or more points apart. Reading a report well means asking three questions about every number and every difference: How precise is it? Is a difference this big unlikely to be error? How unusual is it?</p>`,
+goals:[`Read confidence bands around scores and percentiles`,`Test whether the difference between two scores is reliable, using the standard error of the difference`,`Distinguish statistical significance from rarity (base rates) in profile interpretation`,`Interpret composite versus part scores and avoid over-interpreting profiles`,`Write a plain-language report for a family`],
+predict:{q:`if a student's T score is 58 and the "at-risk" cut is 60, she is clearly not at risk.`, options:[`Yes, 58 is below 60`,`Not necessarily: her true score could easily be above 60`], answer:1,
+ go:`Set the reliability and the observed score, and look at where the band falls relative to the cut.`,
+ reveal:`With any realistic reliability, a score 2 points from the cut has a band that crosses the cut. The report should say "near the cut; we can't tell from this score alone which side the student is on," and decisions should use more information.`},
+lab:{type:'sem', title:'Bands around a T score', mean:50, sd:10, cut:60, cutLab:'"at-risk" cut (T = 60)', intro:`A symptom screener reported as T scores (mean 50, SD 10), with an at-risk cut at T = 60. Move the observed score and reliability. Find a case where the band straddles the cut.`},
+ideaTitle:`Three questions for every number on a report`,
+idea:`<table class="cmp"><tr><th>Question</th><th>Tool</th><th>Formula</th></tr>
+<tr><td><b>How precise is this score?</b></td><td>Confidence band from the SEM</td><td>SEM = SD√(1 − ρ<sub>xx</sub>); band = X ± z × SEM (or around the estimated true score)</td></tr>
+<tr><td><b>Is a difference between two scores reliable?</b></td><td>Standard error of the difference</td><td>SE<sub>diff</sub> = SD√(2 − ρ<sub>xx</sub> − ρ<sub>yy</sub>) for two scores on the same scale; reliable at 95% if |difference| ≥ 1.96 × SE<sub>diff</sub></td></tr>
+<tr><td><b>Is the difference unusual?</b></td><td>Base rate in the norm group</td><td>% of the norm sample with a difference this large or larger</td></tr></table>
+<p>A difference can be statistically reliable (not due to error) and still common. Base rates matter because large discrepancies among subscales are normal: the less correlated the subscales, the more often they diverge. Interpreting a common difference as meaningful is one of the most frequent errors in assessment reports.</p>
+<p>The change-score version of SE<sub>diff</sub>, the reliable change index, was covered in Chapter 3.4.</p>`,
+terms:[[`Confidence band`,`Range likely to contain the true score, based on the SEM.`],[`Standard error of the difference`,`SD of differences between two observed scores due to measurement error.`],[`Base rate`,`How often a given score or difference occurs in the norm group.`],[`Profile analysis`,`Interpreting the pattern of part scores within a person.`],[`Composite score`,`A score combining several parts; usually more reliable than any part.`],[`Ipsative interpretation`,`Comparing a person's scores with their own average rather than with the norm group.`]],
+book:[
+ {h:`Every score is a band`, level:'basic', html:`<p>A good report shows each score with its band, often as a bar on a chart. The Raíces total has α = .81, so in T units its SEM = 10√(1 − .81) ≈ 4.4 and a 95% band is about ±8.6 T points. Mateo's total of 50 means his true score is plausibly anywhere from about 41 to 59: anywhere from the 18th to the 82nd percentile. That's honest precision for a 15-item scale. Each facet (3–4 items, α ≈ .72–.74) has an SEM near 5.2 T points and a 95% band of about ±10.</p>`},
+ {h:`Bands and cut scores`, level:'basic', html:`<p>Explore how a band relates to a decision cut.</p>`, sim:'main', simTitle:`Score bands`},
+ {idea:true},
+ {h:`Mateo's profile, worked through`, level:'core', html:`<pre class="r"><code>facets &lt;- list(rec = paste0("rec", 1:3), help = paste0("help", 1:4),
+               stig = paste0("stig", 1:4), cult = paste0("cult", 1:4))
+S  &lt;- sapply(facets, function(i) rowSums(scale[i]))
+Tz &lt;- apply(S, 2, function(v) round(50 + 10 * (v - mean(v)) / sd(v)))
+sapply(facets, function(i) psych::alpha(scale[i])$total$raw_alpha)
+Tz[scale$id == "S230", ]
+mean(apply(Tz, 1, function(r) max(r) - min(r)) &gt;= 15)     <span class="cm"># base rate of a 15+ point spread</span></code></pre>
+<pre class="out">  rec  help  stig  cult
+0.730 0.739 0.723 0.743
+ rec help stig cult
+  55   50   60   36
+[1] 0.631</pre>
+<p><b>Is Stigma 60 vs Culture 36 a reliable difference?</b> SE<sub>diff</sub> = 10√(2 − .723 − .743) = 10√.534 ≈ 7.3. The 95% critical difference is 1.96 × 7.3 ≈ 14.3 T points. The observed gap of 24 exceeds it: it's unlikely to be measurement error alone.</p>
+<p><b>Is it unusual?</b> In the district, 63% of students have at least one facet pair 15 or more points apart. A gap like Mateo's is not rare. And with four facets there are six pairwise comparisons, so looking for "the" significant difference inflates false alarms.</p>
+<p><b>What can the counselor say?</b> "Mateo's score on connecting mental health to culture and family is lower than his other areas, more than measurement error would explain. Differences like this are common, so it's a lead to explore in conversation, not a finding." And remember the intended use: Raíces was built for program evaluation, not individual planning (Chapter 4.1).</p>`},
+ {h:`Composite before parts`, level:'core', html:`<p>A long tradition in school assessment interpreted subtest "scatter" and profiles (for example, specific patterns of subtests said to indicate a disability). Research has repeatedly found that such profiles add little reliable or valid information beyond the composite, because part scores are less reliable and share most of their variance with the general factor (McDermott, Fantuzzo, & Glutting, 1990; Watkins, 2000). Recommended practice: interpret the most reliable, broadest score first; interpret part scores only when they are reliable enough, differ reliably and unusually, and the difference has validity evidence for the decision at hand. The bifactor analysis in Chapter 4.4 (ω<sub>h</sub> ≈ .61) shows Raíces facets do carry some unique variance, but not enough to support confident individual facet profiles.</p>`},
+ {h:`Rewrite a report paragraph for a family`, level:'core', html:`<p>Plain language is a validity issue: a report that's misunderstood leads to misinterpretation.</p>`, sim:{type:'reveal', title:'Plain-language rewrite', key:'report_rewrite', label:'Plain-language report paragraph (5.3)', lesson:'5.3', rows:6,
+   prompt:`Rewrite this paragraph for Mateo's mother, who reads English as a second language. Keep it accurate, including the uncertainty.`,
+   material:`<div class="dlg"><div class="r"><b>Draft report</b>Mateo obtained a Raíces Total T-score of 50 (95% CI = 41–59; PR = 50), within the average range. Facet-level analysis revealed a statistically significant ipsative weakness in Culture & Family (T = 36, p &lt; .05 vs. Stigma Resistance T = 60), although discrepancies of this magnitude occur in approximately 63% of the normative sample.</div></div>`,
+   placeholder:`Mateo answered a survey about...`,
+   expert:`<p>"In October, Mateo and his classmates answered a short survey about understanding mental health and knowing where to get help. Overall, Mateo answered about like the average student in our district. Scores like this have some uncertainty; his true level could be a little higher or lower.</p><p>His answers about how family and culture connect to mental health were lower than his answers in other areas. Differences like this are common among students, and this survey is not a test of what he knows or feels. It just gives us an idea for a conversation. If you'd like, the counselor can talk with you and Mateo about how your family thinks about getting support."</p><p class="small mute">What changed: no jargon (T score, CI, ipsative, p); uncertainty kept in plain words; the base rate translated to "common"; the scale's purpose stated; an invitation instead of a label. Offer the report in the family's preferred language.</p>`, done:`Good. Clear, accurate, humble reports are part of using tests well.`}},
+ {h:`Report design and the Standards`, level:'advanced', html:`<p>The Standards (2014, Chapter 6) ask that score reports describe what the test measures and its intended uses, present scores with their precision, avoid implying more precision than exists, and help users interpret scores appropriately. Research on report design (Zenisky & Hambleton, 2012) recommends: lead with the main message in plain language; show bands graphically; define every score type in the report itself; avoid technical terms or explain them; give guidance on what to do next; and test drafts with real users (parents, teachers) before release.</p>
+<p>For groups (classes, schools), report means with confidence intervals and the number of students, suppress small cells to protect privacy, and avoid ranking schools on differences smaller than their standard errors. For the Raíces program evaluation, reports go to teachers as class-level facet profiles, which are far more reliable than individual profiles because averaging cancels error.</p>`},
+ {h:`Design your score report`, level:'core', doit:true}
+],
+doit:{title:`Your score report plan`,
+ fields:[
+ {key:'rep_who', label:'Who reads the report and what decision do they make with it?', rows:2},
+ {key:'rep_show', label:'Which scores, which bands, which comparisons will you show (and which will you leave out)?', rows:3},
+ {key:'rep_words', label:'Draft the main message sentence a reader should take away', rows:2}],
+ template:`<b>Audience and decision.</b> {{rep_who}}<br><b>Content.</b> {{rep_show}}<br><b>Main message.</b> {{rep_words}}`,
+ model:`<b>Audience:</b> teachers, deciding which unit lessons to revisit with their class. <b>Content:</b> class mean T score for the total and each facet with 95% CIs and n; district mean as a reference line; no individual student facet scores; differences between facets highlighted only when CIs don't overlap. <b>Main message:</b> "Your class's understanding of where to get help is lower than the district average; the Help lessons (3 and 4) may be worth revisiting."`},
+summary:[`Every score is a band: SEM = SD√(1 − ρ).`,`A difference between two scores is reliable when it exceeds about 1.96 × SE<sub>diff</sub>, with SE<sub>diff</sub> = SD√(2 − ρ<sub>xx</sub> − ρ<sub>yy</sub>).`,`Reliable is not the same as rare: check base rates before interpreting profiles.`,`Interpret composites before parts; part-score profiles rarely add valid information.`,`Write reports in plain language, with uncertainty, for the reader's actual decision.`],
+practice:[
+ {q:`Two subtests (T scores) each have reliability .80. The 95% critical difference is about`, o:[`12.4 points`,`17.5 points`,`6.3 points`], a:0, w:`SE<sub>diff</sub> = 10√(2 − .80 − .80) = 10 × .632 = 6.32, and 1.96 × 6.32 ≈ 12.4. (6.3 is SE<sub>diff</sub> itself, not the 95% critical difference.)`},
+ {q:`A 20-point subtest difference is statistically reliable but occurs in 40% of the norm group. This difference is`, o:[`Real but common: interpret cautiously`,`Rare and clinically meaningful`,`Measurement error`], a:0, w:`Reliability and rarity are separate questions.`},
+ {q:`A class mean is more precise than an individual score because`, o:[`Errors average out across students`,`Teachers are better raters`,`The test is longer`], a:0, w:`The SE of a mean shrinks with n.`},
+ {q:`The best first score to interpret is usually`, o:[`The broadest, most reliable composite`,`The lowest subtest`,`The most unusual item`], a:0, w:`Then parts, if warranted.`}],
+quiz:[
+ {q:`SE<sub>diff</sub> is larger than either score's SEM because`, o:[`Both scores contribute error`,`Differences are always larger`,`It uses a different SD`], a:0, w:`Error variances add.`},
+ {q:`Base rates answer the question`, o:[`How common is a difference this large?`,`Is the difference due to error?`,`Is the test valid?`], a:0, w:`They describe the norm distribution of differences.`},
+ {q:`Ipsative interpretation compares a person's scores with`, o:[`Their own average`,`The norm group`,`A cut score`], a:0, w:`Within-person comparison.`},
+ {q:`Which is NOT recommended in score reports?`, o:[`Reporting scores without precision information`,`Plain-language summaries`,`Graphical bands`], a:0, w:`The Standards ask for precision information.`}],
+defend:[
+ {q:`A colleague writes in a report: "The client's verbal and nonverbal scores differ significantly (p < .05), indicating a specific learning profile." What is missing from this interpretation?`, a:`Three things. Base rate: how often does a difference this large occur in the norm group? If common, it can't by itself indicate a "specific profile." Validity evidence: is there research showing this difference predicts or explains anything for this decision beyond the composite? Profile research suggests usually not. Multiple comparisons: how many differences were examined before finding this one? I'd report the composite with its band first, then describe the difference as reliable but (if applicable) common, and tie any interpretation to converging evidence from history, observation and other measures.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 5, "Reliability" (standard error and score interpretation) (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`American Educational Research Association, American Psychological Association, & National Council on Measurement in Education. (2014). <i>Standards for educational and psychological testing</i> (Chapter 6). AERA.`,`McDermott, P. A., Fantuzzo, J. W., & Glutting, J. J. (1990). Just say no to subtest analysis: A critique on Wechsler theory and practice. <i>Journal of Psychoeducational Assessment, 8</i>(3), 290–302.`,`Watkins, M. W. (2000). Cognitive profile analysis: A shared professional myth. <i>School Psychology Quarterly, 15</i>(4), 465–479.`,`Zenisky, A. L., & Hambleton, R. K. (2012). Developing test score reports that work: The process and best practices for effective communication. <i>Educational Measurement: Issues and Practice, 31</i>(2), 21–26.`]},
+next:['5.4 Cut scores, screening and decisions','5-4-cut-scores.html']
+});
+</script>
+</body></html>

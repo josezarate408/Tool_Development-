@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cut scores, screening and decisions</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'5.4', level:4, title:'Cut scores, screening and decisions',
+question:`Where should the line go, who decides, and what happens to the students on the wrong side of it?`,
+intro:`<p>The district is adopting a universal depression screener for 9th graders. The vendor's materials say it has "sensitivity .85 and specificity .85." A board member concludes: "So 85% of the students we flag will be depressed."</p>
+<p>That conclusion is wrong, and by a lot. If about 8% of 9th graders have clinically significant depressive symptoms, only about a third of flagged students will. Turning a continuous score into a yes/no decision introduces a new set of properties (sensitivity, specificity, predictive values) that depend on where the line is drawn and on how common the condition is. And the line itself is a human judgment, not a statistical fact.</p>`,
+goals:[`Compute sensitivity, specificity, positive and negative predictive value, and explain how base rates drive predictive values`,`Read an ROC curve and AUC, and choose a cut given the costs of each error`,`Describe standard-setting methods for criterion-referenced cut scores (Angoff, bookmark, contrasting groups)`,`Evaluate a screening program as a system, not only a test`],
+predict:{q:`with sensitivity and specificity both .85, most students flagged by the screener have the condition.`, options:[`Yes`,`It depends on how common the condition is`], answer:1,
+ go:`Set the base rate low (about 5%) and then high (about 30%), and watch the positive predictive value.`,
+ reveal:`When a condition is rare, false positives from the large unaffected group outnumber true positives from the small affected group, even with good sensitivity and specificity. Predictive values belong to the test in a particular population, not to the test alone.`},
+lab:{type:'cut', title:'Screening decisions', cond:'have clinically significant depressive symptoms', neg:'Students without significant symptoms', pos:'Students with significant symptoms', intro:`Two groups of 9th graders on a screener. Move the cut score, change how well the screener separates the groups, and change the base rate.`},
+ideaTitle:`The 2 × 2 table behind every cut score`,
+idea:`<table class="cmp"><tr><th></th><th>Has the condition</th><th>Doesn't</th></tr>
+<tr><td><b>Flagged</b></td><td>True positive (TP)</td><td>False positive (FP)</td></tr>
+<tr><td><b>Not flagged</b></td><td>False negative (FN)</td><td>True negative (TN)</td></tr></table>
+<table class="cmp"><tr><th>Index</th><th>Formula</th><th>Question it answers</th></tr>
+<tr><td>Sensitivity</td><td>TP / (TP + FN)</td><td>Of those with the condition, what share are flagged?</td></tr>
+<tr><td>Specificity</td><td>TN / (TN + FP)</td><td>Of those without it, what share are cleared?</td></tr>
+<tr><td>Positive predictive value</td><td>TP / (TP + FP)</td><td>Of those flagged, what share have it?</td></tr>
+<tr><td>Negative predictive value</td><td>TN / (TN + FN)</td><td>Of those cleared, what share don't have it?</td></tr></table>
+<p>Sensitivity and specificity are properties of the test at a cut (in a given kind of population). Predictive values depend also on the <b>base rate</b>. With base rate 8%, sensitivity .85 and specificity .85, per 1,000 students: 68 true positives, 12 missed, and 138 false positives. PPV = 68 / (68 + 138) = .33.</p>
+<p>Moving the cut trades one error for the other. Lowering it catches more true cases (sensitivity up) at the price of more false alarms (specificity down). The <b>ROC curve</b> plots sensitivity against 1 − specificity across all cuts; the <b>area under the curve</b> (AUC) is the probability that a randomly chosen person with the condition scores higher than one without it. AUC summarizes discrimination but doesn't choose the cut. That choice depends on the costs of each error and the resources for follow-up.</p>`,
+terms:[[`Cut score`,`A score that divides examinees into categories for a decision.`],[`Sensitivity`,`Proportion of true cases correctly identified.`],[`Specificity`,`Proportion of non-cases correctly cleared.`],[`Positive predictive value`,`Proportion of positive results that are true cases; depends on base rate.`],[`Base rate`,`Prevalence of the condition in the population screened.`],[`ROC curve / AUC`,`Sensitivity vs 1 − specificity across cuts; AUC summarizes discrimination.`],[`Standard setting`,`Structured judgmental procedures for setting criterion-referenced cut scores.`]],
+book:[
+ {h:`From scores to decisions`, level:'basic', html:`<p>Most of this book has treated scores as continuous. Decisions are categorical: refer or don't, pass or fail, eligible or not, proficient or not. The cut score converts one into the other, and every cut creates misclassifications. Near the cut, measurement error alone (Chapter 5.3) decides which side many students land on. So the questions are: what are the consequences of each kind of error, and what happens next for flagged students?</p>`},
+ {h:`Screening simulator`, level:'basic', html:`<p>Move the base rate between about 5% and 30% and watch PPV.</p>`, sim:'main', simTitle:`Screening decisions`},
+ {idea:true},
+ {h:`A worked example with Raíces data`, level:'core', html:`<p>To see the arithmetic on real (simulated) data, suppose someone proposed using fall Raíces scores to predict which students will see a counselor by spring (base rate 12%; AUC = .76, Chapter 4.5):</p>
+<pre class="r"><code>y &lt;- scale$counselor_ref
+for (cut in c(40, 45, 50, 55, 60)) {
+  flag &lt;- scale$total &gt;= cut
+  cat(cut, sens = mean(flag[y == 1]), spec = mean(!flag[y == 0]),
+      ppv = mean(y[flag]), flagged = mean(flag), "\n")
+}</code></pre>
+<pre class="out">cut  sens  spec  PPV  flagged  Youden J
+40   .98   .26   .15   .77     .24
+45   .86   .44   .17   .60     .30
+50   .75   .64   .22   .40     .40
+55   .54   .85   .33   .20     .39
+60   .23   .94   .32   .08     .16</pre>
+<p>Youden's J (sensitivity + specificity − 1) peaks around 50–55. But even at the best cut, two-thirds or more of flagged students don't go on to see a counselor. An AUC of .76 is respectable for research and weak for individual decisions. (And as Chapter 4.5 noted, Raíces wasn't designed for this use.)</p>`},
+ {h:`Setting criterion-referenced cut scores`, level:'core', html:`<p>When the cut defines a performance standard ("mastered the unit's knowledge targets"), there's no external criterion group, so cut scores come from structured expert judgment (Cizek & Bunch, 2007):</p>
+<table class="cmp"><tr><th>Method</th><th>What judges do</th></tr>
+<tr><td><b>Modified Angoff</b></td><td>For each item, estimate the probability that a <i>minimally competent</i> student answers correctly. Sum across items per judge; average across judges. Usually two rounds with discussion and impact data in between.</td></tr>
+<tr><td><b>Bookmark</b></td><td>Items are ordered by IRT difficulty in a booklet; judges place a bookmark where a minimally competent student would have a set probability (often .67) of success on the items before it.</td></tr>
+<tr><td><b>Contrasting groups</b></td><td>Teachers classify students as competent or not on independent evidence; the cut is placed where the two score distributions best separate.</td></tr>
+<tr><td><b>Body of work</b></td><td>Judges sort whole student work samples into categories; used for constructed-response tests.</td></tr></table>
+<p><b>Angoff, by hand.</b> Five teachers rate the 12 knowledge items. Their sums are 7.8, 8.4, 7.2, 8.1 and 7.5; the mean is 7.8, so the recommended mastery cut is 8 of 12. The SD across judges is about 0.47, so the standard error of the cut is 0.47 / √5 ≈ 0.21 points. Report this alongside the SEM of student scores near the cut.</p>
+<p>Validity evidence for a cut score is procedural (well-trained, diverse judges; clear performance level descriptors; documented rounds), internal (agreement across judges and rounds) and external (does classification agree with other evidence of mastery?). The definition of the "minimally competent" student is the heart of the process and should be written before any judging starts.</p>`},
+ {h:`Screening programs as systems`, level:'advanced', html:`<p>A screener's value depends on what follows. Questions every school screening plan must answer: Is there capacity to follow up every flagged student within days (a cut that flags 40% of students may overwhelm counselors)? Is there a second-stage assessment, so the screener's false positives are resolved quickly? Are families informed and is consent handled appropriately? Does the screener perform equivalently across language and cultural groups (Chapter 4.6), or will it over-flag some groups? What happens to students screened negative who are struggling (false negatives)?</p>
+<p>Multi-gate screening (a brief screener, then a more thorough second stage for those flagged) can raise overall PPV without missing many true cases. Because the base rate among those flagged at stage 1 is much higher, the stage-2 test's PPV rises.</p>
+<p>Cut scores should be revisited with local data. A vendor's cut, set in another population, may be too strict or too lenient here. And no cut should be applied mechanically: the Standards (2014) caution against making high-stakes decisions on a single score.</p>`},
+ {h:`Plan a decision rule`, level:'core', doit:true}
+],
+doit:{title:`Your decision rule`,
+ fields:[
+ {key:'cut_decision', label:'What decision will the cut support, and what happens to students on each side?', rows:3},
+ {key:'cut_errors', label:'Which error is worse here, false positives or false negatives? Why?', rows:2},
+ {key:'cut_method', label:'How will you set the cut (criterion data, ROC, standard setting) and check it locally?', rows:3}],
+ template:`<b>Decision.</b> {{cut_decision}}<br><b>Errors.</b> {{cut_errors}}<br><b>Method.</b> {{cut_method}}`,
+ model:`<b>Decision:</b> mastery of the unit's knowledge targets (knowledge test, 12 items); students below the cut get a short review lesson, not a grade penalty. <b>Errors:</b> false negatives (missing a student who didn't learn) are worse, because the review is low-cost; set the cut a little generously. <b>Method:</b> modified Angoff with five teachers including a bilingual teacher, two rounds, impact data between rounds; check against teacher judgments of mastery (contrasting groups) in the first year; report the SEM at the cut.`},
+summary:[`Every cut creates false positives and false negatives; moving it trades one for the other.`,`Sensitivity and specificity describe the test at a cut; predictive values depend on the base rate too.`,`With rare conditions, most positives can be false even for a good test.`,`ROC/AUC summarize discrimination; costs and capacity choose the cut.`,`Criterion-referenced cuts come from structured judgment (Angoff, bookmark, contrasting groups) and need procedural, internal and external evidence.`],
+practice:[
+ {q:`Base rate 10%, sensitivity .90, specificity .90. Per 1,000 screened, PPV is about`, o:[`.50`,`.90`,`.10`], a:0, w:`TP = 90, FP = 90; PPV = 90/180.`},
+ {q:`Lowering a cut score usually`, o:[`Increases sensitivity and decreases specificity`,`Increases both`,`Decreases both`], a:0, w:`More people are flagged.`},
+ {q:`An AUC of .50 means`, o:[`The test discriminates no better than chance`,`Perfect discrimination`,`Half the students are flagged`], a:0, w:`Random ordering.`},
+ {q:`In the Angoff method, judges estimate`, o:[`The probability a minimally competent examinee answers each item correctly`,`The average score of all students`,`Each item's discrimination`], a:0, w:`Summed and averaged to give the cut.`}],
+quiz:[
+ {q:`PPV depends on`, o:[`Sensitivity, specificity and base rate`,`Only sensitivity`,`Only the cut score`], a:0, w:`Bayes' theorem.`},
+ {q:`Youden's J is`, o:[`Sensitivity + specificity − 1`,`PPV − NPV`,`AUC × 2`], a:0, w:`One common (but cost-blind) way to choose a cut.`},
+ {q:`Multi-gate screening improves PPV mainly by`, o:[`Raising the base rate among those given the second test`,`Using longer tests`,`Lowering the cut`], a:0, w:`Stage-2 predictive values improve when prevalence is higher.`},
+ {q:`The bookmark method requires`, o:[`Items ordered by difficulty, usually from IRT`,`An external criterion group`,`Random item order`], a:0, w:`Judges place a bookmark in an ordered booklet.`}],
+defend:[
+ {q:`The board member insists: "Sensitivity and specificity are both .85, so the screener is 85% accurate and most flagged kids are depressed." Explain, with numbers, what the screener will actually do in a class of 300 9th graders if the base rate is 8%.`, a:`About 24 students have significant symptoms; the screener flags about 20 of them (85%) and misses 4. Of the 276 without, it clears about 235 and flags about 41. So about 61 students are flagged and only about a third (20/61) have significant symptoms; two-thirds are false positives. That's not a reason to abandon screening; it's a reason to plan a quick second-stage interview for all 61, to make sure the counseling team can handle that load, and to have a plan for the 4 missed students (teacher referral, self-referral).`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 6, "Item Analysis for Educational Achievement Tests" (Bikos's achievement-test chapters pair well with the standard-setting section) (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Cizek, G. J., & Bunch, M. B. (2007). <i>Standard setting: A guide to establishing and evaluating performance standards on tests</i>. Sage.`,`Glover, T. A., & Albers, C. A. (2007). Considerations for evaluating universal screening assessments. <i>Journal of School Psychology, 45</i>(2), 117–135.`,`Meehl, P. E., & Rosen, A. (1955). Antecedent probability and the efficiency of psychometric signs, patterns, or cutting scores. <i>Psychological Bulletin, 52</i>(3), 194–216.`,`Youden, W. J. (1950). Index for rating diagnostic tests. <i>Cancer, 3</i>(1), 32–35.`]},
+next:['5.5 Using tests well: ethics and consequences','5-5-uses-ethics.html']
+});
+</script>
+</body></html>

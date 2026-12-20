@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Derived scores</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'5.2', level:4, title:'Derived scores',
+question:`z, T, standard score, stanine, percentile, NCE, grade equivalent: what is each one, and which can you trust for which purpose?`,
+intro:`<p>A score report for one student lists the same performance five ways: "Standard score 85. Percentile rank 16. T = 40. Stanine 3. Grade equivalent 7.2." A parent asks which one is the real score. They all are: each is a different <b>derived score</b>, a transformation of the raw score that places it within the norm group.</p>
+<p>Each scale makes some comparisons easy and invites some mistakes. Knowing how they're built is what lets you explain a report to a family without misleading them.</p>`,
+goals:[`Compute z, T, standard scores, scaled scores, stanines, NCEs and percentile ranks from a raw score and norms`,`Explain the difference between linear and normalized (area) transformations`,`Explain why percentile ranks are unequal-interval and why that matters`,`Critique age and grade equivalents`,`Compute derived scores for Raíces in R`],
+predict:{q:`moving from the 50th to the 60th percentile takes the same raw-score gain as moving from the 89th to the 99th percentile.`, options:[`Yes, ten percentile points is ten points`,`No, it takes much more near the extremes`], answer:1,
+ go:`Enter several raw scores, including some near the mean and some in the tails, and watch how each derived score changes.`,
+ reveal:`Percentile ranks crowd together near the middle of a bell-shaped distribution and spread out in the tails. A small raw-score change near the mean moves the percentile a lot; the same change in the tail barely moves it. That's why you shouldn't average or subtract percentiles.`},
+lab:{type:'norms', title:'Score converter', mean:47, sd:8.81, raw:38, intro:`The Raíces local norms: mean 47, SD 8.81. Enter raw scores (15–75), or change the norm-group mean and SD.`},
+ideaTitle:`Every derived score is built from z`,
+idea:`<p>The <b>z score</b> expresses a raw score as distance from the norm-group mean in SD units:</p>
+<div class="math-box">z = (X − M) / SD &nbsp;&nbsp;&nbsp; derived score = new mean + new SD × z</div>
+<table class="cmp"><tr><th>Score</th><th>Mean</th><th>SD</th><th>Common use</th></tr>
+<tr><td>z</td><td>0</td><td>1</td><td>Research; the basis of all others</td></tr>
+<tr><td>T</td><td>50</td><td>10</td><td>Personality and behavior rating scales</td></tr>
+<tr><td>Standard (deviation IQ-type) score</td><td>100</td><td>15</td><td>Cognitive and achievement composites</td></tr>
+<tr><td>Scaled score</td><td>10</td><td>3</td><td>Subtests</td></tr>
+<tr><td>Normal curve equivalent (NCE)</td><td>50</td><td>21.06</td><td>U.S. program evaluation; matches percentiles at 1, 50, 99</td></tr>
+<tr><td>Stanine</td><td>5</td><td>≈ 2</td><td>Nine broad bands (each half an SD wide, except the ends)</td></tr>
+<tr><td>Percentile rank</td><td colspan="2">% of the norm group scoring lower</td><td>Communicating with families</td></tr></table>
+<p><b>Linear</b> transformations keep the shape of the raw-score distribution: if raw scores are skewed, so are T scores. <b>Normalized</b> (area) transformations first find each raw score's percentile rank, then convert it to the z with that percentile under a normal curve (z = Φ<sup>−1</sup>(PR)), forcing a normal shape. Most published cognitive tests use normalized scores; most rating scales use linear T scores. When the raw distribution is close to normal, as Raíces is, the two give nearly the same values.</p>`,
+terms:[[`Derived score`,`A transformed raw score that locates performance within a norm group.`],[`z score`,`(X − M)/SD; distance from the mean in SD units.`],[`Linear transformation`,`Rescaling that preserves distribution shape.`],[`Normalized score`,`A score obtained by converting percentile ranks to normal-curve z values.`],[`Percentile rank`,`Percentage of the norm group scoring below a given score.`],[`Stanine`,`"Standard nine": nine bands of a normalized distribution.`],[`Grade equivalent`,`The grade placement at which the median student earns a given raw score.`]],
+book:[
+ {h:`Same performance, many scales`, level:'basic', html:`<p>All derived scores answer the same question, "where does this person stand in the norm group?", on different scales. Converting among them is arithmetic once you have z. The skill is knowing which properties each scale has: equal intervals (z, T, standard scores, NCEs) or not (percentile ranks, age and grade equivalents); fine distinctions (standard scores) or coarse bands (stanines).</p>`},
+ {h:`Convert scores`, level:'basic', html:`<p>Try at least four raw scores, including 47 (the mean), 38, 60 and one near the floor.</p>`, sim:'main', simTitle:`Score converter`},
+ {idea:true},
+ {h:`Derived scores for Raíces in R`, level:'core', html:`<pre class="r"><code>m &lt;- mean(scale$total); s &lt;- sd(scale$total)
+x  &lt;- c(30, 38, 47, 56, 60)
+z  &lt;- (x - m) / s
+pr &lt;- sapply(x, function(v) 100 * (mean(scale$total &lt; v) + .5 * mean(scale$total == v)))
+data.frame(raw = x, z = round(z, 2), T = round(50 + 10 * z), SS = round(100 + 15 * z),
+           PR = round(pr), z_norm = round(qnorm(pr / 100), 2),
+           stanine = pmin(9, pmax(1, round(2 * z + 5))),
+           NCE = round(50 + 21.06 * qnorm(pr / 100)))</code></pre>
+<pre class="out">  raw     z  T  SS PR z_norm stanine NCE
+1  30 -1.93 31  71  3  -1.93       1   9
+2  38 -1.02 40  85 16  -0.99       3  29
+3  47  0.00 50 100 48  -0.04       5  49
+4  56  1.02 60 115 83   0.95       7  70
+5  60  1.48 65 122 93   1.45       8  81</pre>
+<p>Linear z and normalized z agree to within .05 because the Raíces distribution is nearly normal. Note how the 9-point raw gap from 38 to 47 covers 32 percentile points, while the 4-point gap from 56 to 60 covers 10. Equal raw differences aren't equal percentile differences.</p>`},
+ {h:`Percentiles: easy to explain, easy to misuse`, level:'core', html:`<p>Percentile ranks are the most intuitive score for families ("she did better than 83 out of 100 students"). Three cautions. (1) A percentile rank isn't a percentage correct; a student at the 83rd percentile may have answered 60% of items. (2) Percentile ranks are <b>ordinal</b>: don't average them, subtract them to measure growth, or treat a 10-point percentile change as the same amount everywhere. Use z, standard scores or NCEs for those. (3) Report percentiles with a confidence band (Chapter 5.3); a percentile of 16 with a band of 8–28 means something different from a precise 16.</p>`},
+ {h:`Age and grade equivalents`, level:'advanced', html:`<p>A grade equivalent (GE) of 7.2 means "this raw score equals the median score of students in the second month of 7th grade" in the norm sample. GEs are popular and badly misleading (Standards, 2014; Reynolds, 1981):</p>
+<ul><li>They <b>don't mean</b> the student can do 7th-grade work. A 4th grader with GE 7.2 got the same raw score as the median 7th grader on a 4th-grade test, mostly by doing 4th-grade work very well.</li>
+<li>They're often <b>extrapolated</b> beyond grades actually tested.</li>
+<li>They have <b>unequal units</b>: a year of growth in early grades covers far more raw-score change than in high school.</li>
+<li>They invite comparison to the <b>median</b> as a standard: half of all students are "below grade level" by definition.</li></ul>
+<p>Age equivalents share the same problems. Prefer standard scores with percentiles. If a report includes GEs (some laws require it), explain them carefully or leave them out of the conversation.</p>
+<p><b>Developmental and vertical scales</b> (built with IRT linking across grades, Chapter 6.4) are the modern way to measure growth on one continuum; they have equal-interval claims that GEs lack, though those claims rest on model assumptions.</p>`},
+ {h:`Explain a score to a family`, level:'core', doit:true}
+],
+doit:{title:`Explaining derived scores`,
+ fields:[
+ {key:'ds_family', label:'Write two or three sentences explaining a Raíces score of 38 to a parent, in plain language', rows:4},
+ {key:'ds_choice', label:'Which derived score(s) will your reports use, and why?', rows:3}],
+ template:`<b>To a family.</b> {{ds_family}}<br><b>Score choice.</b> {{ds_choice}}`,
+ model:`<b>To a family:</b> "On this survey about understanding mental health and knowing where to get help, Ana scored a little below most students in our district: about 16 out of 100 students scored lower than she did. This isn't a diagnosis, and it doesn't mean anything is wrong. It tells us which topics from the unit might be worth revisiting with her class." <b>Choice:</b> percentile ranks for families (with a band), T scores for staff and analysis (equal intervals, can be averaged), no grade or age equivalents.`},
+summary:[`All derived scores are transformations of z = (X − M)/SD.`,`T (50, 10), standard scores (100, 15), scaled scores (10, 3), NCEs (50, 21.06) and stanines rescale z.`,`Normalized scores force a normal shape via percentile ranks; linear scores keep the raw shape.`,`Percentile ranks are intuitive but unequal-interval: don't average or subtract them.`,`Grade and age equivalents are widely misunderstood; prefer standard scores and percentiles.`],
+practice:[
+ {q:`A standard score of 115 (M = 100, SD = 15) equals T =`, o:[`60`,`65`,`55`], a:0, w:`z = 1, so T = 50 + 10 = 60.`},
+ {q:`z = −2.0 corresponds to approximately which percentile rank?`, o:[`2`,`16`,`5`], a:0, w:`About 2.3% of a normal distribution lies below z = −2.`},
+ {q:`To compute average growth for a class, use`, o:[`NCEs or standard scores`,`Percentile ranks`,`Grade equivalents`], a:0, w:`Equal-interval scales can be averaged.`},
+ {q:`A 3rd grader's GE is 6.1 on a 3rd-grade reading test. This means`, o:[`Her raw score equals the median of early 6th graders in the norm group`,`She reads at a 6th-grade level`,`She should be placed in 6th grade`], a:0, w:`GEs describe a raw-score match, not mastery of 6th-grade content.`}],
+quiz:[
+ {q:`A linear transformation of skewed raw scores yields`, o:[`Equally skewed derived scores`,`Normal derived scores`,`Percentile ranks`], a:0, w:`Shape is preserved.`},
+ {q:`NCEs were designed to`, o:[`Equal percentile ranks at 1, 50 and 99 while having equal intervals`,`Replace z scores in research`,`Measure age`], a:0, w:`SD = 21.06 makes the endpoints line up.`},
+ {q:`Stanine 5 includes`, o:[`The middle 20% of the distribution`,`The top 4%`,`Only the median`], a:0, w:`Stanine 5 spans z from −.25 to +.25.`},
+ {q:`Which is ordinal, not interval?`, o:[`Percentile rank`,`T score`,`z score`], a:0, w:`Equal differences in PR aren't equal differences in standing.`}],
+defend:[
+ {q:`A teacher reports that her class gained "an average of 12 percentile points" on a reading test. A colleague says that's not a meaningful statistic. Who is right and what should she report instead?`, a:`The colleague. Percentile ranks are unequal-interval: 12 points near the median represents much less raw-score growth than 12 points near the tails, so averaging percentile changes mixes different units. She should average NCEs, standard scores or IRT scale scores, report the mean change with a confidence interval, and translate the result back to percentiles for the audience if helpful ("the average student moved from about the 40th to about the 52nd percentile").`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 6, "Item Analysis for Educational Achievement Tests" (score scaling sections) (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`American Educational Research Association, American Psychological Association, & National Council on Measurement in Education. (2014). <i>Standards for educational and psychological testing</i> (Chapter 5). AERA.`,`Kolen, M. J. (2006). Scaling and norming. In R. L. Brennan (Ed.), <i>Educational measurement</i> (4th ed., pp. 155–186). American Council on Education/Praeger.`,`Reynolds, C. R. (1981). The fallacy of "two years below grade level for age" as a diagnostic criterion for reading disorders. <i>Journal of School Psychology, 19</i>(4), 350–358.`,`Urbina, S. (2014). <i>Essentials of psychological testing</i> (2nd ed.). Wiley.`]},
+next:['5.3 Reading a score report','5-3-score-reports.html']
+});
+</script>
+</body></html>
