@@ -727,6 +727,32 @@ ${legend([['var(--lv)', 'G coefficient (relative)'], ['#0f8f7e', 'Φ (absolute)'
     draw();
   };
 
+  // ---------- 17. Graded response model: category response curves for a 5-point item ----------
+  LABS.grm = (el, c, S, done, save) => {
+    let a = S.a || 1.5, b = S.b || (c.b || [-1.5, -0.4, 0.8, 1.7]).slice(); S.moved = S.moved || {};
+    const cats = c.cats || ['1 Strongly disagree', '2 Disagree', '3 Neutral', '4 Agree', '5 Strongly agree'];
+    const cols = ['#c2185b', '#e8643c', '#b7791f', '#0f8f7e', '#2f6fe0'];
+    el.innerHTML = `${intro(c)}${slider('gr-a', 'Discrimination a', .3, 3, .05, a)}${b.map((v, k) => slider('gr-b' + k, `Threshold b${k + 1}`, -3, 3, .05, v)).join('')}
+${legend(cats.map((t, k) => [cols[k], t]))}<div id="gr-p"></div><p class="small mute" style="margin:2px 0 0">Expected item score and item information</p><div id="gr-e"></div><div class="stats" id="gr-s"></div><div class="simnote"></div>`;
+    const Ps = (t, k) => (k === 0 ? 1 : k > b.length ? 0 : 1 / (1 + Math.exp(-a * (t - b[k - 1]))));
+    const draw = () => {
+      const th = Array.from({ length: 161 }, (_, i) => -4 + i * .05);
+      const pc = th.map(t => cats.map((_, k) => Ps(t, k) - Ps(t, k + 1)));
+      const exp = th.map((t, i) => pc[i].reduce((s, p, k) => s + p * (k + 1), 0));
+      const inf = th.map((t, i) => { let s = 0; for (let k = 0; k < cats.length; k++) { const p1 = Ps(t, k), p2 = Ps(t, k + 1), d1 = a * p1 * (1 - p1), d2 = a * p2 * (1 - p2), p = p1 - p2; if (p > 1e-9) s += (d1 - d2) ** 2 / p; } return s; });
+      el.querySelector('#gr-p').innerHTML = PLOT({ x: [-4, 4], y: [0, 1], yn: 4, label: 'Category response curves', xl: 'Latent trait θ', yl: 'P(choosing category)', series: cats.map((_, k) => ({ pts: th.map((t, i) => [t, pc[i][k]]), col: cols[k] })), vlines: b.map((v, k) => ({ x: v, dash: 1, col: '#888', lab: 'b' + (k + 1) })) });
+      const mi = Math.max(...inf);
+      el.querySelector('#gr-e').innerHTML = PLOT({ x: [-4, 4], y: [0, Math.max(5, mi * 1.15)], yn: 5, H: 170, label: 'Expected score and information', xl: 'θ', series: [{ pts: th.map((t, i) => [t, exp[i]]), col: 'var(--ink)', w: 2 }, { pts: th.map((t, i) => [t, inf[i]]), col: 'var(--lv)', area: 1, op: .15, dash: 1 }] });
+      const ordered = b.every((v, k) => k === 0 || v > b[k - 1]);
+      const narrow = b.some((v, k) => k > 0 && v - b[k - 1] < .3);
+      el.querySelector('#gr-s').innerHTML = stat('Thresholds ordered?', ordered ? 'Yes' : 'No') + stat('Max information', fx(mi)) + stat('Range covered', `${fx(b[0], 1)} to ${fx(b[b.length - 1], 1)}`);
+      tip(el, `${!ordered ? '<b>In the graded response model thresholds must be ordered</b>, so estimation would never return this pattern; in a partial credit model, disordered thresholds signal a category that is never the most likely choice (often a confusing "Neutral").' : narrow ? '<b>Two thresholds are close together:</b> the category between them is almost never the most likely response. Respondents may not distinguish it from its neighbours; consider fewer or relabeled options.' : 'Each category is most likely in its own band of θ. Thresholds spread across θ make the item informative over a wide range.'} Raising <i>a</i> sharpens the curves and lifts information; moving the thresholds moves where the item measures well.`);
+      if (S.moved.a && S.moved.b) done();
+    };
+    bindSliders(el, [['gr-a', v => fx(v)]].concat(b.map((_, k) => ['gr-b' + k, v => fx(v)])), (id, v) => { if (id === 'gr-a') { a = v; S.moved.a = 1; } else { b[+id.slice(4)] = v; S.moved.b = 1; } S.a = a; S.b = b; save(); draw(); });
+    draw();
+  };
+
   // ---------- 16. Confirmatory factor analysis: reading fit and model comparison ----------
   LABS.cfa = (el, c, S, done, save) => {
     S.seen = S.seen || [];

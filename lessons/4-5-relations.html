@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relations to other variables</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'4.5', level:3, title:'Relations to other variables',
+question:`Do Raíces scores relate to other measures the way the theory of mental health literacy predicts, and not to things they shouldn't?`,
+intro:`<p>If Raíces measures mental health literacy, students with higher scores should say they're more willing to seek help, and more of them should actually see a counselor. Scores should <i>not</i> simply track who wants to look good on surveys, or who gets good grades.</p>
+<p>The pilot collected four other variables from the same 480 students: a help-seeking intention rating, a social desirability score, GPA, and whether the student had seen a school counselor by spring. Each is a test of a prediction. Together they form a small <b>nomological network</b> (Cronbach & Meehl, 1955).</p>`,
+goals:[`Distinguish convergent, discriminant, concurrent and predictive evidence`,`Read a multitrait–multimethod matrix`,`Explain how unreliability and restriction of range shrink validity coefficients, and correct for them responsibly`,`Evaluate the Raíces relations with real output and write them up`],
+predict:{q:`if you study validity only among students already referred to counseling, the correlation between Raíces and later counseling use will be`, options:[`About the same as in the whole school`,`Smaller than in the whole school`], answer:1,
+ go:`Explore what happens to the observed correlation when the measures are unreliable and when only high scorers are kept.`,
+ reveal:`Restricting the range on the predictor shrinks the correlation, and unreliability in either measure caps it. Validity studies run in already-selected groups systematically underestimate validity.`},
+lab:{type:'range', title:'Why validity coefficients look small', xl:'Raíces score (observed)', yl:'Help-seeking (observed)', intro:`Simulated students. Set the true correlation between literacy and help-seeking, the reliability of each measure, and whether you keep only the top scorers.`},
+ideaTitle:`Kinds of evidence from relations to other variables`,
+idea:`<table class="cmp"><tr><th>Kind</th><th>Prediction</th><th>Raíces example</th></tr>
+<tr><td><b>Convergent</b></td><td>Substantial relation with measures of the same or closely related constructs</td><td>Help-seeking intentions; an established literacy scale</td></tr>
+<tr><td><b>Discriminant</b></td><td>Weak relation with measures of different constructs, especially plausible confounds</td><td>Social desirability; GPA (reading ability)</td></tr>
+<tr><td><b>Concurrent (criterion)</b></td><td>Relation with a criterion measured at the same time</td><td>Counselor's rating of the student's knowledge</td></tr>
+<tr><td><b>Predictive (criterion)</b></td><td>Relation with a criterion measured later</td><td>Seeing a counselor by spring</td></tr>
+<tr><td><b>Group differences</b></td><td>Groups expected to differ do</td><td>Peer health educators vs other students</td></tr>
+<tr><td><b>Incremental</b></td><td>Predicts beyond existing measures</td><td>Predicts counseling use beyond prior grades and attitudes</td></tr></table>
+<p>Discriminant evidence is often neglected but matters most for ruling out rebuttals. A literacy scale that correlated .60 with social desirability would mean scores partly reflect wanting to look good: construct-irrelevant variance.</p>
+<p>Two forces shrink observed correlations. <b>Attenuation:</b> the observed correlation is at most √(ρ<sub>xx</sub>ρ<sub>yy</sub>) times the true correlation, so r<sub>corrected</sub> = r<sub>xy</sub> / √(ρ<sub>xx</sub>ρ<sub>yy</sub>). <b>Restriction of range:</b> selecting on the predictor (or something related to it) reduces variance and the correlation.</p>`,
+terms:[[`Nomological network`,`The web of theoretical relations a construct should have with other constructs and observables.`],[`Convergent evidence`,`Relations with measures of the same or similar constructs.`],[`Discriminant evidence`,`Weak relations with measures of different constructs.`],[`Criterion contamination`,`When the criterion is influenced by knowledge of the predictor scores.`],[`MTMM matrix`,`Correlations among several traits each measured by several methods (Campbell & Fiske, 1959).`],[`Correction for attenuation`,`Estimate of the correlation between true scores, dividing by the square root of the reliabilities.`]],
+book:[
+ {h:`A theory makes predictions`, level:'basic', html:`<p>The Raíces team wrote down predictions before analyzing: (1) moderate-to-large positive correlation with help-seeking intentions (r ≈ .40–.60); (2) near-zero correlation with social desirability (|r| &lt; .15); (3) near-zero correlation with GPA, since literacy shouldn't reduce to academic skill; (4) higher scores in fall predict seeing a counselor by spring. Writing predictions first turns correlations into tests rather than post hoc stories.</p>`},
+ {h:`Why validity coefficients look small`, level:'basic', html:`<p>Explore attenuation and range restriction.</p>`, sim:'main', simTitle:`Unreliability and selection`},
+ {idea:true},
+ {h:`The Raíces evidence in R`, level:'core', html:`<pre class="r"><code>scale$total &lt;- rowSums(scale[items])        <span class="cm"># 15 items, stigma reversed</span>
+round(cor(scale[c("total", "help_intent", "social_desir", "gpa", "counselor_ref")]), 2)
+cor.test(scale$total, scale$help_intent)$conf.int
+cor.test(scale$total, scale$social_desir)$conf.int</code></pre>
+<pre class="out">              total help_intent social_desir  gpa counselor_ref
+total          1.00        0.51         0.00 0.05          0.29
+help_intent    0.51        1.00         0.07 0.03          0.18
+social_desir   0.00        0.07         1.00 0.00          0.03
+gpa            0.05        0.03         0.00 1.00          0.02
+counselor_ref  0.29        0.18         0.03 0.02          1.00
+[1] 0.444 0.577      <span class="cm"># 95% CI, help_intent</span>
+[1] -0.090 0.089     <span class="cm"># 95% CI, social_desir</span></pre>
+<pre class="r"><code>fit &lt;- glm(counselor_ref ~ scale(total), family = binomial, data = scale)
+exp(coef(fit))                                <span class="cm"># odds ratio per SD</span></code></pre>
+<pre class="out"> (Intercept) scale(total)
+        0.09         2.82
+AUC = 0.76;  base rate of counseling use = 0.119</pre>
+<p>Every prediction held. Convergent: r = .51, 95% CI [.44, .58]. Discriminant: r = .00 with social desirability, with a CI that rules out anything beyond ±.09, and .05 with GPA. Predictive: each SD higher on Raíces in fall nearly triples the odds of seeing a counselor by spring (OR = 2.82), and scores discriminate users from non-users moderately well (AUC = .76). The two literacy-relevant variables also outrank the single-item intention measure as a predictor of counseling (r = .29 vs .18).</p>`},
+ {h:`Reading a multitrait–multimethod matrix`, level:'core', html:`<p>Campbell and Fiske (1959) proposed measuring several traits with several methods. Suppose literacy and stigma are each measured by student self-report and by a counselor's rating:</p>
+<table class="cmp"><tr><th></th><th>Lit-self</th><th>Stig-self</th><th>Lit-counselor</th><th>Stig-counselor</th></tr>
+<tr><td>Lit-self</td><td>(.81)</td><td></td><td></td><td></td></tr>
+<tr><td>Stig-self</td><td>.38</td><td>(.72)</td><td></td><td></td></tr>
+<tr><td>Lit-counselor</td><td><b>.45</b></td><td>.15</td><td>(.85)</td><td></td></tr>
+<tr><td>Stig-counselor</td><td>.12</td><td><b>.40</b></td><td>.30</td><td>(.80)</td></tr></table>
+<p class="rcap">Illustrative values. Reliabilities on the diagonal; bold = validity diagonal.</p>
+<p>The logic: <b>monotrait–heteromethod</b> correlations (bold, same trait, different methods) should be substantial (convergent). They should exceed <b>heterotrait–heteromethod</b> correlations (.15, .12) and <b>heterotrait–monomethod</b> correlations (.38, .30). If same-method correlations dominate, scores reflect method variance (for example, a student's general tendency to agree). Here .45 and .40 exceed all the off-diagonal values, so the pattern supports both convergent and discriminant validity. CFA models of MTMM data separate trait and method factors formally.</p>`},
+ {h:`Corrections, criteria and decisions`, level:'advanced', html:`<p><b>Correct for attenuation carefully.</b> The corrected correlation estimates what the relation would be with perfectly reliable measures. It's useful for theory (are two constructs distinct?) but not for practice, where you use the fallible scores you have. Report both. With unstable or poorly estimated reliabilities, corrected values can exceed 1.</p>
+<p><b>Correct for range restriction</b> only when you know the unrestricted SD (Thorndike's Case II formula). It's standard in admissions research, where outcomes exist only for admitted students.</p>
+<p><b>The criterion problem.</b> A criterion is itself a measure, with its own validity. "Saw a counselor" is a behavior that depends on access, waitlists and family permission, not only literacy. A school with no Spanish-speaking counselor would show a weaker relation for Spanish-dominant students for reasons unrelated to the scale. <b>Criterion contamination</b> happens when the criterion is influenced by the predictor, for example, if counselors saw Raíces scores and reached out to low scorers.</p>
+<p><b>Validity generalization.</b> Coefficients vary across settings partly from sampling error, unreliability and range restriction. Meta-analysis can estimate how much true variation remains, which tells you whether evidence from one district transfers to another.</p>`},
+ {h:`Write the relations evidence`, level:'core', doit:true}
+],
+doit:{title:`Relations to other variables`,
+ fields:[
+ {key:'rel_pred', label:'Your predictions: which variables, what direction and size, and why?', rows:4},
+ {key:'rel_report', label:'Results paragraph (Raíces numbers or your own)', rows:5}],
+ template:`<b>Predictions.</b> {{rel_pred}}<br><b>Results.</b> {{rel_report}}`,
+ model:`<b>Results:</b> "As predicted, Raíces total scores correlated positively with help-seeking intentions, r(478) = .51, 95% CI [.44, .58], and were unrelated to social desirability, r = .00, 95% CI [−.09, .09], and to GPA, r = .05. Fall scores predicted counseling use by spring (OR = 2.82 per SD, 95% CI [2.01, 3.96]; AUC = .76; base rate 12%). Because counseling use also depends on access, these predictive results are interpreted as supporting, not establishing, the use of scores for program evaluation; they don't support individual referral decisions."`},
+summary:[`Relations to other variables include convergent, discriminant, criterion (concurrent, predictive), group-difference and incremental evidence.`,`Write predictions before analyzing; discriminant predictions rule out key rebuttals.`,`MTMM: same-trait, different-method correlations should exceed different-trait correlations.`,`Unreliability and range restriction shrink validity coefficients; corrections serve theory, not decisions.`,`Raíces: r = .51 with intentions, .00 with social desirability, OR = 2.82 for later counseling use.`],
+practice:[
+ {q:`r<sub>xy</sub> = .40, ρ<sub>xx</sub> = .80, ρ<sub>yy</sub> = .50. Corrected for attenuation, r ≈`, o:[`.63`,`.50`,`.32`], a:0, w:`.40 / √(.80 × .50) = .40 / .632 ≈ .63.`},
+ {q:`A literacy scale correlates .55 with social desirability. This threatens`, o:[`Discriminant validity: scores may reflect impression management`,`Reliability`,`Content validity only`], a:0, w:`Construct-irrelevant variance.`},
+ {q:`In an MTMM matrix, heterotrait–monomethod correlations exceed the validity diagonal. This suggests`, o:[`Strong method variance`,`Excellent convergent validity`,`Perfect reliability`], a:0, w:`Same method shares variance beyond the trait.`},
+ {q:`A validity study uses only students admitted to a peer-educator program (selected on high scores). Expect the correlation to be`, o:[`Underestimated`,`Overestimated`,`Unaffected`], a:0, w:`Range restriction.`}],
+quiz:[
+ {q:`Predictive evidence differs from concurrent evidence in`, o:[`When the criterion is measured`,`The kind of statistic`,`Sample size`], a:0, w:`Later versus at the same time.`},
+ {q:`The maximum observed correlation between two measures is limited by`, o:[`The square root of the product of their reliabilities`,`Their means`,`The sample size`], a:0, w:`√(ρ<sub>xx</sub>ρ<sub>yy</sub>).`},
+ {q:`Criterion contamination occurs when`, o:[`Knowledge of predictor scores influences the criterion`,`The criterion is unreliable`,`The sample is small`], a:0, w:`For example, raters who saw test scores.`},
+ {q:`Who introduced the nomological network?`, o:[`Cronbach and Meehl`,`Campbell and Fiske`,`Kane`], a:0, w:`Construct validity in psychological tests (1955).`}],
+defend:[
+ {q:`A principal wants to use Raíces scores to decide which students get a referral, citing the AUC of .76. Using this chapter, explain what the evidence does and doesn't support.`, a:`An AUC of .76 means a randomly chosen counseling user scores higher than a randomly chosen non-user 76% of the time: useful for group-level evaluation and theory, but modest for individual decisions. With a 12% base rate, any cut will flag many students who won't need counseling (low positive predictive value; Chapter 5.4). The criterion (counseling use) also reflects access, not need. And the scale was not designed or evaluated for referral: no classification-accuracy study against a clinical criterion, and individual-level precision (SEM ≈ 3.9 points on a 15–75 scale) is limited. The intended use was program evaluation; a referral use needs its own validity argument.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 4, "Psychometric Validity: Basic Concepts" (convergent, discriminant and criterion evidence) (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Campbell, D. T., & Fiske, D. W. (1959). Convergent and discriminant validation by the multitrait-multimethod matrix. <i>Psychological Bulletin, 56</i>(2), 81–105.`,`Cronbach, L. J., & Meehl, P. E. (1955). Construct validity in psychological tests. <i>Psychological Bulletin, 52</i>(4), 281–302.`,`Henseler, J., Ringle, C. M., & Sarstedt, M. (2015). A new criterion for assessing discriminant validity in variance-based structural equation modeling. <i>Journal of the Academy of Marketing Science, 43</i>(1), 115–135.`,`Hunsley, J., & Meyer, G. J. (2003). The incremental validity of psychological testing and assessment. <i>Psychological Assessment, 15</i>(4), 446–455.`,`Sackett, P. R., & Yang, H. (2000). Correction for range restriction: An expanded typology. <i>Journal of Applied Psychology, 85</i>(1), 112–118.`]},
+next:['4.6 Fairness, measurement invariance and DIF','4-6-fairness.html']
+});
+</script>
+</body></html>

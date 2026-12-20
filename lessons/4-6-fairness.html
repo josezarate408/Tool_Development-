@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fairness, measurement invariance and DIF</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'4.6', level:3, title:'Fairness, measurement invariance and DIF',
+question:`When Spanish-dominant and English-dominant students get different scores, is that a real difference in literacy, or a difference in how the scale works for them?`,
+intro:`<p>On help3 ("I could book a counseling appointment through the school's online portal"), Spanish-dominant students average 2.23 and English-dominant students 3.04. On the other three Help items the two groups are within about 0.1 point of each other.</p>
+<p>If the groups differed in knowing how to get help, all four Help items should show it. One item breaking from the pattern suggests the item measures something extra for one group: perhaps the portal is English-only, perhaps families book appointments in person. Comparing group means on a scale assumes the scale measures the same thing in the same way in every group. This chapter shows how to test that assumption.</p>`,
+goals:[`Explain fairness as a validity issue in the 2014 Standards`,`Distinguish group mean differences, bias, DIF and measurement non-invariance`,`Test configural, metric and scalar invariance with multi-group CFA in lavaan`,`Detect DIF with Mantel–Haenszel and logistic regression, and interpret flags with judgment`,`Decide what to do with a DIF item`],
+predict:{q:`if two groups have different average scores on a test, the test is biased.`, options:[`True`,`False: groups can truly differ; bias means the test works differently for people at the same trait level`], answer:1,
+ go:`Shift the focal group's item curve. Find a pattern of uniform DIF and one of non-uniform DIF.`,
+ reveal:`DIF is defined conditionally: at the same level of the trait, do group members have the same chance of endorsing the item? Mean differences alone say nothing about bias.`},
+lab:{type:'dif', title:'Uniform and non-uniform DIF', ref:'English-dominant students', foc:'Spanish-dominant students', intro:`The blue curve shows how likely English-dominant students at each literacy level are to agree with an item. Change the item's difficulty and discrimination for Spanish-dominant students.`},
+ideaTitle:`Fairness, invariance and DIF`,
+idea:`<p>The 2014 Standards treat <b>fairness</b> as a fundamental validity issue: scores should have the same meaning for all test takers in the intended population. Unfairness arises from <b>construct-irrelevant barriers</b> (language load, unfamiliar contexts, inaccessible formats) that affect some groups more than others.</p>
+<p>Two families of methods test whether items work the same way across groups.</p>
+<p><b>Measurement invariance</b> (factor-analytic) tests nested multi-group CFA models with increasing equality constraints:</p>
+<table class="cmp"><tr><th>Level</th><th>Constrained equal</th><th>What it permits</th></tr>
+<tr><td><b>Configural</b></td><td>Same pattern of loadings</td><td>Same construct structure in each group</td></tr>
+<tr><td><b>Metric (weak)</b></td><td>+ loadings</td><td>Comparing correlations and regression slopes</td></tr>
+<tr><td><b>Scalar (strong)</b></td><td>+ intercepts (or thresholds)</td><td>Comparing latent and observed means</td></tr>
+<tr><td><b>Strict</b></td><td>+ residual variances</td><td>Comparing observed-score variances and reliabilities</td></tr></table>
+<p><b>Differential item functioning</b> (DIF) works item by item: after matching examinees on the trait (usually the total score or θ), does group membership still predict the item response? <b>Uniform DIF</b> (a difficulty or intercept difference) corresponds to scalar non-invariance; <b>non-uniform DIF</b> (a discrimination or slope difference) corresponds to metric non-invariance.</p>
+<p>DIF is a statistical flag, not a verdict. An item shows <b>bias</b> only when the DIF is traced to construct-irrelevant content, by content review and response-process evidence.</p>`,
+terms:[[`Fairness`,`Absence of construct-irrelevant barriers so scores have equal meaning across groups.`],[`Measurement invariance`,`The same measurement model holds across groups.`],[`Partial invariance`,`Most, but not all, parameters are equal; non-invariant ones are freed.`],[`DIF`,`Different probability of a response for people of equal trait level in different groups.`],[`Reference / focal group`,`The comparison group and the group of interest in a DIF analysis.`],[`Mantel–Haenszel`,`A DIF test that compares groups' odds of success within strata of the matching score.`],[`Item bias`,`DIF traced to construct-irrelevant features of an item.`]],
+book:[
+ {h:`Group differences are not bias`, level:'basic', html:`<p>Three things are easy to confuse. <b>Impact</b>: groups differ in average score. <b>DIF</b>: at the same trait level, groups differ in item responses. <b>Bias</b>: DIF caused by something irrelevant to the construct. Groups can truly differ in literacy (for example, because of unequal access to mental health education); that's impact, and a fair test should show it. What matters is whether students with the <i>same</i> literacy get the same scores.</p>`},
+ {h:`See DIF`, level:'basic', html:`<p>Move the sliders to create uniform and non-uniform DIF.</p>`, sim:'main', simTitle:`DIF explorer`},
+ {idea:true},
+ {h:`Invariance across language groups in lavaan`, level:'core', html:`<p>Real output, Spanish-dominant (n = 154) versus English-dominant (n = 164) students; bilingual students are set aside for this comparison.</p>
+<pre class="r"><code>sub  &lt;- subset(scale, language != "Both")
+conf &lt;- cfa(m4, sub, group = "language", estimator = "MLR")
+met  &lt;- cfa(m4, sub, group = "language", estimator = "MLR", group.equal = "loadings")
+sca  &lt;- cfa(m4, sub, group = "language", estimator = "MLR",
+            group.equal = c("loadings", "intercepts"))
+lavTestLRT(conf, met, sca)
+lavTestScore(sca)            <span class="cm"># which equality constraints hurt fit most?</span></code></pre>
+<table class="cmp"><tr><th>Model</th><th>χ²<sub>SB</sub> (df)</th><th>CFI</th><th>RMSEA</th><th>SRMR</th><th>Comparison</th></tr>
+<tr><td>Configural</td><td>153.6 (168)</td><td>1.000</td><td>.000</td><td>.046</td><td></td></tr>
+<tr><td>Metric</td><td>166.2 (179)</td><td>1.000</td><td>.000</td><td>.052</td><td>Δχ²(11) = 12.6, p = .32; ΔCFI = .000</td></tr>
+<tr><td>Scalar</td><td>239.7 (190)</td><td>.954</td><td>.040</td><td>.063</td><td>Δχ²(11) = 73.9, p &lt; .001; ΔCFI = −.046</td></tr>
+<tr><td>Partial scalar (help3 intercept free)</td><td>175.5 (189)</td><td>1.000</td><td>.000</td><td>.054</td><td>vs scalar: Δχ²(1) = 92.3, p &lt; .001</td></tr></table>
+<pre class="out">univariate score tests (largest):
+  constraint            X2   p
+  help3 intercept     58.21  &lt;.001
+  (next largest)       8.97   .003</pre>
+<p>Configural and metric invariance hold: same structure, same loadings. Scalar invariance fails clearly (ΔCFI = −.046, far beyond the common −.010 guideline; Chen, 2007). The score test points to one constraint: the help3 intercept. Freeing it restores fit. Under partial scalar invariance, the latent Help mean for English-dominant students is −0.13 (SE 0.11, p = .23) relative to Spanish-dominant students: no real difference in knowing how to get help. The observed gap on help3 is item-specific.</p>`},
+ {h:`DIF item by item`, level:'core', html:`<p><b>Logistic regression</b> (Swaminathan & Rogers, 1990) fits three nested models for each item: the item on the matching score; + group (uniform DIF); + group × score (non-uniform DIF). For 5-point items, use ordinal logistic regression:</p>
+<pre class="r"><code>library(MASS)
+sub$rest &lt;- rowSums(sub[setdiff(items, "help3")])        <span class="cm"># match on the other items</span>
+sub$sp   &lt;- as.numeric(sub$language == "Spanish")
+m1 &lt;- polr(factor(help3, ordered = TRUE) ~ rest, sub)
+m2 &lt;- polr(factor(help3, ordered = TRUE) ~ rest + sp, sub)
+m3 &lt;- polr(factor(help3, ordered = TRUE) ~ rest * sp, sub)
+2 * (logLik(m2) - logLik(m1));  2 * (logLik(m3) - logLik(m2))</code></pre>
+<pre class="out">uniform DIF:     LR χ²(1) = 46.15     odds ratio (Spanish) = 0.24
+non-uniform DIF: LR χ²(1) =  0.18
+(help2, same test: LR χ²(1) = 2.51)</pre>
+<p>At the same level on the other 14 items, Spanish-dominant students have about one quarter the odds of agreeing with help3. The DIF is uniform. Response-process evidence (Chapter 4.2) can tell you why; here cognitive interviews found that the portal was English-only and most Spanish-speaking families booked appointments by phone or in person. That's construct-irrelevant: the item measures portal access, not literacy. That makes it bias.</p>
+<p><b>Mantel–Haenszel</b> is the classic test for 0/1 items. For the 12-item knowledge test (corrected key):</p>
+<pre class="r"><code>mantelhaen.test(table(group, item, total_score))   <span class="cm"># for each item</span></code></pre>
+<pre class="out">item  MH χ²   OR    p        item  MH χ²   OR    p
+q02   0.00   1.01  .98       q07   1.08   1.40  .30
+q04   0.78   1.30  .38       q11   9.51   0.36  .002
+q06   0.49   1.22  .49       q01   4.27   (sparse: 98% correct)</pre>
+<p>Most items show nothing. Two flags need judgment. q01 is answered correctly by 98% of students, so most strata have no wrong answers and the statistic is unstable: not interpretable. q11 is flagged (OR = 0.36; it would be a large, "C-level" DIF in the ETS classification). But the data were generated with no DIF on the test, so this flag is a false positive: with 12 tests, a hard item with guessing, and matching on a short, unreliable total, spurious flags happen. In real work you can't know this, which is why a flag triggers content review and replication, never automatic removal.</p>`},
+ {h:`What to do with a DIF item`, level:'advanced', html:`<p>Options, roughly in order of preference: (1) <b>revise</b> the item to remove the construct-irrelevant feature ("I know how to make an appointment with a school counselor"); (2) <b>remove</b> it if it can't be fixed and the facet remains well represented; (3) <b>keep it with partial invariance</b>, estimating latent means with its intercept freed, when the content is construct-relevant; (4) <b>score separately</b>, rarely. Consider DIF cancellation: several small DIF items favoring different groups can cancel at the test level (differential test functioning), so look at the effect on total scores as well as items.</p>
+<p><b>Statistical cautions.</b> Use a purified matching score (iteratively remove flagged items), control for multiple tests, report effect sizes (not only p), and be wary of small focal groups. Multi-group CFA needs adequate n per group; alignment optimization and moderated nonlinear factor analysis handle many groups or continuous moderators (age, acculturation).</p>
+<p><b>Beyond statistics.</b> Invariance across groups defined by dominant categories can hide intersectional differences (Spanish-dominant girls in 9th grade, for example). And invariance doesn't guarantee fairness: an invariant test can still be used unfairly (Chapter 5.5). Bikos's invariance chapter works through a full configural–metric–scalar sequence with a disability-severity example.</p>`},
+ {h:`Plan your fairness analyses`, level:'core', doit:true}
+],
+doit:{title:`Fairness plan`,
+ fields:[
+ {key:'fair_groups', label:'Which groups will you compare, and why those?', rows:2},
+ {key:'fair_methods', label:'Invariance and DIF methods, criteria and corrections', rows:3},
+ {key:'fair_action', label:'What you will do when an item is flagged', rows:3}],
+ template:`<b>Groups.</b> {{fair_groups}}<br><b>Methods.</b> {{fair_methods}}<br><b>Decisions.</b> {{fair_action}}`,
+ model:`<b>Groups:</b> language read (Spanish, English, bilingual), gender, grade, school; these are the groups whose comparisons the evaluation reports. <b>Methods:</b> multi-group CFA (MLR) testing configural, metric, scalar; ΔCFI ≤ −.010 and ΔRMSEA ≥ .015 plus scaled Δχ² as criteria; score tests to locate non-invariance. Ordinal logistic regression DIF with a purified matching score, Benjamini–Hochberg correction, and effect size (OR outside 0.5–2.0 or ΔR² ≥ .035). <b>Decisions:</b> every flagged item goes to a bilingual review panel and is probed in cognitive interviews; construct-irrelevant DIF → revise; latent means reported under partial invariance in the interim. help3 is being rewritten.`},
+summary:[`Fairness is a validity issue: scores must mean the same thing for all groups.`,`Impact ≠ DIF ≠ bias; DIF compares people at the same trait level.`,`Invariance testing: configural → metric (loadings) → scalar (intercepts) → strict (residuals).`,`For Raíces, loadings are invariant across language groups but the help3 intercept is not; freeing it shows no real latent mean difference.`,`DIF flags require judgment: content review, response processes, effect sizes and replication.`],
+practice:[
+ {q:`Metric invariance holds but scalar doesn't. You can validly compare`, o:[`Correlations across groups, but not means`,`Means but not correlations`,`Nothing`], a:0, w:`Scalar invariance is needed for mean comparisons.`},
+ {q:`An item's curves for two groups cross. This is`, o:[`Non-uniform DIF`,`Uniform DIF`,`No DIF`], a:0, w:`Discrimination differs.`},
+ {q:`ΔCFI from metric to scalar = −.004. By Chen's guideline`, o:[`Scalar invariance is supported`,`Scalar invariance fails`,`Metric invariance fails`], a:0, w:`A drop smaller than .010 is acceptable.`},
+ {q:`One item is flagged for DIF. The best next step is`, o:[`Expert and response-process review of why`,`Delete it immediately`,`Ignore it`], a:0, w:`DIF is a flag; bias requires an explanation.`}],
+quiz:[
+ {q:`DIF is present when`, o:[`Equal-ability members of different groups differ in their probability of a response`,`Groups differ in mean score`,`Reliability differs`], a:0, w:`The conditional definition.`},
+ {q:`Uniform DIF corresponds most closely to non-invariance of`, o:[`Intercepts/thresholds`,`Loadings`,`Factor correlations`], a:0, w:`A constant shift at every level.`},
+ {q:`Mantel–Haenszel matches examinees on`, o:[`Total score strata`,`Age`,`Item difficulty`], a:0, w:`Usually the total test score.`},
+ {q:`Partial invariance means`, o:[`Most parameters are equal; a few are freed`,`Half the groups are invariant`,`Only loadings are tested`], a:0, w:`Byrne, Shavelson, & Muthén (1989).`}],
+defend:[
+ {q:`A school board member argues: "The Spanish version shows lower scores on help3, so Spanish-speaking students need more instruction about getting help." Using the invariance and DIF results, respond.`, a:`The data don't support that conclusion. When Spanish- and English-dominant students are matched on the other Help items, and on the whole scale, Spanish-dominant students still endorse help3 much less (OR = 0.24), while the other three Help items show no gap. Under partial invariance, the latent Help means don't differ (−0.13, p = .23). Interviews traced the gap to an English-only online portal. The item measures access to that portal, not knowledge of how to get help. The fair response is to fix the portal and rewrite the item, not to add instruction for Spanish-speaking students.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 12, "Invariance Testing" (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Chen, F. F. (2007). Sensitivity of goodness of fit indexes to lack of measurement invariance. <i>Structural Equation Modeling, 14</i>(3), 464–504.`,`Holland, P. W., & Thayer, D. T. (1988). Differential item performance and the Mantel-Haenszel procedure. In H. Wainer & H. I. Braun (Eds.), <i>Test validity</i> (pp. 129–145). Erlbaum.`,`Putnick, D. L., & Bornstein, M. H. (2016). Measurement invariance conventions and reporting. <i>Developmental Review, 41</i>, 71–90.`,`Swaminathan, H., & Rogers, H. J. (1990). Detecting differential item functioning using logistic regression procedures. <i>Journal of Educational Measurement, 27</i>(4), 361–370.`,`Vandenberg, R. J., & Lance, C. E. (2000). A review and synthesis of the measurement invariance literature. <i>Organizational Research Methods, 3</i>(1), 4–70.`]},
+next:['5.1 Norms and reference groups','5-1-norms.html']
+});
+</script>
+</body></html>
