@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dichotomous IRT: Rasch, 2PL and 3PL</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'6.2', level:5, title:'Dichotomous IRT: Rasch, 2PL and 3PL',
+question:`What do the item parameters a, b and c mean, how do you estimate them, and how do you know the model fits?`,
+intro:`<p>The 12-item Raíces knowledge test is multiple choice with four options. A student who knows nothing could still get about a quarter right by guessing. Some items separate knowledgeable from less knowledgeable students sharply; q06 barely separates them at all. And q01 is so easy that almost everyone gets it.</p>
+<p>Three dichotomous IRT models describe these features with different numbers of item parameters. The <b>Rasch/1PL</b> model gives each item only a difficulty. The <b>2PL</b> adds discrimination. The <b>3PL</b> adds a lower asymptote for guessing. This chapter shows what each parameter does to the item characteristic curve, estimates the models for the knowledge test, and checks fit.</p>`,
+goals:[`Interpret a, b and c in terms of the item characteristic curve and item information`,`Compare the Rasch/1PL, 2PL and 3PL models and their assumptions`,`Estimate Rasch and 2PL parameters in R and convert factor-analytic estimates to IRT parameters`,`Check item fit (infit/outfit) and dimensionality, and decide what to do with misfitting items`],
+predict:{q:`adding a guessing parameter (c) makes an item more informative.`, options:[`Yes, the model is more accurate`,`No, guessing reduces the information an item provides`], answer:1,
+ go:`Switch between 1PL, 2PL and 3PL and move each slider. Watch both the curve and the information function.`,
+ reveal:`Guessing adds noise: a correct answer from someone with low θ is less informative because it could be luck. Raising c flattens the lower part of the curve and lowers and shifts the information peak. Discrimination (a) has the biggest effect on information; difficulty (b) moves where the information is.`},
+lab:{type:'irt', title:'Item characteristic and information curves', intro:`Choose a model and adjust the item's parameters. The dashed gray curve is a reference item (a = 1, b = 0).`},
+ideaTitle:`Three models for right/wrong items`,
+idea:`<div class="math-box">3PL: &nbsp;P(θ) = c + (1 − c) / (1 + exp[−a(θ − b)])</div>
+<table class="cmp"><tr><th>Model</th><th>Item parameters</th><th>Key property</th></tr>
+<tr><td><b>Rasch / 1PL</b></td><td>b (a common to all items; c = 0)</td><td>Raw score is sufficient for θ; curves never cross; specific objectivity; smallest samples (≈ 100–200)</td></tr>
+<tr><td><b>2PL</b></td><td>a, b</td><td>Items differ in discrimination; weighted scoring; samples ≈ 300–500+</td></tr>
+<tr><td><b>3PL</b></td><td>a, b, c</td><td>Models guessing on multiple-choice items; c is hard to estimate, needs large samples (≈ 1,000+) or priors</td></tr></table>
+<p><b>b</b> (difficulty/location): the θ at which P is halfway between c and 1 (exactly .50 when c = 0). <b>a</b> (discrimination): proportional to the slope at b; values around 0.5 are low, 1.0 moderate, 1.7+ high (logistic metric). <b>c</b> (pseudo-guessing): the lower asymptote; for 4-option items often near .20, often lower than 1/k because good distractors attract low-θ examinees.</p>
+<p><b>Item information</b> for the 2PL is I(θ) = a²P(θ)[1 − P(θ)]: highest at θ = b, proportional to a². Test information is the sum of item information, and <b>SE(θ) = 1/√I(θ)</b>.</p>
+<p>A note on scaling: some software reports a on the <i>normal-ogive</i> metric; multiplying by 1.702 gives the approximately equivalent logistic a. Always check which metric a table uses.</p>`,
+terms:[[`Difficulty (b)`,`Location of the item on θ.`],[`Discrimination (a)`,`How sharply the item separates people just below and above b.`],[`Pseudo-guessing (c)`,`Lower asymptote: probability of success for very low θ.`],[`Item information`,`Precision an item contributes at each θ.`],[`Infit / outfit`,`Rasch mean-square fit statistics; expected value 1; outfit is sensitive to outliers, infit to on-target misfit.`],[`Specific objectivity`,`In the Rasch model, comparisons between people don't depend on which items were used (and vice versa).`]],
+book:[
+ {h:`Reading an item characteristic curve`, level:'basic', html:`<p>The ICC plots the probability of success (vertical) against θ (horizontal). Its location (b) tells you who the item is "for": items with b near 0 are most useful for average students; items with b = 2 distinguish among the most knowledgeable. Its steepness (a) tells you how much the item can distinguish people near b. Its floor (c) tells you how much guessing contributes. Every item analysis statistic in Chapter 2.2 has an IRT counterpart: p ↔ b, r<sub>pb</sub> ↔ a.</p>`},
+ {h:`Explore the parameters`, level:'basic', html:`<p>Move each slider in each model at least once.</p>`, sim:'main', simTitle:`ICC explorer`},
+ {idea:true},
+ {h:`Estimating the models for the Raíces test`, level:'core', html:`<p>Score the test with the corrected key (as in Chapter 6.1) so <code>sc</code> holds all 12 items as 0/1. <b>Step 1: dimensionality.</b> IRT assumes one trait. A one-factor categorical CFA (WLSMV) is both a check and, as you'll see, a 2PL estimate:</p>
+<pre class="r"><code>library(lavaan)
+m   &lt;- paste("K =~", paste(colnames(sc), collapse = " + "))
+fit &lt;- cfa(m, data = sc, ordered = colnames(sc), std.lv = TRUE, estimator = "WLSMV")
+fitMeasures(fit, c("chisq.scaled", "df", "cfi.scaled", "rmsea.scaled", "srmr"))
+pe  &lt;- parameterEstimates(fit, standardized = TRUE)
+lam &lt;- pe$std.all[pe$op == "=~"]; tau &lt;- pe$est[pe$op == "|"]
+data.frame(loading = lam, a = 1.702 * lam / sqrt(1 - lam^2), b = tau / lam)</code></pre>
+<pre class="out">chisq.scaled 105.68   df 54   cfi.scaled 0.943   rmsea.scaled 0.045   srmr 0.115
+
+     loading    a      b            loading    a      b
+q01    0.62   1.36  -3.33      q07    0.62   1.35  -0.04
+q02    0.58   1.22  -1.27      q08    0.45   0.85   0.61
+q03    0.73   1.84  -0.59      q09    0.54   1.10  -1.70
+q04    0.50   0.97  -0.31      q10    0.59   1.23   0.62
+q05    0.67   1.53   0.10      q11    0.44   0.83   1.27
+q06    0.19   0.33  -1.46      q12    0.66   1.49  -0.55</pre>
+<p class="rcap">The conversion: a = λ/√(1 − λ²), times 1.702 for the logistic metric; b = τ/λ.</p>
+<p>One factor fits acceptably (CFI .94, RMSEA .045), though the SRMR is high, which suggests some local dependence worth checking. Items range from easy (q01, b = −3.3) to moderately hard (q11, b = 1.3). q06 has a = 0.33: it barely discriminates, as the CTT item analysis found (Chapter 2.2). q03 and q05 are the sharpest items.</p>
+<p><b>Step 2: the Rasch model and item fit</b> (eRm uses conditional maximum likelihood):</p>
+<pre class="r"><code>library(eRm)
+rm1 &lt;- RM(sc)
+pp  &lt;- person.parameter(rm1)
+itemfit(pp)                               <span class="cm"># outfit and infit mean squares</span></code></pre>
+<pre class="out">      b     outfit infit         b     outfit infit
+q01 -3.77   0.30   0.72     q07  0.59   0.89   0.91
+q02 -0.83   0.85   0.91     q08  1.18   1.10   1.03
+q03 -0.23   0.75   0.81     q09 -1.19   1.03   0.90
+q04  0.34   1.04   1.02     q10  1.37   0.88   0.94
+q05  0.77   0.90   0.91     q11  1.76   1.05   1.06
+q06  0.09   1.50   1.26     q12 -0.08   0.82   0.89</pre>
+<p>Mean squares near 1.0 indicate fit; a common productive range is 0.7–1.3 for a test like this (Linacre). <b>q06</b> (outfit 1.50) is noisier than the Rasch model expects: its responses are only weakly related to θ, which is what a low a means. <b>q01</b> (outfit 0.30) is overfitting: almost everyone gets it right, so there's little information to misfit. Overfit is less of a worry than underfit, but q01 contributes almost nothing to measurement.</p>
+<p>The same analysis with <b>mirt</b>, the most widely used R package for IRT (shown for reference; it wasn't run in this book's build environment):</p>
+<pre class="r"><code>library(mirt)
+m2pl &lt;- mirt(sc, 1, itemtype = "2PL")
+coef(m2pl, IRTpars = TRUE, simplify = TRUE)   <span class="cm"># a and b on the logistic metric</span>
+m3pl &lt;- mirt(sc, 1, itemtype = "3PL")
+anova(m2pl, m3pl)                             <span class="cm"># compare models with AIC, BIC, likelihood ratio</span>
+itemfit(m2pl)                                 <span class="cm"># S-X2 item fit</span>
+residuals(m2pl, type = "Q3")                  <span class="cm"># local dependence</span></code></pre>`},
+ {h:`What ignoring guessing does`, level:'core', html:`<p>These data were generated with guessing (c = .20 for every item). Fitting a 2PL to 3PL data doesn't make guessing go away; it distorts the other parameters. Low-θ students answer correctly more often than a 2PL expects, so items look easier (b shifted lower) and flatter (a lower). Compare the generating difficulty of q11 (b = 1.6) with its 2PL estimate (1.27), and q01 (−2.6 vs −3.33). A 3PL would recover them better, but c is notoriously hard to estimate with 480 examinees; in practice, people fix c at a plausible value or use a prior. The lesson: parameters mean what the model says they mean only if the model is right.</p>`},
+ {h:`Choosing a model and handling misfit`, level:'advanced', html:`<p>Two philosophies. In the <b>data-modeling</b> approach, choose the model that fits best (likelihood-ratio tests for nested models, AIC/BIC, item fit), within sample-size limits. In the <b>Rasch</b> approach, the model defines what good measurement requires; misfitting items are revised or dropped. The Rasch model's simplicity (raw score sufficiency, specific objectivity, stable estimation in small samples) is a real advantage for small classroom and clinical scales.</p>
+<p>Model checks to run: dimensionality (one-factor fit, parallel analysis, or bifactor ω<sub>h</sub>); local dependence (Yen's Q3 residual correlations, typically flagged above about .2 relative to the average); item fit (S-X², infit/outfit); and person fit (examinees whose patterns are unlikely, for example many easy items wrong and hard items right, which can signal careless responding or cheating).</p>
+<p>For the knowledge test the team would: rewrite q06 (low a, misfit), consider replacing q01 with a less easy item (information is wasted far below where students are), and follow up the local dependence the high SRMR hints at (Q3 residuals; items that share a stem or scenario are the usual suspects).</p>`},
+ {h:`Interpret your item parameters`, level:'core', doit:true}
+],
+doit:{title:`Interpreting item parameters`,
+ fields:[
+ {key:'irt_items', label:'Using the Raíces 2PL table (or your own), describe the two most and two least useful items and why', rows:4},
+ {key:'irt_model', label:'Which model would you use for your test, and how would you check it?', rows:3}],
+ template:`<b>Items.</b> {{irt_items}}<br><b>Model.</b> {{irt_model}}`,
+ model:`<b>Items:</b> q03 (a = 1.84, b = −0.59) and q05 (a = 1.53, b = 0.10) are the most useful: high discrimination located near average knowledge, where most students are and where the mastery decision sits. q06 (a = 0.33) carries almost no information anywhere and misfits the Rasch model (outfit 1.50); q01 (b = −3.3) is useful only for distinguishing among the very lowest students. <b>Model:</b> 2PL with c fixed at .20 or a prior on c, because items are 4-option multiple choice; check one-factor fit, Q3 local dependence, and S-X² item fit; compare with a Rasch model for simplicity.`},
+summary:[`b locates the item on θ; a governs slope and information; c is the guessing floor.`,`Rasch/1PL: equal slopes, raw score sufficiency, small samples; 2PL adds discrimination; 3PL adds guessing.`,`Item information is a²P(1 − P) for the 2PL; SE(θ) = 1/√I(θ).`,`A one-factor WLSMV model gives normal-ogive 2PL parameters: a = λ/√(1 − λ²), b = τ/λ.`,`Check dimensionality, local independence, item fit and person fit; misfitting items get revised.`],
+practice:[
+ {q:`Item A: a = 2.0, b = 0. Item B: a = 0.5, b = 0. At θ = 0, which gives more information?`, o:[`Item A, 16 times as much`,`Item B`,`They're equal`], a:0, w:`Information ∝ a²: (2.0/0.5)² = 16.`},
+ {q:`A 3PL item has c = .25, b = 1. For θ = 1, P =`, o:[`.625`,`.50`,`.25`], a:0, w:`c + (1 − c)/2 = .25 + .375.`},
+ {q:`Rasch outfit = 1.8 for an item. It is`, o:[`Noisier than expected (underfit)`,`Too predictable (overfit)`,`Perfect`], a:0, w:`Values well above 1 indicate unexpected responses.`},
+ {q:`Standardized loading .60 on the probit metric gives logistic a ≈`, o:[`1.28`,`0.75`,`0.60`], a:0, w:`.60/√(1 − .36) = .75; × 1.702 ≈ 1.28.`}],
+quiz:[
+ {q:`In the 2PL, P = .50 at`, o:[`θ = b`,`θ = 0`,`θ = a`], a:0, w:`b is the location.`},
+ {q:`The Rasch model assumes`, o:[`Equal discrimination for all items`,`Guessing on every item`,`Two traits`], a:0, w:`Only difficulty varies.`},
+ {q:`Yen's Q3 is used to check`, o:[`Local independence`,`Reliability`,`Guessing`], a:0, w:`Residual correlations after θ.`},
+ {q:`Fitting a 2PL to data with substantial guessing tends to`, o:[`Underestimate difficulty and discrimination`,`Overestimate discrimination`,`Have no effect`], a:0, w:`Lucky correct answers make items look easier and flatter.`}],
+defend:[
+ {q:`A Rasch advocate says, "q06 doesn't fit, so it should be dropped." A 2PL advocate says, "Just let it have its own discrimination." Who is right?`, a:`Both are describing the same fact: q06's responses relate only weakly to θ (2PL a = 0.33, Rasch outfit 1.50). The 2PL accommodates it by giving it little weight; the Rasch approach flags it as not measuring the same thing well. Either way q06 adds almost no information, so the practical decision is the same: review its content (is it ambiguous? does it measure something else?), revise it, and pilot the revision. Keeping a nearly useless item just because a more flexible model can fit it doesn't improve measurement.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 6, "Item Analysis for Educational Achievement Tests" (CTT counterparts of a and b) (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>). For IRT in R, see Chalmers (2012) below.`,
+seminar:{readings:[`Birnbaum, A. (1968). Some latent trait models and their use in inferring an examinee's ability. In F. M. Lord & M. R. Novick, <i>Statistical theories of mental test scores</i> (pp. 397–479). Addison-Wesley.`,`Bond, T. G., Yan, Z., & Heene, M. (2020). <i>Applying the Rasch model</i> (4th ed.). Routledge.`,`Chalmers, R. P. (2012). mirt: A multidimensional item response theory package for the R environment. <i>Journal of Statistical Software, 48</i>(6), 1–29.`,`Mair, P., & Hatzinger, R. (2007). Extended Rasch modeling: The eRm package for the application of IRT models in R. <i>Journal of Statistical Software, 20</i>(9), 1–20.`,`Yen, W. M. (1984). Effects of local item dependence on the fit and equating performance of the three-parameter logistic model. <i>Applied Psychological Measurement, 8</i>(2), 125–145.`]},
+next:['6.3 Polytomous IRT for rating scales','6-3-polytomous.html']
+});
+</script>
+</body></html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Putting it together: a validity argument</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'6.5', level:5, title:'Putting it together: a validity argument',
+question:`After construction, item analysis, reliability, validity, interpretation and IRT, what can you honestly claim about Raíces scores, and what can't you?`,
+intro:`<p>The district's assessment director asks for a two-page summary she can bring to the school board: "Can we use this scale, and for what?" Every chapter of this book has produced a piece of evidence. Some pieces support the intended use; some point to problems; some show where evidence is still missing.</p>
+<p>This chapter assembles them into a <b>validity argument</b> (Kane, 2013): the chain of inferences from students' answers to decisions, each backed by evidence or flagged as weak. It's also a review of the whole book, and the template for the technical report you'd write for your own measure.</p>`,
+goals:[`Organize evidence from every part of the book under Kane's inferences`,`Distinguish supported, weakly supported and unsupported claims`,`Write a balanced validity argument and a plan for further evidence`,`Compile a technical report outline for your own measure`],
+predict:{q:`the Raíces scale is now "validated."`, options:[`Yes, enough evidence has been gathered`,`No: some uses are supported, others aren't, and the argument stays open`], answer:1,
+ go:`Place each finding under the inference it supports (or challenges).`,
+ reveal:`Validation is never finished. The evidence supports the intended group-level use in this district, with one item to fix; it doesn't support individual decisions or other populations without new evidence.`},
+lab:{type:'sort', title:'Build the argument', intro:`Kane's chain: <b>scoring</b> (responses become accurate scores) → <b>generalization</b> (scores generalize across items, occasions) → <b>extrapolation</b> (scores reflect the construct in the real world) → <b>decision/implication</b> (using scores this way is appropriate). Place each Raíces finding.`, buckets:['Scoring','Generalization','Extrapolation','Decision / implication'],
+ items:[
+ {t:`The knowledge test key for q07 was misprinted; after correction, KR-20 rose.`, b:'Scoring', why:`Accurate scoring of responses is the first inference (Chapter 2.2).`},
+ {t:`Stigma items are reverse-scored before totaling; an audit confirmed it for both language forms.`, b:'Scoring', why:`A scoring rule check (Chapter 2.3).`},
+ {t:`ω total = .86 for the 15-item scale; facet ω ≈ .72–.75.`, b:'Generalization', why:`Consistency across items (Chapter 3.3).`},
+ {t:`Two-week test–retest data were collected for 120 students.`, b:'Generalization', why:`Consistency across occasions (Chapter 3.2).`},
+ {t:`A four-factor structure matching the blueprint fits well; a second-order model supports a total score.`, b:'Extrapolation', why:`Internal structure evidence that scores reflect the theorized construct (Chapters 4.3–4.4).`},
+ {t:`Raíces correlates .51 with help-seeking intentions and .00 with social desirability.`, b:'Extrapolation', why:`Relations to other variables (Chapter 4.5).`},
+ {t:`Cognitive interviews showed students read "therapist" narrowly and used "3" to mean "mixed opinions."`, b:'Extrapolation', why:`Response-process evidence about what scores reflect (Chapter 4.2).`},
+ {t:`help3 shows uniform DIF by home language (OR = 0.24), traced to an English-only portal.`, b:'Decision / implication', why:`It threatens fair comparisons across groups, which is what the evaluation decisions rely on (Chapter 4.6). (It's also internal-structure evidence bearing on extrapolation.)`},
+ {t:`Facet scores have SEMs of about 5 T points, and 63% of students show a 15-point facet spread.`, b:'Decision / implication', why:`Individual facet profiles can't support individual decisions (Chapter 5.3).`},
+ {t:`With a 12% base rate, the best cut for predicting counseling use gives PPV of only .22–.33.`, b:'Decision / implication', why:`Evidence against using scores for individual referral (Chapter 5.4).`}]},
+ideaTitle:`The Raíces validity argument`,
+idea:`<p><b>Intended interpretation:</b> higher Raíces scores indicate greater culturally relevant mental health literacy among 9th–12th graders in the district. <b>Intended use:</b> compare class, school and district means before and after the literacy unit to evaluate and improve it.</p>
+<table class="cmp"><tr><th>Inference</th><th>Evidence for</th><th>Rebuttals and gaps</th><th>Status</th></tr>
+<tr><td><b>Scoring</b></td><td>Key audit (q07 fixed); reverse-scoring checked; bilingual forms keyed identically</td><td>None outstanding</td><td>Supported</td></tr>
+<tr><td><b>Generalization</b></td><td>α = .81, ω<sub>t</sub> = .86; retest data; SEM ≈ 3.8 raw points; class means far more precise than individual scores</td><td>Facet reliability (.72–.75) modest; only one district and one season</td><td>Supported for totals and group means; limited for individual facets</td></tr>
+<tr><td><b>Extrapolation</b></td><td>Content review and blueprint alignment; four-factor and second-order CFA; r = .51 with intentions, .00 with social desirability, OR = 2.82 for later counseling use</td><td>Facet thinned after rec4 removed; "therapist" and midpoint interpretation issues; stigma factor confounded with negative wording</td><td>Supported, with item revisions planned</td></tr>
+<tr><td><b>Group comparison</b></td><td>Configural and metric invariance across language groups; no latent mean differences under partial invariance</td><td>help3 intercept non-invariant (bias traced to portal access)</td><td>Supported once help3 is revised or freed</td></tr>
+<tr><td><b>Decision / implication</b></td><td>Reports at class level; responsible-use statement; consequences review planned</td><td>No evidence for individual referral; risk of unintended tracking; consequences not yet observed</td><td>Supported for program evaluation only</td></tr></table>
+<p>The argument is as strong as its weakest link. For the intended use, the weakest links are help3 (fixable) and the absence of consequence data (collect after year one). For any individual-level use, the argument fails at the decision inference.</p>`,
+terms:[[`Validity argument`,`An evaluation of the interpretation/use argument using all available evidence.`],[`Technical report`,`Documentation of a measure's development, scoring, norms, reliability and validity evidence.`],[`Weakest link`,`The inference with the least support; it limits the whole argument.`],[`Revalidation`,`Gathering new evidence when the population, form or use changes.`]],
+book:[
+ {h:`From pieces to an argument`, level:'basic', html:`<p>A list of statistics isn't a validity argument. An argument states a claim, the inferences the claim depends on, the evidence for each, and the plausible alternatives that the evidence does or doesn't rule out. A reader should be able to see, at a glance, what the scores can be used for and why.</p>`},
+ {h:`Build the argument`, level:'basic', html:`<p>Place each finding under the inference it bears on.</p>`, sim:'main', simTitle:`Build the argument`},
+ {idea:true},
+ {h:`What the whole book adds up to`, level:'core', html:`<p>Each part of the book corresponds to links in the chain:</p>
+<table class="cmp"><tr><th>Part</th><th>What it established for Raíces</th></tr>
+<tr><td>1. Construction</td><td>Construct map with four facets including family and community help; blueprint; items written and reviewed by experts and community members; cognitive interviews</td></tr>
+<tr><td>2. Item statistics</td><td>Miskeyed q07 found and fixed; q06 flagged as non-discriminating; rec4 dropped (r<sub>it</sub> = .12); 15 items retained</td></tr>
+<tr><td>3. Reliability</td><td>α = .81, ω<sub>t</sub> = .86, ω<sub>h</sub> = .61; SEM ≈ 3.8 points; reliable change needs about 10.6 points</td></tr>
+<tr><td>4. Validity</td><td>Four-factor structure; second-order model; convergent and discriminant evidence; help3 DIF by language</td></tr>
+<tr><td>5. Interpretation</td><td>Local norms (M = 47, SD = 8.8); derived scores; facet profiles too imprecise for individuals; no individual decisions</td></tr>
+<tr><td>6. Modern theory</td><td>Knowledge test calibrated (2PL/Rasch); q06 misfits; targeted short form and linking plan for next year; Help items' categories function well (GRM)</td></tr></table>`},
+ {h:`Write the summary for the board`, level:'core', html:`<p>Write it, then compare with a model.</p>`, sim:{type:'reveal', title:'Validity summary', key:'cap_summary', label:'Validity summary for the board (6.5)', lesson:'6.5', rows:8,
+   prompt:`In about 150 words, plain language, answer the director's question: "Can we use this scale, and for what?"`,
+   placeholder:`The Raíces scale can be used to...`,
+   expert:`<p>"The Raíces scale can be used for what it was designed to do: show whether the mental health literacy unit is working, by comparing classes and schools before and after the unit. Its total score is consistent, its four parts match what the unit teaches, and higher scores go with students' willingness to seek help, not with wanting to look good on a survey.</p><p>It should <b>not</b> be used to make decisions about individual students, such as referring them to counseling or grading them. Individual scores, and especially the four part scores, aren't precise enough, and the scale wasn't designed to identify students who need help.</p><p>One question about booking appointments online works differently for Spanish-speaking students because the portal is English-only. We are rewriting it; until then, we'll set it aside when comparing language groups. After the first year, we'll review how results were used and whether any group was affected unfairly."</p>`, done:`That summary is the deliverable most stakeholders will actually read. Keep it honest about limits.`}},
+ {h:`Validation never ends`, level:'advanced', html:`<p>The argument must be revisited when anything changes: a new population (another district, middle schoolers), a new form (revised help3, new items), a new language, a new mode (online versus paper), or a new use. Each change raises specific rebuttals. A new use, such as screening, requires a new interpretation/use argument from the start.</p>
+<p>Two broader lessons. First, psychometric evidence is never value-free: choices about the construct, the comparison groups, which differences count as bias, and which consequences matter reflect values, and they're better made openly and with the communities affected (Chapter 4.1; Randall, 2021). Second, the best evidence often came from the least technical methods: a misprinted key, a student explaining what "3" meant, a parent pointing out that the portal is English-only. Statistics flag; people explain.</p>
+<p>Where to go next: Bikos's <i>ReCentering Psych Stats: Psychometrics</i> works through the EFA, CFA, invariance and hybrid models with full R code and homework examples; Brown (2015) for CFA; de Ayala (2022) and the mirt documentation for IRT; the Standards (2014) as the reference you'll return to most.</p>`},
+ {h:`Assemble your technical report`, level:'core', doit:true}
+],
+doit:{title:`Technical report outline`,
+ intro:`<p>Your answers from every chapter are in your notebook. Use this exercise to write the parts that tie them together.</p>`,
+ fields:[
+ {key:'cap_claim', label:'Intended interpretation and use (one sentence each)', rows:2},
+ {key:'cap_argument', label:'For each inference, the strongest evidence and the main open question', rows:6},
+ {key:'cap_next', label:'The three most important next studies, in priority order', rows:3}],
+ template:`<b>Claim.</b> {{cap_claim}}<br><b>Argument.</b> {{cap_argument}}<br><b>Next studies.</b> {{cap_next}}`,
+ model:`<b>Claim:</b> higher Raíces scores indicate greater culturally relevant mental health literacy; scores are used to compare group means before and after the unit. <b>Argument:</b> see the table in section 6.5.3. <b>Next studies:</b> (1) revise help3 and rec4's replacement, run cognitive interviews, and re-test invariance by language; (2) replicate the factor structure and reliability in a new cohort and a second district; (3) document consequences after one year of use, including any individual-level uses that crept in.`},
+summary:[`A validity argument links evidence to each inference from responses to decisions.`,`Raíces is supported for group-level program evaluation in this district, with help3 to fix.`,`It is not supported for individual decisions; that would need a new argument and new evidence.`,`Validation is ongoing: new populations, forms, languages or uses require new evidence.`,`Values and community voices are part of measurement, not outside it.`],
+practice:[
+ {q:`Which finding most directly limits individual-level use?`, o:[`Facet SEMs of about 5 T points and low PPV for referral`,`ω total = .86`,`r = .51 with intentions`], a:0, w:`Decision-level evidence.`},
+ {q:`A neighboring district wants to use Raíces with 7th graders. You should say`, o:[`New evidence is needed for that population and possibly that use`,`It's validated, go ahead`,`Only translate it`], a:0, w:`Validity is population- and use-specific.`},
+ {q:`The weakest link in the Raíces argument for its intended use is`, o:[`help3 non-invariance and missing consequence data`,`Scoring`,`Internal consistency`], a:0, w:`Both are addressable.`}],
+quiz:[
+ {q:`In Kane's framework, reliability evidence mainly supports`, o:[`Generalization`,`Scoring`,`Decision`], a:0, w:`Scores generalize across items and occasions.`},
+ {q:`A validity argument should`, o:[`Present evidence for and against each inference`,`List only supportive results`,`Report a single validity coefficient`], a:0, w:`Balance is essential.`},
+ {q:`Revalidation is needed when`, o:[`The population, form, language, mode or use changes`,`Only when the test is renamed`,`Never`], a:0, w:`Each change raises new rebuttals.`}],
+defend:[
+ {q:`In a dissertation defense, a committee member asks: "So, is your scale valid?" Give the answer this book has prepared you to give.`, a:`"Validity belongs to interpretations and uses, so let me say what my evidence supports. For interpreting scores as culturally relevant mental health literacy and using them to compare group means before and after the unit, the argument is supported: accurate scoring, ω around .86, a four-factor structure matching the construct map with a general factor, strong convergent and null discriminant correlations, and invariance across language groups once one item with bias, traced to an English-only portal, is set aside. It isn't supported for individual referral or diagnosis, or for other populations; those would need new evidence. My next studies are revising that item, replicating in a new cohort, and documenting consequences."`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 14, "Additional Simulations," for practice problems that rehearse the whole workflow on new scales (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`American Educational Research Association, American Psychological Association, & National Council on Measurement in Education. (2014). <i>Standards for educational and psychological testing</i>. AERA.`,`Bikos, L. H. (2024). <i>ReCentering psych stats: Psychometrics</i>. https://lhbikos.github.io/ReC_Psychometrics/`,`Kane, M. T. (2013). Validating the interpretations and uses of test scores. <i>Journal of Educational Measurement, 50</i>(1), 1–73.`,`Randall, J. (2021). "Color-neutral" is not a thing. <i>Educational Measurement: Issues and Practice, 40</i>(4), 82–90.`,`Zumbo, B. D., & Hubley, A. M. (Eds.). (2017). <i>Understanding and investigating response processes in validation research</i>. Springer.`]}
+});
+</script>
+</body></html>

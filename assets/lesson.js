@@ -729,7 +729,7 @@ ${legend([['var(--lv)', 'G coefficient (relative)'], ['#0f8f7e', 'Φ (absolute)'
 
   // ---------- 17. Graded response model: category response curves for a 5-point item ----------
   LABS.grm = (el, c, S, done, save) => {
-    let a = S.a || 1.5, b = S.b || (c.b || [-1.5, -0.4, 0.8, 1.7]).slice(); S.moved = S.moved || {};
+    let a = S.a || c.a || 1.5, b = S.b || (c.b || [-1.5, -0.4, 0.8, 1.7]).slice(); S.moved = S.moved || {};
     const cats = c.cats || ['1 Strongly disagree', '2 Disagree', '3 Neutral', '4 Agree', '5 Strongly agree'];
     const cols = ['#c2185b', '#e8643c', '#b7791f', '#0f8f7e', '#2f6fe0'];
     el.innerHTML = `${intro(c)}${slider('gr-a', 'Discrimination a', .3, 3, .05, a)}${b.map((v, k) => slider('gr-b' + k, `Threshold b${k + 1}`, -3, 3, .05, v)).join('')}

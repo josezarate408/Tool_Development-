@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Polytomous IRT for rating scales</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'6.3', level:5, title:'Polytomous IRT for rating scales',
+question:`Raíces items have five response options. Does each option do its job, and where along the trait does each item measure well?`,
+intro:`<p>The Raíces scale uses a five-point agreement format. Classical item analysis treats "Strongly agree" as one more point than "Agree," as if every step were the same size, and summarizes the item with a single correlation. But are students really using all five categories? Does "Neutral" sit between "Disagree" and "Agree" for students, or does it mean "I don't know" or "it depends"? Does help1 measure best for students low in Help knowledge, or high?</p>
+<p>Polytomous IRT models describe how the probability of choosing each category changes along θ. They tell you whether categories are ordered and distinct, how much information each item provides at each trait level, and they give scoring that uses each item's actual behavior.</p>`,
+goals:[`Explain the graded response model and the partial credit/rating scale family`,`Read category response curves and threshold parameters`,`Diagnose category problems (disordered or crowded thresholds)`,`Estimate GRM parameters for the Raíces Help facet in R`],
+predict:{q:`on a 5-point item, each response category is the most likely choice for some range of students.`, options:[`Yes, always`,`Not necessarily: a category can be "swallowed" by its neighbors`], answer:1,
+ go:`Move the thresholds closer together and farther apart, and change the discrimination. Find a setting where one category is never the most likely response.`,
+ reveal:`When two adjacent thresholds are close, the category between them is never modal: at every θ, some other category is more likely. That usually means respondents don't distinguish it, and the response scale may need fewer or relabeled options.`},
+lab:{type:'grm', title:'Category response curves (graded response model)', a:1.84, b:[-1.79,-0.67,0.49,1.57], intro:`Starting values are the real estimates for help1 ("If a friend seemed really down for weeks, I would know who to talk to at school"). Move the discrimination and the four thresholds.`},
+ideaTitle:`Two families of polytomous models`,
+idea:`<p><b>Graded response model</b> (GRM; Samejima, 1969). For an item with categories 1…5, define four <i>cumulative</i> curves, each a 2PL: the probability of responding in category k or higher,</p>
+<div class="math-box">P*<sub>k</sub>(θ) = 1 / (1 + exp[−a(θ − b<sub>k</sub>)]), &nbsp; k = 2…5 &nbsp;&nbsp;&nbsp; P(X = k) = P*<sub>k</sub>(θ) − P*<sub>k+1</sub>(θ)</div>
+<p>One slope a per item, and m − 1 ordered thresholds b<sub>k</sub>: b<sub>k</sub> is the θ at which a person has a 50% chance of responding in category k or above. Thresholds are ordered by construction.</p>
+<p><b>Partial credit</b> family (Masters, 1982; Andrich, 1978). Each step is modeled as a comparison between <i>adjacent</i> categories. The <b>partial credit model</b> (PCM) is the Rasch-family version (equal slopes, step difficulties per item); the <b>rating scale model</b> (RSM) constrains step spacing to be the same for all items; the <b>generalized partial credit model</b> (GPCM) adds item slopes. In this family, step parameters can be <b>disordered</b>, which signals a category that is never modal.</p>
+<table class="cmp"><tr><th>Model</th><th>Slope</th><th>Thresholds</th><th>Typical use</th></tr>
+<tr><td>GRM</td><td>per item</td><td>per item, cumulative, always ordered</td><td>Likert scales in psychology and health (PROMIS)</td></tr>
+<tr><td>GPCM</td><td>per item</td><td>per item, adjacent-category</td><td>Partial-credit achievement items; Likert scales</td></tr>
+<tr><td>PCM</td><td>equal</td><td>per item</td><td>Rasch measurement</td></tr>
+<tr><td>RSM</td><td>equal</td><td>same spacing for all items</td><td>Rasch analysis of scales with a common response format</td></tr></table>`,
+terms:[[`Graded response model`,`Polytomous IRT model based on cumulative category probabilities.`],[`Category response curve`,`Probability of choosing a given category as a function of θ.`],[`Threshold (b<sub>k</sub>)`,`In the GRM, the θ where P(response ≥ k) = .50.`],[`Partial credit model`,`Rasch-family model for ordered categories with item-specific steps.`],[`Rating scale model`,`PCM with step spacing shared across items.`],[`Disordered thresholds`,`Step parameters out of order in adjacent-category models; a category is never most probable.`],[`EAP score`,`Expected a posteriori estimate of θ, the mean of the posterior given responses.`]],
+book:[
+ {h:`From one curve to five`, level:'basic', html:`<p>For a right/wrong item, one curve tells the whole story. For a five-point item, you need five curves, one per category, that always add to 1. Low-θ students most likely choose "Strongly disagree"; as θ rises, the most likely category moves up through the scale. A well-functioning item shows each category taking its turn as the most likely response, in order, across the range of θ where students actually are.</p>`},
+ {h:`Explore category curves`, level:'basic', html:`<p>Adjust a and the thresholds.</p>`, sim:'main', simTitle:`Category response curves`},
+ {idea:true},
+ {h:`GRM for the Raíces Help facet`, level:'core', html:`<p>A one-factor ordinal CFA (WLSMV) is equivalent to a normal-ogive GRM, so the same conversion as Chapter 6.2 gives a and four thresholds per item:</p>
+<pre class="r"><code>h  &lt;- scale[paste0("help", 1:4)]
+fh &lt;- cfa("H =~ help1 + help2 + help3 + help4", data = h,
+          ordered = names(h), std.lv = TRUE)
+ph &lt;- parameterEstimates(fh, standardized = TRUE)
+lam &lt;- ph$std.all[ph$op == "=~"]
+for (j in 1:4) {
+  tj &lt;- ph$est[ph$op == "|" &amp; ph$lhs == names(h)[j]]
+  cat(names(h)[j], round(1.702 * lam[j] / sqrt(1 - lam[j]^2), 2), round(tj / lam[j], 2), "\n")
+}</code></pre>
+<pre class="out">         a     b1     b2    b3    b4
+help1  1.84  -1.79  -0.67  0.49  1.57
+help2  1.49  -1.55  -0.41  0.93  2.23
+help3  1.50  -1.46  -0.21  0.77  1.72
+help4  1.40  -2.20  -1.07  0.29  1.67</pre>
+<p>All four items discriminate well (a = 1.4–1.8). Thresholds are spread about 1 SD apart, from roughly −2 to +2, so every category is modal somewhere and the items measure across most of the range. help4 ("I know at least one adult outside school I could go to") is the easiest to agree with (b1 = −2.20); help2 is the hardest to endorse strongly (b4 = 2.23). Note that these are the pooled estimates; help3's thresholds differ by language group (Chapter 4.6), which a multi-group IRT model would show as threshold DIF.</p>
+<p>In mirt (reference code, not run here):</p>
+<pre class="r"><code>library(mirt)
+grm &lt;- mirt(h, 1, itemtype = "graded")
+coef(grm, IRTpars = TRUE, simplify = TRUE)
+plot(grm, type = "trace")          <span class="cm"># category response curves</span>
+plot(grm, type = "infotrace")      <span class="cm"># item information</span>
+fscores(grm, method = "EAP")       <span class="cm"># theta estimates</span>
+pcm &lt;- mirt(h, 1, itemtype = "Rasch")    <span class="cm"># partial credit model for polytomous items</span>
+anova(pcm, grm)</code></pre>`},
+ {h:`Diagnosing the response scale`, level:'core', html:`<p>Signs that a response format isn't working, and what to do:</p>
+<ul><li><b>Crowded thresholds</b> (GRM b's very close) or <b>disordered steps</b> (PCM/RSM): a category isn't distinguished. Common for a middle "Neutral" or "Unsure" that people use to mean "doesn't apply." Consider collapsing categories, relabeling, or removing the midpoint after cognitive interviews (Chapter 4.2).</li>
+<li><b>Sparse categories</b> (fewer than about 10 responses): thresholds can't be estimated well; collapse for analysis.</li>
+<li><b>Thresholds all on one side</b> (all b<sub>k</sub> &lt; 0): the item is easy to endorse and measures only low θ. Fine if that's where decisions are; otherwise add items that measure higher.</li></ul>
+<p>The middle category matters for the Raíces stigma items: in a think-aloud (Chapter 4.2), a student used "3" to mean "some people think this and some don't." A PCM on the stigma items would show whether category 3 is ever modal.</p>`},
+ {h:`Scoring with IRT`, level:'advanced', html:`<p>IRT scoring estimates θ from the whole response pattern. <b>Maximum likelihood</b> (ML) estimates can't handle all-lowest or all-highest patterns. <b>Bayesian</b> estimates (EAP, MAP) use a prior (usually standard normal), always exist, and shrink extreme estimates toward the mean, a little like the estimated true score in Chapter 3.4. EAP estimates come with a posterior SD that serves as a person-specific standard error.</p>
+<p>For a short scale, IRT scores and sum scores often correlate above .95, so is IRT scoring worth it? It matters when people answer different items (missing responses, adaptive tests, short forms linked to a long form), when you want person-specific SEs, or when items differ a lot in discrimination. PROMIS measures report IRT-based T scores for these reasons, with lookup tables that convert sum scores to θ for paper administration.</p>
+<p>Multidimensional IRT (MIRT) extends these models to several correlated traits; a bifactor GRM for all 15 Raíces items is the IRT counterpart of the bifactor CFA in Chapter 4.4.</p>`},
+ {h:`Evaluate a response scale`, level:'core', doit:true}
+],
+doit:{title:`Your response-scale evaluation`,
+ fields:[
+ {key:'poly_model', label:'Which polytomous model would you use and why?', rows:2},
+ {key:'poly_cats', label:'How will you check that each category works? What will you do if one doesn\'t?', rows:3},
+ {key:'poly_interp', label:'Interpret the help1 parameters (a = 1.84; b = −1.79, −0.67, 0.49, 1.57) in plain language', rows:3}],
+ template:`<b>Model.</b> {{poly_model}}<br><b>Categories.</b> {{poly_cats}}<br><b>help1.</b> {{poly_interp}}`,
+ model:`<b>Model:</b> GRM, because items differ in discrimination and the goal is precise scores; a PCM as a check on category ordering. <b>Categories:</b> category counts per item, category response curves, and threshold spacing; follow up any never-modal category with cognitive interviews; collapse for analysis if sparse; revise labels in the next version. <b>help1:</b> a student about 1.8 SD below average in knowing how to get help has a 50–50 chance of answering "Disagree" or higher; around 0.5 SD above average, a 50–50 chance of "Agree" or higher; and around 1.6 SD above, of "Strongly agree." The item distinguishes well across most of the range.`},
+summary:[`Polytomous IRT models describe the probability of each category along θ.`,`GRM uses cumulative 2PL curves with one slope and ordered thresholds per item.`,`PCM/RSM/GPCM model adjacent-category steps; disordered steps flag non-functioning categories.`,`Raíces Help items: a = 1.4–1.8, thresholds spread about −2 to +2.`,`IRT scoring (EAP) uses the whole pattern and gives person-specific SEs.`],
+practice:[
+ {q:`In a GRM, b<sub>3</sub> = 0.5 means`, o:[`At θ = 0.5, there's a 50% chance of responding in category 3 or higher`,`Category 3 is chosen by 50% of people`,`Category 3 has discrimination 0.5`], a:0, w:`Thresholds are cumulative 50% points.`},
+ {q:`A PCM shows step 2 harder than step 3. This means`, o:[`Category 2 (between those steps) is never the most likely response`,`The item is excellent`,`The model failed to converge`], a:0, w:`Disordered steps.`},
+ {q:`All four thresholds of an item are below −1. The item measures best`, o:[`At low θ`,`At high θ`,`Everywhere equally`], a:0, w:`It's easy to endorse.`},
+ {q:`Which model constrains step spacing to be identical across items?`, o:[`Rating scale model`,`Graded response model`,`Generalized partial credit model`], a:0, w:`Andrich's RSM.`}],
+quiz:[
+ {q:`A 5-category GRM item has how many thresholds?`, o:[`4`,`5`,`1`], a:0, w:`m − 1.`},
+ {q:`EAP estimates differ from ML estimates in that they`, o:[`Use a prior and always exist`,`Ignore item parameters`,`Are always larger`], a:0, w:`Bayesian shrinkage toward the prior mean.`},
+ {q:`PROMIS measures typically use`, o:[`The graded response model`,`Classical test theory only`,`The 3PL`], a:0, w:`With IRT-based T scores.`},
+ {q:`An ordinal one-factor CFA is equivalent to`, o:[`A normal-ogive GRM`,`A Rasch model`,`Principal components`], a:0, w:`Loadings and thresholds convert.`}],
+defend:[
+ {q:`A colleague proposes dropping the "Neutral" option from all Raíces items because "students hide in the middle." What evidence would you want first?`, a:`Whether category 3 is actually malfunctioning: category frequencies, GRM threshold spacing and PCM step ordering for each item, and cognitive interviews on what students mean by "3." If "Neutral" is modal over a reasonable θ range and students use it to mean a genuine middle position, removing it forces artificial choices and can add error. If it's never modal or used to mean "doesn't apply" or "it depends," relabel or remove it, ideally testing both formats in a split-ballot pilot and comparing information and validity evidence.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 7, "Item Analysis for Likert Type Scale Construction" (the CTT counterpart of this chapter) (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Andrich, D. (1978). A rating formulation for ordered response categories. <i>Psychometrika, 43</i>(4), 561–573.`,`Masters, G. N. (1982). A Rasch model for partial credit scoring. <i>Psychometrika, 47</i>(2), 149–174.`,`Muraki, E. (1992). A generalized partial credit model. <i>Applied Psychological Measurement, 16</i>(2), 159–176.`,`Reeve, B. B., et al. (2007). Psychometric evaluation and calibration of health-related quality of life item banks: Plans for the PROMIS. <i>Medical Care, 45</i>(5 Suppl 1), S22–S31.`,`Samejima, F. (1969). Estimation of latent ability using a response pattern of graded scores. <i>Psychometrika Monograph Supplement, 34</i>(4, Pt. 2).`]},
+next:['6.4 IRT in practice: information, CAT, linking and DIF','6-4-irt-applications.html']
+});
+</script>
+</body></html>
