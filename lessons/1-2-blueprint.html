@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Defining the construct and building a blueprint</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'1.2', level:0, title:'Defining the construct and building a blueprint',
+question:`Before writing a single item, how do you decide what the test should cover, and how much?`,
+intro:`<p>Ms. Ortega's first draft of the knowledge test had 12 questions. Nine of them asked students to recall the names of disorders. None asked students what they would <i>do</i> if a friend seemed depressed, even though the unit spent two weeks on exactly that.</p>
+<p>The draft wasn't badly written. It was badly <b>planned</b>. A test blueprint makes the plan explicit, so the test samples the construct in the proportions the construct (and the instruction) deserves.</p>`,
+goals:[`Turn a construct definition into dimensions and observable indicators`,`Build a table of specifications crossing content with cognitive level`,`Recognize construct underrepresentation and construct-irrelevant variance`,`Write a blueprint for a typical-performance scale`],
+predict:{q:`if a test's items are all well written, can it still give misleading scores?`, options:[`No, good items make a good test`,`Yes, if the items don't sample the construct in the right proportions`], answer:1,
+ go:`Place each knowledge-test item in the blueprint: which cognitive level does it demand?`,
+ reveal:`Item quality and content coverage are separate. A test of excellent recall items underrepresents a construct that is mostly about applying knowledge.`},
+lab:{type:'sort', title:'Classify items by cognitive level', intro:`Revised Bloom's taxonomy (Anderson & Krathwohl, 2001) simplified into three levels. Choose the level each item mainly demands.`, buckets:['Remember','Understand','Apply / analyze'],
+ items:[
+ {t:`Which of these is a common sign of depression in teenagers? (A) irritability (B) ...`, b:'Remember', why:`Recognizing a fact taught in the unit.`},
+ {t:`Explain why someone with anxiety might avoid situations that worry them.`, b:'Understand', why:`Requires explaining a relationship, not just recalling a fact.`},
+ {t:`Your friend Marisol hasn't eaten lunch in a week and says nothing matters. What is the best first step?`, b:'Apply / analyze', why:`Applies knowledge to a new scenario and chooses an action.`},
+ {t:`What does the school's 988 poster say the number is for?`, b:'Remember', why:`Recall of specific information.`},
+ {t:`Which statement best describes the difference between feeling sad and clinical depression?`, b:'Understand', why:`Requires comparing concepts, though in multiple-choice form.`},
+ {t:`A student's family believes problems should stay in the family. Which plan respects that belief and still gets her support?`, b:'Apply / analyze', why:`Weighs cultural values and help options in a novel situation.`}]},
+ideaTitle:`The table of specifications`,
+idea:`<p>A <b>table of specifications</b> (test blueprint) crosses the <b>content areas</b> of the construct with the <b>cognitive processes</b> students should show, and assigns a number of items (or points) to each cell. The weights should reflect the construct's definition and, for achievement tests, the emphasis of instruction.</p>
+<table class="cmp"><tr><th>Content area (weight)</th><th>Remember</th><th>Understand</th><th>Apply / analyze</th><th>Items</th></tr>
+<tr><td>Recognizing concerns (30%)</td><td>1</td><td>1</td><td>2</td><td>4</td></tr>
+<tr><td>Getting help (30%)</td><td>1</td><td>1</td><td>2</td><td>4</td></tr>
+<tr><td>Stigma and its effects (20%)</td><td>0</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><td>Culture, family and help (20%)</td><td>0</td><td>1</td><td>1</td><td>2</td></tr>
+<tr><td><b>Total</b></td><td>2</td><td>4</td><td>6</td><td><b>12</b></td></tr></table>
+<p>Two threats a blueprint guards against (Messick, 1995):</p>
+<ul><li><b>Construct underrepresentation</b>: the test leaves out important parts of the construct (Ms. Ortega's draft had no application items).</li>
+<li><b>Construct-irrelevant variance</b>: scores are influenced by something other than the construct, such as reading level, test-wiseness or unfamiliar cultural references.</li></ul>`,
+terms:[[`Table of specifications`,`A grid crossing content areas with cognitive levels, giving the number of items in each cell.`],[`Construct underrepresentation`,`A measure that fails to capture important aspects of the construct.`],[`Construct-irrelevant variance`,`Score variation caused by attributes other than the construct.`],[`Construct map`,`An ordered description of what people at low, middle and high levels of a construct can do or believe.`],[`Domain sampling`,`Treating the items as a sample from a larger universe of possible items about the construct.`]],
+book:[
+ {h:`From definition to dimensions`, level:'basic', html:`<p>Begin with the construct definition from Chapter 1.1, then break it into <b>facets</b> or dimensions. For the Raíces scale, the literature on mental health literacy (Jorm, 2000) and on culturally responsive school mental health suggests four: recognizing concerns, knowing how to get help, resisting stigma, and connecting mental health to culture and family. For each facet, list <b>indicators</b>: observable things a person with more of the attribute would say or do.</p>
+<p>Write the indicators before the items. "Can name at least two school-based places to get help" is an indicator. "I know where to get help at school" is an item that tries to capture it.</p>`},
+ {h:`Cognitive levels in an achievement test`, level:'basic', html:`<p>Achievement tests should sample not only <i>what</i> was taught but <i>how deeply</i> students should know it.</p>`, sim:'main', simTitle:`Classify by cognitive level`},
+ {idea:true},
+ {h:`Blueprints for scales that have no right answers`, level:'core', html:`<p>Typical-performance scales need blueprints too, but the second dimension changes. Instead of cognitive level, you might cross facets with <b>contexts</b> (school, home, peers) or with <b>keying direction</b> (positively and negatively worded items). The Raíces scale blueprint below plans four items per facet, with all four stigma items worded in the stigmatizing direction so that agreement means more stigma.</p>
+<table class="cmp"><tr><th>Facet</th><th>Items</th><th>Keying</th><th>Contexts sampled</th></tr>
+<tr><td>Recognizing concerns (REC)</td><td>4</td><td>+</td><td>self, friends, family</td></tr>
+<tr><td>Getting help (HELP)</td><td>4</td><td>+</td><td>school, community, online</td></tr>
+<tr><td>Stigma (STIG)</td><td>4</td><td>− (reverse-scored)</td><td>peers, family, self</td></tr>
+<tr><td>Culture and family (CULT)</td><td>4</td><td>+</td><td>home, community</td></tr></table>
+<p>Writing more items than you need (often 1.5 to 2 times as many) is standard, because item analysis will remove some (DeVellis & Thorpe, 2022).</p>`},
+ {h:`Construct maps`, level:'advanced', html:`<p>Wilson (2005) recommends a <b>construct map</b>: an ordered description of what people at different levels of the construct can do. For help-seeking knowledge, a low level might be "knows that help exists"; a middle level "can name specific school resources"; a high level "can plan how to access help while managing family expectations and confidentiality." Construct maps connect test construction to IRT (Chapter 6), where items are placed along the same continuum as people. Items written to target each level spread information across the trait range instead of clustering it in the middle.</p>`},
+ {h:`Cultural and linguistic fit begins at the blueprint`, level:'core', html:`<p>Cultural relevance is not added after the items are written. It is part of the construct definition and the blueprint: which contexts are sampled, whose idioms of distress are recognized (for example, <i>nervios</i>), which help sources count (a <i>curandera</i>, a pastor, a tía), and which languages the measure will be used in. Deciding this early prevents a scale that is "valid" only for students whose families match the developers' assumptions.</p>`},
+ {h:`Build your blueprint`, level:'core', doit:true}
+],
+doit:{title:`Your blueprint`,
+ fields:[
+ {key:'bp_facets', label:'Facets (dimensions) of your construct, with a one-line definition each', rows:4},
+ {key:'bp_indic', label:'Two observable indicators for each facet', rows:5},
+ {key:'bp_table', label:'Blueprint: items per facet, keying direction and contexts (or cognitive levels for a test)', rows:5},
+ {key:'bp_threats', label:'Where could construct-irrelevant variance creep in for your population?', rows:3}],
+ template:`<b>Facets.</b> {{bp_facets}}<br><b>Indicators.</b> {{bp_indic}}<br><b>Blueprint.</b> {{bp_table}}<br><b>Threats.</b> {{bp_threats}}`,
+ model:`<b>Facets:</b> REC (recognizing concerns in self and others), HELP (knowing where and how to get help), STIG (endorsing stigmatizing beliefs, reverse-scored), CULT (linking mental health to culture, family and community). <b>Indicators (HELP):</b> names two school resources; describes how to make an appointment. <b>Blueprint:</b> 6 draft items per facet (24) to retain 4; STIG worded negatively; contexts school/home/peers in every facet. <b>Threats:</b> reading level (target grade 6); idioms that don't translate; items about online portals that favor students with home internet.`},
+summary:[`Plan before you write: definition → facets → indicators → items.`,`A table of specifications assigns items to content × process cells in proportion to the construct's emphasis.`,`Blueprints protect against construct underrepresentation and construct-irrelevant variance.`,`Scale blueprints may cross facets with keying direction or contexts. Write extra items.`,`Cultural and linguistic fit is a blueprint decision, not an afterthought.`],
+practice:[
+ {q:`A math test has many long word problems, and English learners score lower. This is most likely:`, o:[`Construct-irrelevant variance`,`Construct underrepresentation`,`Random error`], a:0, w:`Reading demand adds variance unrelated to the math construct.`},
+ {q:`The unit spent 40% of class time on getting help but the test has 1 of 12 items on it. This is:`, o:[`Construct underrepresentation`,`Construct-irrelevant variance`,`Good sampling`], a:0, w:`An important part of the domain is barely sampled.`},
+ {q:`Why write 24 draft items when you want 16?`, o:[`Item analysis and review will remove weak items`,`Longer tests are always better`,`To confuse respondents`], a:0, w:`Expect to drop items after expert review, cognitive interviews and statistics.`}],
+quiz:[
+ {q:`A table of specifications crosses`, o:[`Content areas with cognitive processes`,`Items with respondents`,`Reliability with validity`], a:0, w:`It allocates items to content × process cells.`},
+ {q:`Which comes first in scale development?`, o:[`Defining the construct and its facets`,`Running a factor analysis`,`Computing alpha`], a:0, w:`Everything else depends on the definition.`},
+ {q:`A construct map describes`, o:[`What people at different levels of the construct can do`,`The location of the test site`,`Which items correlate`], a:0, w:`It orders performances along the construct continuum (Wilson, 2005).`},
+ {q:`Planning all stigma items in the negative direction means you must`, o:[`Reverse-score them before summing`,`Drop them`,`Analyze them separately forever`], a:0, w:`Reverse scoring puts all items on the same direction (Chapter 2.3).`}],
+defend:[
+ {q:`Why is "content validity" not enough to show a test is valid?`, a:`A good blueprint shows the items sample the intended domain, which is one source of evidence. It says nothing about whether responses reflect the intended processes, whether the internal structure matches the facets, whether scores relate to other variables as expected, or whether they function the same across groups. Content evidence is necessary but not sufficient.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 2, "Questionnaire Construction: The Fundamentals" (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Anderson, L. W., & Krathwohl, D. R. (Eds.). (2001). <i>A taxonomy for learning, teaching, and assessing</i>. Longman.`,`DeVellis, R. F., & Thorpe, C. T. (2022). <i>Scale development: Theory and applications</i> (5th ed.). Sage.`,`Messick, S. (1995). Validity of psychological assessment. <i>American Psychologist, 50</i>(9), 741–749.`,`Wilson, M. (2005). <i>Constructing measures: An item response modeling approach</i>. Erlbaum.`]},
+next:['1.3 Writing achievement test items','1-3-achievement-items.html']
+});
+</script>
+</body></html>

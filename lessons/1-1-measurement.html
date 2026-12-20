@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What psychological measurement is</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'1.1', level:0, title:'What psychological measurement is',
+question:`How can a set of answers on paper stand for something you cannot see?`,
+intro:`<p>Ms. Ortega, a counselor at Valle Verde High School, has just finished teaching a six-week culturally relevant mental health literacy unit. Her principal asks a simple question: "Did it work? Do students know more about mental health now?"</p>
+<p>Nobody can open a student's head and look at their "mental health literacy." What Ms. Ortega can do is ask questions, observe answers and turn them into numbers. Whether those numbers mean anything depends on decisions she makes long before any student picks up a pencil. That is what psychometrics is about.</p>`,
+goals:[`Define a psychological construct and explain why it must be inferred from behavior`,`Distinguish tests, scales, inventories and assessments`,`Classify variables by Stevens' levels of measurement and say what each level allows`,`Explain why reliability and validity are properties of scores and their uses, not of a test`],
+predict:{q:`a student scores 40 on a stigma scale and another scores 20. Does the first student have twice as much stigma?`, options:[`Yes, 40 is twice 20`,`Not necessarily: it depends on the level of measurement`], answer:1,
+ go:`Classify each variable by its level of measurement. Ask: does zero mean "none," are the intervals equal, or is it only an order or a label?`,
+ reveal:`Most psychological scale scores are treated as interval at best. Their zero point is arbitrary, so ratios ("twice as much") are not meaningful, even though differences can be.`},
+lab:{type:'sort', title:'Levels of measurement', intro:`Choose the level of measurement for each variable in the Raíces project.`, buckets:['Nominal','Ordinal','Interval (treated as)','Ratio'],
+ items:[
+ {t:`Student's home language (English, Spanish, both)`, b:'Nominal', why:`Categories with no order. You can count them, not rank them.`},
+ {t:`Class rank in the graduating class`, b:'Ordinal', why:`First is above second, but the gap between 1st and 2nd need not equal the gap between 50th and 51st.`},
+ {t:`One Likert item: "Strongly disagree" (1) to "Strongly agree" (5)`, b:'Ordinal', why:`A single rating is ordered categories. We cannot assume "agree" to "strongly agree" is the same distance as "neutral" to "agree."`},
+ {t:`Total score summed over 15 Likert items`, b:'Interval (treated as)', why:`Sums of many ordinal items are usually analyzed as interval. This is a convention backed by evidence, not a law of nature, and 0 does not mean "no literacy."`},
+ {t:`Number of visits to the school counselor this year`, b:'Ratio', why:`A true zero (no visits) and equal units, so 4 visits really is twice 2.`},
+ {t:`T score of 60 on a standardized anxiety measure`, b:'Interval (treated as)', why:`T scores are linear transformations (mean 50, SD 10). Differences are meaningful; a T of 0 is not "no anxiety."`},
+ {t:`Minutes it took to finish the knowledge test`, b:'Ratio', why:`Time has a true zero and equal units.`}]},
+ideaTitle:`Constructs, operations and scores`,
+idea:`<p>A <b>construct</b> is a theoretical attribute that we believe varies across people and explains patterns in what they do: anxiety, reading comprehension, stigma, mental health literacy. Constructs are not observed directly. We define them in words, then <b>operationalize</b> them: we specify the behaviors (answers, ratings, actions) that should reflect them.</p>
+<p><b>Measurement</b> is the rule-governed assignment of numbers to people so that the numbers represent amounts of the attribute. Every rule embeds assumptions. Stevens (1946) described four levels:</p>
+<table class="cmp"><tr><th>Level</th><th>What the numbers tell you</th><th>Meaningful operations</th><th>Example</th></tr>
+<tr><td><b>Nominal</b></td><td>Which category</td><td>Counts, mode</td><td>Home language</td></tr>
+<tr><td><b>Ordinal</b></td><td>Order</td><td>Median, percentiles, rank correlations</td><td>One Likert item; class rank</td></tr>
+<tr><td><b>Interval</b></td><td>Order and equal distances</td><td>Means, SDs, Pearson r, differences</td><td>T scores; summed scale scores (by convention)</td></tr>
+<tr><td><b>Ratio</b></td><td>Equal distances and a true zero</td><td>All of the above, plus ratios</td><td>Counts, time</td></tr></table>
+<p>Two ideas organize the rest of this book. <b>Reliability</b> is about consistency: would the student get a similar score again? <b>Validity</b> is about meaning: is it justified to interpret and use the score the way we intend? Both describe <i>scores used for a purpose with a population</i>, not a booklet sitting on a shelf.</p>`,
+terms:[[`Construct`,`An unobservable attribute, defined by theory, that we infer from behavior.`],[`Operational definition`,`The specific procedures and responses used to represent a construct.`],[`Test`,`A standardized sample of behavior scored with right/wrong answers (achievement, ability).`],[`Scale / inventory`,`A set of items, usually without right answers, that measures typical behavior, attitudes or feelings.`],[`Assessment`,`The broader process of gathering information (tests, interviews, observations) to make a decision.`],[`Psychometrics`,`The theory and methods for building measures and evaluating the quality of their scores.`]],
+book:[
+ {h:`Why measurement is hard in psychology`, level:'basic', html:`<p>Measuring height is easy because everyone agrees what height is and a ruler shows it directly. Measuring mental health literacy is hard because people disagree about what it includes and nothing shows it directly. Jorm (2000) defined mental health literacy as knowledge and beliefs about mental disorders that help people recognize, manage or prevent them. A culturally relevant version adds whether that knowledge fits students' languages, families and communities. Each of those words is a decision about what counts.</p>
+<p>So every measure starts with a theory, even an informal one. The quality of the numbers can never exceed the quality of that theory.</p>`},
+ {h:`Tests, scales and assessments`, level:'basic', html:`<p>People use these words loosely, so it helps to be precise. A <b>test</b> asks for <i>maximal performance</i>: students try to get the right answer, as on the 12-item Raíces knowledge test. A <b>scale</b> or <b>inventory</b> asks about <i>typical behavior</i>, beliefs or feelings, with no right answers, as on the 16-item Raíces Mental Health Literacy Scale. An <b>assessment</b> is the whole process: a school psychologist might combine a test, a rating scale, an interview and classroom observation to decide whether a student needs support.</p>
+<p>This book uses both kinds of measure because they need different statistics. Right/wrong items use proportions correct and point-biserial correlations (Chapter 2.2). Rating-scale items use means, item-total correlations and factor analysis (Chapters 2.3, 4.3).</p>`},
+ {h:`Levels of measurement`, level:'basic', html:`<p>The level of measurement determines what you can do with the numbers.</p>`, sim:'main', simTitle:`Classify the Raíces variables`},
+ {idea:true},
+ {h:`Scores have meaning only through use`, level:'core', html:`<p>Consider the claim "This scale is valid." Valid for what? The same stigma scale might support a decision about whether a whole school's attitudes changed, yet be far too imprecise to decide whether one student should be referred to a counselor. The <i>Standards for Educational and Psychological Testing</i> (AERA, APA, & NCME, 2014) therefore define validity as the degree to which evidence and theory support the interpretations of scores <b>for proposed uses</b>. Chapter 4.1 develops this into an argument-based approach.</p>
+<p>The practical lesson: always write down the intended use before you build or choose a measure. Ms. Ortega's use is "evaluate whether the unit changed literacy, at the group level." That is a lower bar than "identify individual students who need help."</p>`},
+ {h:`Classical and modern measurement theory: a preview`, level:'core', html:`<p>Two families of theory turn responses into scores and tell us how much to trust them.</p>
+<table class="cmp"><tr><th></th><th>Classical test theory (CTT)</th><th>Item response theory (IRT)</th></tr>
+<tr><td>Core idea</td><td>Observed score = true score + error</td><td>The probability of a response depends on the person's trait level and the item's properties</td></tr>
+<tr><td>Unit of analysis</td><td>The total score</td><td>The item</td></tr>
+<tr><td>Precision</td><td>One standard error for everyone</td><td>Precision varies across the trait range</td></tr>
+<tr><td>Chapters</td><td>2, 3, 5</td><td>6</td></tr></table>
+<p>Factor analysis (Chapters 4.3 and 4.4) sits between them: it models items as indicators of latent variables, and IRT can be seen as factor analysis for categorical responses.</p>`},
+ {h:`Can psychological attributes be measured at all?`, level:'advanced', html:`<p>Some philosophers of measurement argue that calling a summed questionnaire score "interval" is an untested assumption. Michell (1997) argued that psychology rarely tests whether its attributes have quantitative structure at all. The Rasch model (Chapter 6.2) is sometimes defended as a way to test that structure, because when data fit it, persons and items can be placed on a common interval scale. Most applied researchers take a pragmatic view: treat sums as interval, check that conclusions are robust, and use IRT when the interval assumption matters for a decision. Knowing the debate helps you defend your choice in a methods section or exam.</p>`},
+ {h:`Defining the Raíces constructs`, level:'core', doit:true}
+],
+doit:{title:`Define your construct and its intended use`,
+ intro:`<p>Throughout this book you'll build the Raíces Mental Health Literacy Scale for high school students (or a measure of your own). Start with the definition and the use.</p>`,
+ fields:[
+ {key:'con_def', label:'Construct definition (2–4 sentences)', rows:4, placeholder:'Culturally relevant mental health literacy is...'},
+ {key:'con_pop', label:'Population: who will take this measure?', rows:2},
+ {key:'con_use', label:'Intended use: what decision or interpretation will scores support?', rows:3},
+ {key:'con_not', label:'What is NOT part of the construct (to avoid construct-irrelevant content)?', rows:2}],
+ template:`<b>Construct.</b> {{con_def}}<br><b>Population.</b> {{con_pop}}<br><b>Intended use.</b> {{con_use}}<br><b>Excluded.</b> {{con_not}}`,
+ model:`<b>Construct:</b> Culturally relevant mental health literacy (CRMHL) is the knowledge, beliefs and skills that help adolescents recognize mental health concerns, resist stigma, and seek and use help in ways that fit their languages, families and communities. <b>Population:</b> 9th–12th graders in two California public high schools, many from Latinx immigrant families; English and Spanish versions. <b>Use:</b> evaluate change in CRMHL after a classroom unit at the class and school level; not for individual diagnosis or referral. <b>Excluded:</b> students' own symptoms (that is mental health status, not literacy) and general reading ability.`},
+summary:[`A construct is an unobservable attribute defined by theory and inferred from behavior.`,`Tests measure maximal performance; scales and inventories measure typical behavior; assessment is the broader decision process.`,`Stevens' levels (nominal, ordinal, interval, ratio) determine which statistics are meaningful. Summed scale scores are treated as interval by convention.`,`Reliability (consistency) and validity (justified interpretation for a use) describe scores in context, not tests in the abstract.`,`CTT models the total score; IRT models each item's response.`],
+practice:[
+ {q:`A researcher reports that students scored "50% higher" on the posttest stigma scale (30 vs 20). What's the problem?`, o:[`Ratios assume a true zero, which the scale lacks`,`The sample size is too small`,`Stigma cannot be measured`], a:0, w:`Without a true zero, ratios are not meaningful. Report the difference (10 points) and an effect size instead.`},
+ {q:`Which is a construct?`, o:[`Help-seeking self-efficacy`,`Number of counselor visits`,`Whether the student attended the unit`], a:0, w:`Self-efficacy is a theoretical attribute inferred from responses. The others are directly observed.`},
+ {q:`"The knowledge test is reliable" is best rephrased as:`, o:[`Scores from this test were consistent for these students on this occasion`,`The test will always be reliable`,`The test measures knowledge`], a:0, w:`Reliability is a property of scores from a population under conditions, and it should be re-estimated in new samples.`},
+ {q:`A school psychologist combines a rating scale, an interview and observations to decide about services. This is:`, o:[`Assessment`,`A test`,`An inventory`], a:0, w:`Assessment is the broader process of gathering information for a decision.`}],
+quiz:[
+ {q:`Which level of measurement has a true zero?`, o:[`Ratio`,`Interval`,`Ordinal`], a:0, w:`Ratio scales have equal units and a meaningful zero (e.g., counts, time).`},
+ {q:`Which statement best reflects the Standards (2014)?`, o:[`Validity refers to interpretations of scores for proposed uses`,`A test is valid or invalid`,`Validity is the same as reliability`], a:0, w:`Validity is about the degree to which evidence supports interpretations and uses of scores.`},
+ {q:`A single 5-point Likert item is, strictly speaking,`, o:[`Ordinal`,`Ratio`,`Nominal`], a:0, w:`Its categories are ordered but intervals are not known to be equal.`},
+ {q:`In classical test theory, the main unit of analysis is`, o:[`The total test score`,`Each item's probability curve`,`The person's latent class`], a:0, w:`CTT models the observed total score as true score plus error. IRT focuses on items.`},
+ {q:`Which is construct-irrelevant content for a mental health literacy scale?`, o:[`Items that require advanced reading vocabulary`,`Items about where to find help`,`Items about recognizing signs of depression`], a:0, w:`Reading demands add variance unrelated to the construct and can disadvantage English learners.`}],
+defend:[
+ {q:`A colleague says, "We don't need to define the construct; the items speak for themselves." How would you respond?`, a:`Items cannot speak for themselves: the same item could reflect knowledge, attitudes or reading skill. Without a definition you cannot judge whether items cover the construct (content evidence), whether something irrelevant is creeping in, or what a high score means. The definition is the first link in the validity argument.`},
+ {q:`Why might summing Likert items and treating the total as interval be defensible, and when would you worry?`, a:`Sums of many items approximate continuous, roughly interval scores, and simulation studies show parametric statistics are usually robust. Worry when there are few items, few response options, strong floor or ceiling effects, or when decisions hinge on exact distances (e.g., comparing gains across very different starting points). IRT scaling can help in those cases.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 1 (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`American Educational Research Association, American Psychological Association, & National Council on Measurement in Education. (2014). <i>Standards for educational and psychological testing</i>. American Educational Research Association.`,`Jorm, A. F. (2000). Mental health literacy: Public knowledge and beliefs about mental disorders. <i>British Journal of Psychiatry, 177</i>, 396–401.`,`Michell, J. (1997). Quantitative science and the definition of measurement in psychology. <i>British Journal of Psychology, 88</i>(3), 355–383.`,`Stevens, S. S. (1946). On the theory of scales of measurement. <i>Science, 103</i>(2684), 677–680.`]},
+next:['1.2 Defining the construct and building a blueprint','1-2-blueprint.html']
+});
+</script>
+</body></html>

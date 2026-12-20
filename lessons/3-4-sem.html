@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SEM, score bands and difference scores</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'3.4', level:2, title:'SEM, score bands and difference scores',
+question:`How far could one student's score be from their true score, and how big must a change be before it's real?`,
+intro:`<p>A school psychologist tells a family their daughter scored 74 on a standardized cognitive measure (mean 100, SD 15), "just above the 70 cutoff." The parent asks: "How sure are you it's above 70?"</p>
+<p>Reliability coefficients describe groups. For one person, what you need is the <b>standard error of measurement</b> (SEM) and the band of scores it implies. This chapter also tackles a classic trap: change scores, which are often far less reliable than the tests they come from.</p>`,
+goals:[`Compute the SEM and build confidence bands around observed and estimated true scores`,`Explain why bands should be reported instead of single numbers for individual decisions`,`Compute the reliability of a difference score and the Reliable Change Index`,`Interpret differences between a student's subtest scores`],
+predict:{q:`with reliability .90 and SD 15, a 95% band around a score of 74 is roughly`,options:[`72–76`,`65–83`], answer:1,
+ go:`Move the observed score and the reliability. Watch whether the band crosses the 70 cutoff.`,
+ reveal:`SEM = 15√(1 − .90) = 4.74, and 1.96 × 4.74 ≈ 9.3, so 74 ± 9 = 65–83. The band straddles 70. Even a test with reliability .90 can't place this student confidently on either side.`},
+lab:{type:'sem', title:'Score bands', mean:100, sd:15, cut:70, cutLab:'eligibility cut'},
+ideaTitle:`The standard error of measurement`,
+idea:`<div class="math-box">SEM = σ<sub>X</sub> √(1 − ρ<sub>XX′</sub>)</div>
+<p>The SEM is the standard deviation of a person's observed scores around their true score over hypothetical replications. If errors are roughly normal, about 68% of observed scores fall within ±1 SEM of the true score, and 95% within ±1.96 SEM. Two ways to build a band:</p>
+<table class="cmp"><tr><th>Band</th><th>Center</th><th>Width uses</th><th>Notes</th></tr>
+<tr><td>Around the observed score</td><td>X</td><td>SEM</td><td>Simple, common in score reports</td></tr>
+<tr><td>Around the estimated true score</td><td>T̂ = M + ρ(X − M)</td><td>SE<sub>est</sub> = σ<sub>X</sub>√[ρ(1 − ρ)]</td><td>Accounts for regression toward the mean; asymmetric around X</td></tr></table>
+<p>Many test manuals use the second approach, so bands for extreme scores are pulled toward the mean.</p>`,
+terms:[[`Standard error of measurement (SEM)`,`The SD of observed scores around a person's true score; σX√(1 − ρ).`],[`Confidence band`,`A range of scores likely to contain the true score at a stated confidence level.`],[`Estimated true score`,`M + ρ(X − M): the observed score regressed toward the mean.`],[`Difference score`,`The difference between two scores (e.g., post − pre, or subtest A − subtest B).`],[`Reliable Change Index (RCI)`,`(X₂ − X₁)/S<sub>diff</sub>; values beyond ±1.96 indicate change unlikely to be measurement error alone.`]],
+book:[
+ {h:`From group reliability to individual precision`, level:'basic', html:`<p>A reliability of .90 sounds precise. But on a scale with SD 15, it means a typical error of about 4.7 points, and a 95% band nearly 19 points wide. Whenever a score is used for a decision about an individual (eligibility, placement, referral), report the band, not just the point.</p>`},
+ {h:`Bands around a cutoff`, level:'basic', html:`<p>Try scores near the cutoff and different reliabilities.</p>`, sim:'main', simTitle:`Score bands`},
+ {idea:true},
+ {h:`The SEM for the Raíces scale`, level:'core', html:`<p>The 15-item total has SD 8.81. With α = .81, SEM = 8.81 × √.19 = 3.84 points. With the two-week retest r = .84, SEM = 8.81 × √.16 = 3.52. These differ because they treat different things as error (items vs occasions). A student's 95% band is roughly ±7.5 points, on a scale whose middle 68% of students span about 38 to 56. The scale distinguishes students who are far apart but not students a few points apart, which is consistent with its intended group-level use.</p>
+<pre class="r"><code>sd_total &lt;- sd(scale$total)          <span class="cm"># 8.81</span>
+sem_alpha &lt;- sd_total * sqrt(1 - .81)  <span class="cm"># 3.84</span>
+sem_rt    &lt;- sd_total * sqrt(1 - .84)  <span class="cm"># 3.52</span></code></pre>`},
+ {h:`Difference and change scores`, level:'core', html:`<p>Change scores are everywhere in evaluation: post − pre. Their reliability, assuming equal variances, is</p>
+<div class="math-box">ρ<sub>D</sub> = [(ρ<sub>XX</sub> + ρ<sub>YY</sub>)/2 − ρ<sub>XY</sub>] / (1 − ρ<sub>XY</sub>)</div>
+<p>If pre and post each have reliability .80 and correlate .70, ρ<sub>D</sub> = (.80 − .70)/(.30) = .33. The more pre and post correlate, the less reliable the difference, because the stable true-score part cancels while both error parts remain. This doesn't make change uninterpretable at the group level (mean change is fine), but individual change scores need care.</p>
+<p>For one student, the <b>Reliable Change Index</b> (Jacobson & Truax, 1991) asks whether change exceeds what error alone would produce:</p>
+<div class="math-box">RCI = (X<sub>2</sub> − X<sub>1</sub>) / S<sub>diff</sub>, &nbsp; S<sub>diff</sub> = √(2 SEM²)</div>
+<p>For Raíces (SEM = 3.84), S<sub>diff</sub> = 5.43, so a student must change by at least 1.96 × 5.43 ≈ 10.6 points to show reliable change at p &lt; .05.</p>`},
+ {h:`Comparing a student's subtest scores`, level:'core', html:`<p>Score reports often show profiles: high on one subtest, low on another. Whether the difference is meaningful depends on both subtests' SEMs: S<sub>diff</sub> = √(SEM<sub>A</sub>² + SEM<sub>B</sub>²). Differences smaller than about 2 × S<sub>diff</sub> are within error. Also ask whether such a difference is <i>unusual</i>: in the norm group, discrepancies of that size may be common (base rates). A statistically reliable difference is not necessarily clinically meaningful. Chapter 5.3 returns to this when reading score reports.</p>`},
+ {h:`Conditional SEMs`, level:'advanced', html:`<p>CTT gives one SEM for everyone, but measurement is usually less precise at the extremes, where there are few items targeted at that level. Test manuals sometimes report <b>conditional SEMs</b> at different score levels. IRT makes this explicit: the standard error of θ is 1/√I(θ), which varies with θ (Chapter 6.2). For a screening decision at a cut score, what matters is precision <i>at the cut</i>, which is how IRT-based test assembly chooses items (Chapter 6.4).</p>`},
+ {h:`Report precision for individual scores`, level:'core', doit:true}
+],
+doit:{title:`Precision statement`,
+ fields:[
+ {key:'sem_stmt', label:'Write a plain-language statement for teachers about how precise one student\'s Raíces score is', rows:4},
+ {key:'sem_rci', label:'How many points must a student change for reliable change on your measure? Show the computation.', rows:2}],
+ template:`<b>For teachers.</b> {{sem_stmt}}<br><b>Reliable change.</b> {{sem_rci}}`,
+ model:`<b>For teachers:</b> "A student's score could easily be about 4 points higher or lower on another day or with different questions. Treat scores within about 8 points of each other as similar. Use the scale to look at your class as a whole, not to label individual students." <b>RCI:</b> SEM = 3.84; S<sub>diff</sub> = √(2 × 3.84²) = 5.43; 1.96 × 5.43 = 10.6 points.`},
+summary:[`SEM = σX√(1 − ρ): the typical distance between observed and true scores for an individual.`,`Report bands (±1.96 SEM for 95%) for individual decisions, especially near cut scores.`,`Bands around the estimated true score account for regression toward the mean.`,`Difference scores are less reliable when the two measures correlate highly.`,`The RCI asks whether individual change exceeds measurement error; subtest differences need S<sub>diff</sub> and base rates.`],
+practice:[
+ {q:`SD = 10, ρ = .84. SEM =`, o:[`4`,`1.6`,`8.4`], a:0, w:`10 × √.16 = 4.`},
+ {q:`68% band for X = 50 with SEM = 4:`, o:[`46–54`,`42–58`,`48–52`], a:0, w:`±1 SEM.`},
+ {q:`Pre and post: ρ = .85 each, r<sub>pre,post</sub> = .80. Reliability of change:`, o:[`.25`,`.85`,`.05`], a:0, w:`(.85 − .80)/(.20) = .25.`},
+ {q:`SEM = 3. Minimum change for reliable change (95%)?`, o:[`About 8.3 points`,`About 3 points`,`About 6 points`], a:0, w:`1.96 × √(2 × 9) = 1.96 × 4.24 = 8.3.`}],
+quiz:[
+ {q:`The SEM depends on`, o:[`The SD of scores and the reliability`,`Only the mean`,`The number of examinees`], a:0, w:`SEM = σX√(1 − ρ).`},
+ {q:`Estimated true score for X = 130, M = 100, ρ = .80:`, o:[`124`,`130`,`104`], a:0, w:`100 + .8(30) = 124.`},
+ {q:`Why are difference scores often unreliable?`, o:[`Shared true-score variance cancels while errors add`,`They have no variance`,`They are always negative`], a:0, w:`High pre–post correlation leaves mostly error in the difference.`},
+ {q:`In IRT, measurement precision`, o:[`Varies across the trait range`,`Is the same for everyone`,`Is the SEM`], a:0, w:`SE(θ) = 1/√I(θ).`}],
+defend:[
+ {q:`A student's Raíces score rose 6 points after the unit. A teacher calls it proof the unit worked for her. Respond.`, a:`Six points is less than the roughly 10.6 points needed for reliable change on this scale, so the change could be measurement error. It's consistent with improvement but not convincing for this individual. The scale is designed to evaluate the unit across students, where averaging reduces error; a mean gain for the class compared with a comparison group is the appropriate evidence.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 5, "Reliability" (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Harvill, L. M. (1991). Standard error of measurement. <i>Educational Measurement: Issues and Practice, 10</i>(2), 33–41.`,`Jacobson, N. S., & Truax, P. (1991). Clinical significance: A statistical approach to defining meaningful change in psychotherapy research. <i>Journal of Consulting and Clinical Psychology, 59</i>(1), 12–19.`,`Rogosa, D. R., & Willett, J. B. (1983). Demonstrating the reliability of the difference score in the measurement of change. <i>Journal of Educational Measurement, 20</i>(4), 335–343.`]},
+next:['3.5 Inter-rater reliability and generalizability theory','3-5-raters-gtheory.html']
+});
+</script>
+</body></html>

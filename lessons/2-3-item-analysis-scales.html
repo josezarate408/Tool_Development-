@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Item analysis for Likert-type scales</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.3', level:1, title:'Item analysis for Likert-type scales',
+question:`With no right answers, how do you know whether a rating-scale item belongs in the scale?`,
+intro:`<p>Ms. Ortega runs <code>alpha()</code> on all 16 Raíces items and gets α = .59, plus a warning that some items are negatively correlated with the total. Did the scale fail?</p>
+<p>No. She forgot to reverse-score the four stigma items. Once she does, α rises to .80. Then one recognition item stands out: removing it would <i>raise</i> α. This chapter teaches you to read those clues and decide what they mean.</p>`,
+goals:[`Compute and interpret item means, SDs and corrected item-total correlations for rating-scale items`,`Use "alpha if item deleted" with caution`,`Detect items that need reverse scoring and items that measure something else`,`Run a scale item analysis in R with psych::alpha`],
+predict:{q:`an item has a corrected item-total correlation of −.17. What's the most likely explanation?`, options:[`It's a terrible item: drop it`,`It's negatively worded and hasn't been reverse-scored`], answer:1,
+ go:`Fix the scale. Reverse-score items as needed and drop items that don't belong. Watch α and each item's corrected item-total correlation.`,
+ reveal:`A negative corrected item-total correlation almost always means the item is keyed in the opposite direction. Reverse-score it first, then judge it.`},
+lab:{type:'likert', title:'Likert item analysis lab', seed:44, n:400, intro:`Eight draft items, 400 simulated students, 1–5 agreement. Check "Reverse" to reverse-score an item (6 − x); uncheck "Use" to drop it.`,
+ done:`You reverse-scored the stigma items and removed the item about burnout (too weakly related) and the item about grades (a different construct). Corrected item-total correlations are now all above .30.`,
+ items:[
+ {t:`I can tell when a friend's sadness is more than a bad day.`, load:.72},
+ {t:`I would notice if someone in my family was more stressed than usual.`, load:.68},
+ {t:`I know some signs that a teenager might be depressed.`, load:.70},
+ {t:`I can tell the difference between being tired and being burned out.`, load:.18, drop:1},
+ {t:`Seeing a counselor means you are weak.`, load:.62, neg:1},
+ {t:`Talking about mental health is disrespectful to my family.`, load:.60, neg:1},
+ {t:`People with mental health problems should keep them private.`, load:.58, neg:1},
+ {t:`I get good grades in most of my classes.`, load:.6, other:1, drop:1}]},
+ideaTitle:`What to look at for each item`,
+idea:`<table class="cmp"><tr><th>Statistic</th><th>What it tells you</th><th>Concern when…</th></tr>
+<tr><td><b>Mean</b> and response distribution</td><td>Where the item sits on the scale</td><td>Near an endpoint (most people at 1 or 5): little variance, floor or ceiling</td></tr>
+<tr><td><b>SD</b></td><td>How much people differ on the item</td><td>Very small relative to other items</td></tr>
+<tr><td><b>Corrected item-total r</b> (r.drop)</td><td>How well the item agrees with the rest of the scale</td><td>Below about .30; negative means wrong keying</td></tr>
+<tr><td><b>Alpha if item deleted</b></td><td>Whether α would rise without the item</td><td>Noticeably higher than the full-scale α</td></tr>
+<tr><td><b>Inter-item correlations</b></td><td>Redundancy and coherence</td><td>Mean below .15 (incoherent) or pairs above .80 (redundant wording)</td></tr></table>
+<p>Clark and Watson (1995) suggest aiming for a mean inter-item correlation of roughly .15–.50: broad constructs near the low end, narrow ones higher. Very high correlations usually mean you've asked the same question twice, which narrows the construct (the "bloated specific").</p>`,
+terms:[[`Corrected item-total correlation`,`Correlation between an item and the sum of the remaining items (psych reports it as r.drop).`],[`Alpha if item deleted`,`Coefficient alpha recomputed without the item.`],[`Reverse scoring`,`Transforming x to (max + min − x) so all items point the same direction.`],[`Mean inter-item correlation`,`Average correlation among all pairs of items; an index of homogeneity that does not depend on length.`],[`Bloated specific`,`A scale made of near-duplicate items that measures a narrow slice of the construct very reliably.`]],
+book:[
+ {h:`From right/wrong to rating scales`, level:'basic', html:`<p>Likert items have no key, so "difficulty" becomes the item <b>mean</b> (how much people endorse it) and "discrimination" becomes the <b>corrected item-total correlation</b> (how strongly the item agrees with the rest). The logic is the same as Chapter 2.2: a good item varies across people, and people who score high on the rest of the scale tend to score high on it.</p>`},
+ {h:`Fix the scale`, level:'core', html:`<p>Work through the eight draft items. Start with the negative correlations.</p>`, sim:'main', simTitle:`Likert item analysis lab`},
+ {idea:true},
+ {h:`The Raíces pilot in R`, level:'core', html:`<p>Real output from the 480-student pilot. First, the mistake:</p>
+<pre class="r"><code>library(psych)
+scale &lt;- read.csv("https://raw.githubusercontent.com/josezarate408/Tool_Development-/main/data/raices_scale.csv")
+items &lt;- c(paste0("rec", 1:4), paste0("help", 1:4), paste0("stig", 1:4), paste0("cult", 1:4))
+a_raw &lt;- alpha(scale[items], warnings = FALSE)   <span class="cm"># before reverse-scoring</span>
+a_raw$total$raw_alpha
+round(a_raw$item.stats["stig1", "r.drop"], 2)</code></pre>
+<pre class="out">[1] 0.5939787
+[1] -0.17</pre>
+<p>Then the fix:</p>
+<pre class="r"><code>scale[paste0("stig", 1:4)] &lt;- 6 - scale[paste0("stig", 1:4)]
+a &lt;- alpha(scale[items])
+round(a$total[c("raw_alpha", "average_r")], 2)
+round(cbind(a$item.stats[c("mean", "sd", "r.drop")],
+            alpha_if_dropped = a$alpha.drop$raw_alpha), 2)</code></pre>
+<pre class="out"> raw_alpha average_r
+       0.8       0.2
+      mean   sd r.drop alpha_if_dropped
+rec1  3.12 1.09   0.44             0.79
+rec2  3.12 1.16   0.41             0.79
+rec3  3.33 1.05   0.43             0.79
+rec4  3.00 1.14   0.12             0.81
+help1 3.08 1.15   0.50             0.78
+...
+stig4 3.04 1.14   0.32             0.79
+cult4 3.36 1.15   0.37             0.79</pre>
+<p>All means sit near the middle (no floor or ceiling). One item, <code>rec4</code> ("I can tell the difference between being tired and being burned out"), has r.drop = .12 and α would rise to .81 without it. The mean inter-item r of .20 fits a broad, four-facet construct. <code>alpha()</code> can reverse items automatically with <code>check.keys = TRUE</code>, but reversing by hand from your blueprint is safer: you should know which items are reverse-keyed before you see data.</p>`},
+ {h:`Alpha-if-deleted is a clue, not a rule`, level:'core', html:`<p>Deleting every item whose removal raises α is a recipe for a narrow, overfit scale. α always rewards homogeneity, so it will happily push you toward near-duplicate items and away from facets that are less correlated with the rest. Before deleting, ask: Does the item represent a blueprint facet nothing else covers? Is the low correlation a sign of a second dimension (check with factor analysis, Chapter 4.3) rather than a bad item? Is the gain in α trivial (.80 to .81)? For <code>rec4</code>, cognitive interviews showed students read "burned out" as "very tired," so it didn't tap recognition of mental health concerns. That evidence, not the .01 gain, justified removing it.</p>`},
+ {h:`Item analysis for multidimensional scales`, level:'advanced', html:`<p>When a scale has several facets, compute item statistics <b>within each subscale</b> too. An item may correlate modestly with the 16-item total but strongly with its own facet. The reverse also happens: an item may correlate equally with two facets, which is a problem for interpreting subscale scores (a cross-loading, Chapter 4.3). In psych, <code>scoreItems()</code> with a keys list gives item-by-scale correlations for every subscale at once, corrected for item overlap.</p>
+<pre class="r"><code>keys &lt;- list(REC = paste0("rec", 1:4), HELP = paste0("help", 1:4),
+             STIG = paste0("stig", 1:4), CULT = paste0("cult", 1:4))
+sc &lt;- scoreItems(keys, scale[items])
+round(sc$item.corrected, 2)    <span class="cm"># each item's correlation with each subscale</span></code></pre>`},
+ {h:`Your item analysis plan`, level:'core', doit:true}
+],
+doit:{title:`Item retention criteria`,
+ fields:[
+ {key:'lk_crit', label:'Your criteria for flagging rating-scale items', rows:3},
+ {key:'lk_rec4', label:'Write the sentence for your methods section explaining why rec4 was removed', rows:3}],
+ template:`<b>Criteria.</b> {{lk_crit}}<br><b>Methods sentence.</b> {{lk_rec4}}`,
+ model:`<b>Criteria:</b> corrected item-total r &lt; .30 with its own subscale; mean below 1.5 or above 4.5; more than 50% in one category; inter-item r &gt; .80 with another item; alpha-if-deleted noticeably above the subscale α. Flagged items are reviewed against the blueprint and cognitive-interview notes before any deletion. <b>Sentence:</b> "Item rec4 was removed because its corrected item-total correlation was low (r = .12) and cognitive interviews indicated students interpreted 'burned out' as ordinary tiredness rather than a sign of a mental health concern."`},
+summary:[`For rating scales, the item mean plays the role of difficulty and the corrected item-total correlation the role of discrimination.`,`Negative corrected item-total correlations signal reverse-keyed items not yet reversed.`,`Aim for mean inter-item correlations around .15–.50; very high values suggest redundant items.`,`Alpha-if-deleted is a clue; combine it with content, cognitive-interview and dimensionality evidence.`,`Analyze items within each subscale as well as for the whole scale.`],
+practice:[
+ {q:`On a 1–7 scale, how do you reverse-score 2?`, o:[`6`,`5`,`−2`], a:0, w:`(7 + 1) − 2 = 6.`},
+ {q:`Two items correlate .88 and say nearly the same thing. Action?`, o:[`Consider keeping one: they are redundant`,`Keep both: higher α is always better`,`Reverse one`], a:0, w:`Redundancy inflates α without broadening coverage.`},
+ {q:`Alpha-if-deleted rises from .82 to .83 for an item covering a unique facet. Delete?`, o:[`Probably not: the gain is trivial and content would be lost`,`Yes, always`,`Only if N > 1000`], a:0, w:`Content coverage outweighs a .01 gain.`}],
+quiz:[
+ {q:`psych::alpha's r.drop is the`, o:[`Corrected item-total correlation`,`Test–retest correlation`,`Item mean`], a:0, w:`Item correlated with the total of the other items.`},
+ {q:`In the Raíces pilot, α before reverse-scoring the stigma items was about`, o:[`.59`,`.80`,`.95`], a:0, w:`Reversing raised it to .80.`},
+ {q:`Clark and Watson's suggested range for mean inter-item correlation is roughly`, o:[`.15–.50`,`.70–.90`,`.00–.10`], a:0, w:`Lower for broad constructs, higher for narrow ones.`},
+ {q:`An item with a mean of 4.8 on a 1–5 scale likely shows`, o:[`A ceiling effect with little variance`,`A floor effect`,`Perfect discrimination`], a:0, w:`Almost everyone strongly agrees.`}],
+defend:[
+ {q:`A reviewer asks why you didn't simply use check.keys = TRUE. Answer.`, a:`Automatic key-checking reverses any item negatively correlated with the first principal component, which can silently reverse a positively worded but poorly functioning item and hide the problem. Keying direction is a design decision made in the blueprint before data collection. Reversing by plan, then checking that every item correlates positively, is transparent and catches errors.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 7, "Item Analysis for Likert Type Scale Construction" (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Clark, L. A., & Watson, D. (1995). Constructing validity: Basic issues in objective scale development. <i>Psychological Assessment, 7</i>(3), 309–319.`,`DeVellis, R. F., & Thorpe, C. T. (2022). <i>Scale development: Theory and applications</i> (5th ed.). Sage.`,`Revelle, W. (2024). <i>psych: Procedures for psychological, psychometric, and personality research</i> [R package]. Northwestern University.`]},
+next:['2.4 From item statistics to a revised test','2-4-revising.html']
+});
+</script>
+</body></html>

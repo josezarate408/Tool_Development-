@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Test scores as data</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.1', level:1, title:'Test scores as data',
+question:`Why does the variance of a total score depend more on how items relate to each other than on the items themselves?`,
+intro:`<p>The Raíces pilot is back: 480 students, 16 scale items, 12 test items. Before any item analysis, Ms. Ortega looks at the totals. The help-seeking subscale (4 items, each scored 1–5) ranges from 4 to 20, with a mean near 12.</p>
+<p>Where does that spread come from? Each item contributes its own variance, but the four items also rise and fall together. This chapter shows that the variance of a total is mostly <b>covariance</b>, which is the key to understanding reliability in Part 3.</p>`,
+goals:[`Describe a score distribution with central tendency, spread and shape`,`Recognize floor and ceiling effects and what they imply`,`Decompose the variance of a composite into item variances and covariances`,`Compute scale scores in R, including reverse scoring and handling missing items`],
+predict:{q:`four items each have variance about 1.4. Is the variance of their sum about 4 × 1.4 = 5.6?`, options:[`Yes, variances add`,`No, it will be larger if the items are positively correlated`], answer:1,
+ go:`Interpret each distribution described from the Raíces pilot.`,
+ reveal:`Var(sum) = Σ item variances + 2 × Σ covariances. For the Raíces help items, the item variances add to 5.52 but the total's variance is 12.38: more than half comes from covariance between items.`},
+lab:{type:'scenarios', title:'Read the distribution', items:[
+ {q:`On the knowledge test, item 1 is answered correctly by 98% of students; the total score histogram piles up at the top.`, o:['Ceiling effect: the test is too easy to separate high scorers','Floor effect','Bimodal distribution'], a:0, w:[`Yes. With scores bunched at the maximum, you can't distinguish among the most knowledgeable students, and gains can't be detected.`,`Floor effects pile up at the bottom.`,`Two peaks would be bimodal.`]},
+ {q:`A depression symptom checklist given to a general school sample is strongly right-skewed: most students score near 0.`, o:['Expected floor effect for a clinical construct in a general sample','A sign the scale is invalid','A ceiling effect'], a:0, w:[`Yes. Most students have few symptoms. That's a real feature of the construct in this population, though it limits precision at the low end.`,`Skew alone doesn't show invalidity.`,`It's the opposite end.`]},
+ {q:`Pre-unit stigma scores are bimodal: one peak low, one high.`, o:['Look for subgroups (e.g., schools, language groups) before averaging','Report the mean and move on','Delete the outliers'], a:0, w:[`Yes. Two peaks often mean two populations; the overall mean may describe nobody.`,`A mean can hide the structure.`,`They are not outliers; they're a group.`]},
+ {q:`The help subscale has mean 11.9, median 12, skew 0.03.`, o:['Roughly symmetric; mean and median agree','Strongly skewed','Ceiling effect'], a:0, w:[`Yes. Skew near 0 and mean ≈ median indicate symmetry.`,`Skew is near 0.`,`Scores range 4–20 without piling at 20.`]}]},
+ideaTitle:`The variance of a composite`,
+idea:`<p>A test score is a sum (or mean) of item scores: X = X<sub>1</sub> + X<sub>2</sub> + … + X<sub>k</sub>. Its variance is</p>
+<div class="math-box">σ²<sub>X</sub> = Σ σ²<sub>i</sub> + 2 Σ<sub>i&lt;j</sub> σ<sub>ij</sub></div>
+<details class="decode"><summary>Decode the formula</summary><dl><div><dt>σ²<sub>X</sub></dt><dd>variance of the total score</dd></div><div><dt>Σ σ²<sub>i</sub></dt><dd>sum of the k item variances (the diagonal of the covariance matrix)</dd></div><div><dt>2 Σ σ<sub>ij</sub></dt><dd>twice the sum of the covariances between every pair of items (the off-diagonal)</dd></div></dl><p>Equivalently: the total's variance is the sum of <i>every</i> element in the item covariance matrix.</p></details>
+<p>If items were uncorrelated, the total's variance would just be the sum of item variances. When items measure the same thing, they covary, and the covariance part dominates. Coefficient alpha (Chapter 3.3) is built on exactly this comparison: how much of the total variance comes from covariance rather than from items' unique variance?</p>`,
+terms:[[`Composite score`,`A score formed by combining item scores (sum or mean).`],[`Covariance`,`The average product of deviations from the mean for two variables; positive when they rise together.`],[`Floor / ceiling effect`,`Scores bunched at the minimum / maximum possible, limiting discrimination at that end.`],[`Skewness`,`Asymmetry of a distribution; positive skew has a long right tail.`],[`Prorating`,`Computing a mean of the available items when a few are missing, then rescaling.`]],
+book:[
+ {h:`Describing a score distribution`, level:'basic', html:`<p>Before any psychometric analysis, look at the scores: a histogram, the mean and median, the SD, the minimum and maximum, and the skew. These tell you whether the measure spreads people out (it can't measure differences it can't detect), whether there are floor or ceiling effects, and whether subgroups differ in shape.</p>`},
+ {h:`Interpreting distributions`, level:'basic', html:`<p>Each scenario comes from the Raíces pilot.</p>`, sim:'main', simTitle:`Read the distribution`},
+ {idea:true},
+ {h:`Scoring in R`, level:'core', html:`<p>Download the pilot data from this site's <code>data</code> folder. Reverse-score the stigma items (6 − x on a 1–5 scale), then sum. The output below is real, from the Raíces data.</p>
+<pre class="r"><code>library(psych)
+scale &lt;- read.csv("https://raw.githubusercontent.com/josezarate408/Tool_Development-/main/data/raices_scale.csv")
+stig &lt;- c("stig1", "stig2", "stig3", "stig4")
+scale[stig] &lt;- 6 - scale[stig]          <span class="cm"># reverse-score the stigma items</span>
+help &lt;- c("help1", "help2", "help3", "help4")
+scale$help_total &lt;- rowSums(scale[help])
+describe(scale$help_total)</code></pre>
+<pre class="out">   vars   n  mean   sd median trimmed  mad min max range skew kurtosis   se
+X1    1 480 11.94 3.52     12   11.91 4.45   4  20    16 0.03     -0.6 0.16</pre>
+<p>Now check the variance decomposition:</p>
+<pre class="r"><code>round(var(scale[help]), 2)
+sum(diag(var(scale[help])))   <span class="cm"># sum of item variances</span>
+sum(var(scale[help]))         <span class="cm"># sum of every element = variance of the total</span>
+var(scale$help_total)</code></pre>
+<pre class="out">      help1 help2 help3 help4
+help1  1.33  0.59  0.64  0.57
+help2  0.59  1.30  0.60  0.48
+help3  0.64  0.60  1.60  0.56
+help4  0.57  0.48  0.56  1.29
+[1] 5.522938
+[1] 12.38439
+[1] 12.38439</pre>
+<p>Item variances sum to 5.52; the total's variance is 12.38. The other 6.86 is twice the six covariances: 55% of the total's variance comes from the items moving together.</p>`},
+ {h:`Missing item responses`, level:'core', html:`<p>If a student skips one of four items, <code>rowSums</code> returns <code>NA</code>. Options: (1) require complete data, losing students; (2) <b>prorate</b> by averaging the answered items and multiplying by k, if most items are answered (a common rule is at least 80%); (3) model the missingness (full information maximum likelihood or multiple imputation). Prorating assumes the skipped item behaves like the others; check that skipping isn't concentrated on one item or group.</p>
+<pre class="r"><code>prop_answered &lt;- rowMeans(!is.na(scale[help]))
+scale$help_prorated &lt;- ifelse(prop_answered &gt;= .75,
+                              rowMeans(scale[help], na.rm = TRUE) * 4, NA)</code></pre>`},
+ {h:`Sums, means and weights`, level:'advanced', html:`<p>Summing assumes each item contributes equally (unit weighting). Factor scores weight items by their loadings, and IRT scores weight responses by item discrimination. In practice, unit-weighted sums correlate very highly with factor scores when loadings are similar, and they are transparent and stable across samples (Grice, 2001; McNeish & Wolf, 2020). When loadings differ a lot, or when you compare groups whose items function differently, the choice of weights matters, and Chapters 4.4 and 6.2 give alternatives.</p>`},
+ {h:`Describe your pilot scores`, level:'core', doit:true}
+],
+doit:{title:`Score description plan`,
+ fields:[
+ {key:'sc_rule', label:'Scoring rule: sum or mean, reverse-scored items, missing-data rule', rows:3},
+ {key:'sc_check', label:'What will you check in the distribution, and what would worry you?', rows:3}],
+ template:`<b>Scoring.</b> {{sc_rule}}<br><b>Distribution checks.</b> {{sc_check}}`,
+ model:`<b>Scoring:</b> subscale = sum of 4 items (range 4–20) after reverse-scoring STIG; prorate if 3 of 4 answered; otherwise missing. Total = sum of subscales. <b>Checks:</b> histograms by school and language; floor/ceiling (>15% at min or max would worry me); skew beyond ±1; bimodality suggesting subgroups.`},
+summary:[`Describe distributions first: center, spread, shape, floor and ceiling.`,`The variance of a sum equals the sum of all elements in the item covariance matrix.`,`When items are positively correlated, most of a total's variance comes from covariance.`,`Reverse-score negatively keyed items before summing; decide a missing-data rule in advance.`,`Unit weighting is transparent and usually adequate; factor or IRT scores weight items differently.`],
+quiz:[
+ {q:`Var(X + Y) equals`, o:[`Var(X) + Var(Y) + 2Cov(X, Y)`,`Var(X) + Var(Y)`,`Var(X) × Var(Y)`], a:0, w:`The covariance term matters unless the variables are uncorrelated.`},
+ {q:`On a 1–5 item, reverse scoring maps 2 to`, o:[`4`,`3`,`−2`], a:0, w:`6 − 2 = 4.`},
+ {q:`A ceiling effect means`, o:[`Many people score at the maximum`,`Many people score at the minimum`,`Scores are normally distributed`], a:0, w:`The test can't separate people at the top.`},
+ {q:`For the Raíces help items, what share of total variance came from covariances?`, o:[`About 55%`,`About 10%`,`0%`], a:0, w:`(12.38 − 5.52)/12.38 ≈ .55.`}],
+defend:[
+ {q:`Why might a test with a strong ceiling effect underestimate the impact of the Raíces unit?`, a:`If many students already score at or near the maximum before the unit, they cannot show gains afterward; the change is truncated. The mean difference shrinks and the variance of change scores is distorted, so the effect size is underestimated. A test with items targeting higher levels of the construct (Chapter 6.4) would detect the change.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 5 sections on scoring and preparing data (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Grice, J. W. (2001). Computing and evaluating factor scores. <i>Psychological Methods, 6</i>(4), 430–450.`,`McNeish, D., & Wolf, M. G. (2020). Thinking twice about sum scores. <i>Behavior Research Methods, 52</i>(6), 2287–2305.`,`Revelle, W. (2024). <i>psych: Procedures for psychological, psychometric, and personality research</i> [R package]. Northwestern University.`]},
+next:['2.2 Item analysis for achievement tests','2-2-item-analysis-tests.html']
+});
+</script>
+</body></html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Internal consistency: alpha, KR-20 and omega</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'3.3', level:2, title:'Internal consistency: alpha, KR-20 and omega',
+question:`What does coefficient alpha actually tell you, and when is it the wrong number to report?`,
+intro:`<p>Nearly every published scale reports Cronbach's alpha, often with the phrase "α = .81, indicating the scale was unidimensional and reliable." Both halves of that sentence can be wrong.</p>
+<p>Alpha does not test unidimensionality: a scale with four distinct facets can have a high alpha if it's long enough. And alpha equals reliability only under an assumption, tau-equivalence, that real items rarely meet. This chapter explains what alpha is, when it misleads, and what to report instead or alongside it.</p>`,
+goals:[`Compute coefficient alpha and explain it in terms of item covariances`,`Explain how test length and inter-item correlation drive alpha`,`State alpha's assumptions and why it is a lower bound under congeneric items`,`Compute and interpret omega total and omega hierarchical`],
+predict:{q:`can a 30-item scale whose items correlate only .15 on average have α above .80?`, options:[`No, the items barely relate`,`Yes, length alone can push α high`], answer:1,
+ go:`Use the sliders. Reach α ≥ .90 with weakly related items, then build a short test with α above .70.`,
+ reveal:`Standardized α = k r̄ / [1 + (k − 1) r̄]. With k = 30 and r̄ = .15, α = .84. Alpha rises with length even when items share little, so a high alpha says little about whether items measure one thing.`},
+lab:{type:'alpha', title:'Alpha, length and inter-item correlation'},
+ideaTitle:`Coefficient alpha`,
+idea:`<div class="math-box">α = [k / (k − 1)] × [1 − Σσ²<sub>i</sub> / σ²<sub>X</sub>]</div>
+<details class="decode"><summary>Decode the formula</summary><dl><div><dt>k</dt><dd>number of items</dd></div><div><dt>Σσ²<sub>i</sub></dt><dd>sum of item variances</dd></div><div><dt>σ²<sub>X</sub></dt><dd>variance of the total score</dd></div></dl><p>From Chapter 2.1: σ²<sub>X</sub> = Σσ²<sub>i</sub> + covariances. So 1 − Σσ²<sub>i</sub>/σ²<sub>X</sub> is the share of total variance due to covariance between items. The k/(k − 1) factor corrects for the k diagonal terms.</p></details>
+<p>For dichotomous items, σ²<sub>i</sub> = p<sub>i</sub>q<sub>i</sub>, and alpha becomes <b>KR-20</b>. The standardized version uses the mean inter-item correlation r̄ (the formula in the simulation) and is identical in form to Spearman–Brown.</p>
+<p><b>What α assumes.</b> α equals reliability if items are <b>essentially tau-equivalent</b> (equal loadings on one factor) with uncorrelated errors. If loadings differ (<b>congeneric</b> items), α is a lower bound. If errors are correlated (similar wording, a shared passage), α can overestimate. If the scale is multidimensional, α mixes general and facet variance and can't tell you which is which.</p>
+<p><b>Omega</b> (McDonald, 1999) is based on a factor model with loadings λ<sub>i</sub> and uniquenesses θ<sub>i</sub>:</p>
+<div class="math-box">ω = (Σλ<sub>i</sub>)² / [(Σλ<sub>i</sub>)² + Σθ<sub>i</sub>]</div>
+<p>For multidimensional scales, <b>ω total</b> is the share of variance due to all common factors; <b>ω hierarchical</b> (ω<sub>h</sub>) is the share due to the general factor alone: how much the total score reflects one shared construct (Revelle & Zinbarg, 2009).</p>`,
+terms:[[`Coefficient alpha`,`Internal consistency estimate based on item variances and total variance; reliability under essential tau-equivalence.`],[`KR-20`,`Alpha for dichotomous items.`],[`Essential tau-equivalence`,`Items have equal loadings on a single factor (intercepts may differ).`],[`Omega total (ω<sub>t</sub>)`,`Proportion of total-score variance due to all common factors.`],[`Omega hierarchical (ω<sub>h</sub>)`,`Proportion of total-score variance due to a general factor.`],[`Correlated errors`,`Shared variance between items beyond the factor (e.g., similar wording), which can bias α upward.`]],
+book:[
+ {h:`Alpha as "average split-half"`, level:'basic', html:`<p>Chapter 3.2 showed that the average of all split-half reliabilities equals α. Another intuition: α compares how much items vary together with how much they vary in total. If items all reflect the same attribute, they move together and most of the total's variance is covariance; α approaches 1. If they're unrelated, the total's variance is just the sum of item variances; α approaches 0.</p>`},
+ {h:`Length versus coherence`, level:'basic', html:`<p>Explore how length and mean inter-item correlation trade off.</p>`, sim:'main', simTitle:`Alpha explorer`},
+ {idea:true},
+ {h:`Alpha and omega for the Raíces scale (R)`, level:'core', html:`<p>Real output for the 15 retained items (stigma reverse-scored):</p>
+<pre class="r"><code>library(psych)
+om &lt;- omega(scale[items], nfactors = 4, plot = FALSE)
+round(c(alpha = om$alpha, omega_total = om$omega.tot, omega_h = om$omega_h), 2)
+round(om$omega.group, 2)</code></pre>
+<pre class="out">      alpha omega_total     omega_h
+       0.81        0.86        0.61
+    total general group
+g    0.86    0.61  0.24
+F1*  0.75    0.26  0.48
+F2*  0.74    0.39  0.35
+F3*  0.73    0.24  0.49
+F4*  0.73    0.27  0.46</pre>
+<p>Read it this way: 86% of total-score variance is common-factor variance (ω<sub>t</sub>), but only 61% is due to a general literacy factor (ω<sub>h</sub>); about 24% belongs to the four facets. α (.81) sits between and can't separate them. A total score is defensible (ω<sub>h</sub> above about .50 suggests a meaningful general factor), but subscale scores carry substantial facet-specific variance too. Each subscale's "total" column (≈ .73–.75) is its own reliability; its "group" column is what's unique to the facet after removing the general factor.</p>
+<p>For one facet alone, α and ω are close when loadings are similar:</p>
+<pre class="r"><code>help &lt;- paste0("help", 1:4)
+round(omega(scale[help], nfactors = 1, plot = FALSE)$omega.tot, 2)
+round(alpha(scale[help])$total$raw_alpha, 2)</code></pre>
+<pre class="out">[1] 0.74
+[1] 0.74</pre>`},
+ {h:`How high is high enough?`, level:'core', html:`<p>Nunnally's (1978) often-cited guide: .70 for early research, .80 for basic research, and .90 or higher (ideally .95) when making important decisions about individuals. These depend on the use. For comparing group means in a program evaluation, .70–.80 may be adequate. For deciding whether a particular student is referred, .90+ is needed, and the SEM (Chapter 3.4) is the more useful number. Very high α (above .95) in a short scale often signals redundant items rather than excellent measurement.</p>`},
+ {h:`The case against reporting alpha alone`, level:'advanced', html:`<p>Sijtsma (2009) and McNeish (2018) argue that alpha's assumptions are rarely met and better alternatives are easy to compute. Their recommendations: (1) check dimensionality first (Chapter 4.3–4.4); (2) for unidimensional congeneric items, report ω (from a one-factor CFA, or <code>psych::omega</code>); (3) for multidimensional scales, report ω<sub>h</sub> for the total and ω for each subscale; (4) for ordinal items with few categories, consider ordinal (polychoric-based) versions, recognizing they describe reliability of latent responses rather than observed sum scores. Alpha remains useful as a familiar benchmark, but "α = .81, so the scale is unidimensional" is a non sequitur.</p>`},
+ {h:`Report internal consistency for your scale`, level:'core', doit:true}
+],
+doit:{title:`Internal consistency reporting`,
+ fields:[
+ {key:'ic_report', label:'Write the reliability paragraph for your results section', rows:5},
+ {key:'ic_use', label:'Is this reliability sufficient for your intended use? Why?', rows:2}],
+ template:`<b>Results.</b> {{ic_report}}<br><b>Sufficiency.</b> {{ic_use}}`,
+ model:`<b>Results:</b> "Internal consistency of the 15-item Raíces scale was estimated with McDonald's omega from a bifactor (Schmid–Leiman) solution. Omega total was .86 and omega hierarchical .61, indicating that a general literacy factor accounted for most reliable variance in total scores while the four facets retained meaningful specific variance. Subscale omegas ranged from .73 to .75 (Cronbach's α = .81 for the total, for comparison)." <b>Sufficiency:</b> adequate for evaluating change in group means; not adequate for individual decisions, which the scale isn't intended for.`},
+summary:[`α = [k/(k − 1)][1 − Σσ²i/σ²X]: the share of total variance due to item covariance, adjusted for k.`,`α rises with test length and mean inter-item correlation; high α does not imply unidimensionality.`,`α equals reliability under essential tau-equivalence and uncorrelated errors; otherwise it's a lower bound (congeneric) or can be inflated (correlated errors).`,`ω uses factor loadings; ω total includes all common factors, ω hierarchical only the general factor.`,`Required reliability depends on use: group comparisons tolerate less than decisions about individuals.`],
+practice:[
+ {q:`k = 10, r̄ = .30. Standardized α =`, o:[`.81`,`.30`,`.90`], a:0, w:`10(.3)/(1 + 9(.3)) = 3/3.7 = .81.`},
+ {q:`A 4-factor scale has α = .88 and ω<sub>h</sub> = .35. The total score`, o:[`Mostly reflects facet-specific rather than general variance`,`Is unidimensional`,`Is unreliable`], a:0, w:`Low ω<sub>h</sub> means a weak general factor despite high α.`},
+ {q:`Items share a reading passage. α is likely`, o:[`Overestimated because of correlated errors`,`Underestimated`,`Unaffected`], a:0, w:`Passage-specific variance looks like true-score variance.`}],
+quiz:[
+ {q:`Alpha for dichotomous items is called`, o:[`KR-20`,`Spearman–Brown`,`ICC`], a:0, w:`Kuder–Richardson 20.`},
+ {q:`Under congeneric items with uncorrelated errors, α is`, o:[`A lower bound to reliability`,`Exactly reliability`,`An upper bound`], a:0, w:`Unequal loadings make α underestimate.`},
+ {q:`ω hierarchical estimates`, o:[`Variance due to a general factor`,`Variance due to all factors`,`Test–retest stability`], a:0, w:`ω<sub>h</sub> isolates the general factor.`},
+ {q:`For high-stakes decisions about individuals, a commonly cited minimum is about`, o:[`.90`,`.60`,`.70`], a:0, w:`Nunnally (1978).`},
+ {q:`In the Raíces data, ω total and ω<sub>h</sub> were`, o:[`.86 and .61`,`.61 and .86`,`.81 and .81`], a:0, w:`From psych::omega with four group factors.`}],
+defend:[
+ {q:`A reviewer writes: "α = .81 shows your scale measures a single construct." Respond.`, a:`Alpha is not a test of dimensionality; it depends on the number of items and their average intercorrelation and can be high for multidimensional scales. Our scale was designed with four facets, and factor analyses supported four correlated factors. Omega hierarchical (.61) indicates a meaningful general factor, which justifies a total score, while subscale omegas (.73–.75) support facet scores. We now report ω alongside α.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 5, "Reliability" (alpha and omega sections) (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Dunn, T. J., Baguley, T., & Brunsden, V. (2014). From alpha to omega: A practical solution to the pervasive problem of internal consistency estimation. <i>British Journal of Psychology, 105</i>(3), 399–412.`,`McDonald, R. P. (1999). <i>Test theory: A unified treatment</i>. Erlbaum.`,`McNeish, D. (2018). Thanks coefficient alpha, we'll take it from here. <i>Psychological Methods, 23</i>(3), 412–433.`,`Revelle, W., & Zinbarg, R. E. (2009). Coefficients alpha, beta, omega, and the glb: Comments on Sijtsma. <i>Psychometrika, 74</i>(1), 145–154.`,`Sijtsma, K. (2009). On the use, the misuse, and the very limited usefulness of Cronbach's alpha. <i>Psychometrika, 74</i>(1), 107–120.`]},
+next:['3.4 SEM, score bands and difference scores','3-4-sem.html']
+});
+</script>
+</body></html>
