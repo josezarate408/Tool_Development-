@@ -1,0 +1,28 @@
+quiz_from:
+  - "3-3-alpha-omega: all"
+practice_from:
+  - "3-3-alpha-omega: all"
+challenges:
+  - title: "Alpha by hand"
+    task: "<p>Compute coefficient alpha for the four CULT items from their covariance matrix.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nS <- var(raices[paste0(\"cult\", 1:4)])\nk <- ncol(S)\na <- k / (k - 1) * (1 - sum(___(S)) / sum(S))\nround(a, 3)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nS <- var(raices[paste0(\"cult\", 1:4)])\nk <- ncol(S)\na <- k / (k - 1) * (1 - sum(diag(S)) / sum(S))\nround(a, 3)\n"
+    check: "if (!exists(\"a\") || a < 0.6 || a > 0.85) \"The item variances are diag(S).\" else TRUE"
+    hint: "Item variances: <code>diag(S)</code>. Total variance: <code>sum(S)</code>."
+    win: "That's alpha for the CULT subscale."
+  - title: "Standardized alpha from length and mean r"
+    task: "<p>How many items with mean inter-item correlation .20 are needed to reach α = .80? Try k from 2 to 30.</p>"
+    data: false
+    starter: "astd <- function(k, r) k * r / (1 + (k - 1) * r)\nk <- 2:30\nneeded <- min(k[astd(k, 0.20) >= ___])\nneeded\n"
+    solution: "astd <- function(k, r) k * r / (1 + (k - 1) * r)\nk <- 2:30\nneeded <- min(k[astd(k, 0.20) >= 0.80])\nneeded\n"
+    check: "if (!exists(\"needed\") || needed != 16) \"Find the smallest k with alpha at least 0.80.\" else TRUE"
+    hint: "The target is 0.80."
+    win: "16 items: with weakly related items you need a long scale."
+  - title: "Omega from loadings"
+    task: "<p>Loadings are .7, .7, .5 and .3. Compute omega.</p>"
+    data: false
+    starter: "lam <- c(0.7, 0.7, 0.5, 0.3)\ntheta <- 1 - lam^2\nomega <- sum(lam)^2 / (sum(lam)^2 + ___(theta))\nround(omega, 3)\n"
+    solution: "lam <- c(0.7, 0.7, 0.5, 0.3)\ntheta <- 1 - lam^2\nomega <- sum(lam)^2 / (sum(lam)^2 + sum(theta))\nround(omega, 3)\n"
+    check: "if (!exists(\"omega\") || abs(omega - 4.84/(4.84 + sum(1 - c(.7,.7,.5,.3)^2))) > 1e-8) \"Add up the unique variances with sum().\" else TRUE"
+    hint: "<code>sum(theta)</code>."
+    win: "About .66."

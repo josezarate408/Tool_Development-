@@ -1,0 +1,21 @@
+quiz_from:
+  - "3-4-sem: all"
+practice_from:
+  - "3-4-sem: all"
+challenges:
+  - title: "Standard error of measurement"
+    task: "<p>A scale has SD 12 and reliability .85. Compute the SEM and a 95% band around a score of 60.</p>"
+    data: false
+    starter: "sem <- 12 * sqrt(1 - ___)\nband <- 60 + c(-1, 1) * 1.96 * sem\nround(c(sem = sem, band), 1)\n"
+    solution: "sem <- 12 * sqrt(1 - 0.85)\nband <- 60 + c(-1, 1) * 1.96 * sem\nround(c(sem = sem, band), 1)\n"
+    check: "if (!exists(\"sem\") || abs(sem - 12 * sqrt(0.15)) > 1e-8) \"SEM = SD × sqrt(1 − reliability).\" else TRUE"
+    hint: "The reliability is 0.85."
+    win: "SEM ≈ 4.6; the band runs from about 50.9 to 69.1."
+  - title: "Reliable change"
+    task: "<p>With SEM 3.84, compute the RCI for a student who goes from 45 to 54.</p>"
+    data: false
+    starter: "sem <- 3.84\ns_diff <- sqrt(2 * sem^2)\nrci <- (54 - 45) / ___\nround(rci, 2)\n"
+    solution: "sem <- 3.84\ns_diff <- sqrt(2 * sem^2)\nrci <- (54 - 45) / s_diff\nround(rci, 2)\n"
+    check: "if (!exists(\"rci\") || abs(rci - 9 / sqrt(2 * 3.84^2)) > 1e-8) \"Divide the change by s_diff.\" else TRUE"
+    hint: "Use <code>s_diff</code>."
+    win: "RCI ≈ 1.66, below 1.96: not reliable change."

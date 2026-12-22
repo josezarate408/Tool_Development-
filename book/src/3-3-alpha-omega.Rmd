@@ -1,0 +1,199 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+What does coefficient alpha actually tell you, and when is it the wrong number to report?
+
+Nearly every published scale reports Cronbach's alpha, often with the phrase "α = .81, indicating the scale was unidimensional and reliable." Both halves of that sentence can be wrong.
+
+Alpha does **not** test unidimensionality: a scale with four distinct facets can have a high alpha if it's long enough. And alpha equals reliability only under an assumption, tau-equivalence, that real items rarely meet. This chapter explains what alpha is, when it misleads, and what to report instead or alongside it.
+
+```{r prep}
+stig <- paste0("stig", 1:4)
+raices[stig] <- 6 - raices[stig]
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))
+help <- paste0("help", 1:4)
+```
+
+## Coefficient alpha
+
+$$\alpha = \frac{k}{k - 1}\left(1 - \frac{\sum \sigma^2_i}{\sigma^2_X}\right)$$
+
+::: {.box .formula}
+- $k$: the number of items.
+- $\sum \sigma^2_i$: the sum of the item variances.
+- $\sigma^2_X$: the variance of the total score.
+
+From Chapter 2.1, $\sigma^2_X = \sum\sigma^2_i + $ covariances. So $1 - \sum\sigma^2_i/\sigma^2_X$ is the share of total variance that comes from items **covarying**. The $k/(k - 1)$ factor corrects for the $k$ diagonal terms.
+:::
+
+Another way to see it: Chapter 3.2 showed that α equals the **average of all possible split-half reliabilities**. If items all reflect the same attribute, they move together and most of the total's variance is covariance, so α approaches 1. If they're unrelated, the total's variance is just the sum of item variances, and α approaches 0.
+
+For right/wrong items, $\sigma^2_i = p_i q_i$ and alpha becomes **KR-20** (Chapter 2.2).
+
+```{r alphahand}
+S <- var(raices[help])
+k <- ncol(S)
+k / (k - 1) * (1 - sum(diag(S)) / sum(S))     # alpha by hand
+alpha(raices[help])$total$raw_alpha             # psych's alpha
+```
+
+::: {.box .worked}
+**Problem.** A 3-item scale has item variances 1.0, 1.2 and 0.8, and the total score's variance is 6.6. Compute α.
+
+1. Sum of item variances: $1.0 + 1.2 + 0.8 = 3.0$.
+2. $1 - 3.0/6.6 = 1 - 0.455 = 0.545$.
+3. $\alpha = \frac{3}{2} \times 0.545 = 0.82$.
+
+**Answer:** α ≈ .82. More than half of the total's variance (3.6 of 6.6) comes from covariance among items.
+:::
+
+## Length versus coherence
+
+The **standardized** alpha uses the mean inter-item correlation $\bar{r}$:
+
+$$\alpha_{\text{std}} = \frac{k\bar{r}}{1 + (k - 1)\bar{r}}$$
+
+This has exactly the form of the Spearman–Brown formula: α rises with **more items** and with **stronger inter-item correlations**, and either can make up for the other.
+
+```{r alphagrid, fig.height=3.6, fig.cap="Standardized alpha as a function of the number of items, for three average inter-item correlations. A 30-item scale with weakly related items (r̄ = .15) still reaches α ≈ .84, so a high alpha says little about whether items measure one thing."}
+astd <- function(k, r) k * r / (1 + (k - 1) * r)
+g <- expand.grid(k = 2:30, r = c(0.15, 0.30, 0.50))
+g$alpha <- astd(g$k, g$r)
+ggplot(g, aes(k, alpha, colour = factor(r))) + geom_line(linewidth = 1.2) + geom_hline(yintercept = c(0.7, 0.8, 0.9), linetype = 3, colour = grey) +
+  scale_colour_manual(values = c(orange, blue, green), name = "mean r") + labs(x = "Number of items", y = "Standardized alpha")
+```
+
+::: {.box .worked}
+**Problem.** (a) A 30-item scale has items that correlate only .15 on average. What's its standardized α? (b) A 4-item scale has $\bar{r} = .45$. What's its α?
+
+1. (a) $\alpha = \dfrac{30 \times 0.15}{1 + 29 \times 0.15} = \dfrac{4.5}{5.35} = 0.84$.
+2. (b) $\alpha = \dfrac{4 \times 0.45}{1 + 3 \times 0.45} = \dfrac{1.8}{2.35} = 0.77$.
+
+**Answer:** The long, weakly related scale has the **higher** α (.84 vs .77). Length alone can push alpha up.
+:::
+
+## What alpha assumes
+
+α equals reliability if items are **essentially tau-equivalent** (equal loadings on one factor) with uncorrelated errors. Otherwise:
+
+- If loadings differ (**congeneric** items), α is a **lower bound** (it underestimates).
+- If errors are correlated (similar wording, a shared reading passage), α can **overestimate**.
+- If the scale is **multidimensional**, α mixes general and facet variance and can't tell you which is which.
+
+::: {.box .worked}
+**Problem.** Four items share the phrase "When I feel stressed…" and two others don't. The first four correlate .60 with each other but only .30 with the other two. Why might α be misleadingly high?
+
+1. Part of what the four similar items share is their **wording** (a method effect), not just the construct.
+2. That shared wording shows up as extra covariance, which α counts as reliable "true" variance.
+
+**Answer:** Correlated errors from similar wording inflate α. A factor model with a method factor (or ω) can separate it out.
+:::
+
+## Omega
+
+**Omega** (McDonald, 1999) comes from a factor model with loadings $\lambda_i$ and unique (error) variances $\theta_i$:
+
+$$\omega = \frac{\left(\sum\lambda_i\right)^2}{\left(\sum\lambda_i\right)^2 + \sum\theta_i}$$
+
+It's the share of total-score variance explained by the common factor, without assuming equal loadings. For multidimensional scales:
+
+- **ω total** is the share of variance due to **all** common factors (general + facets);
+- **ω hierarchical** ($\omega_h$) is the share due to the **general** factor alone: how much the total score reflects one shared construct (Revelle & Zinbarg, 2009).
+
+::: {.box .worked}
+**Problem.** A 3-item scale has standardized loadings .8, .6, .4 (so unique variances $1 - \lambda^2$ = .36, .64, .84). Compute ω.
+
+1. $\sum\lambda = 0.8 + 0.6 + 0.4 = 1.8$; squared: $3.24$.
+2. $\sum\theta = 0.36 + 0.64 + 0.84 = 1.84$.
+3. $\omega = 3.24/(3.24 + 1.84) = 3.24/5.08 = 0.64$.
+
+```{r}
+lam <- c(0.8, 0.6, 0.4); th <- 1 - lam^2
+sum(lam)^2 / (sum(lam)^2 + sum(th))
+R <- outer(lam, lam); diag(R) <- 1          # the correlations these loadings imply
+k <- 3; rbar <- mean(R[lower.tri(R)]); k * rbar / (1 + (k - 1) * rbar)   # standardized alpha
+```
+
+**Answer:** ω = .64, while standardized α for the same items is .61: with unequal loadings, α underestimates slightly.
+:::
+
+## Alpha and omega for the Raíces scale
+
+```{r omega}
+om <- omega(raices[items], nfactors = 4, plot = FALSE)
+round(c(alpha = om$alpha, omega_total = om$omega.tot, omega_h = om$omega_h), 2)
+round(om$omega.group, 2)
+```
+
+```{r omegafig, echo=FALSE, fig.height=3, fig.cap="How the Raíces total score's variance divides up. Most is common-factor variance (ω total), and most of that comes from a general literacy factor (ω hierarchical); the four facets add the rest."}
+pt <- data.frame(part = factor(c("General factor (ω_h)", "Facets", "Error and unique"), levels = rev(c("General factor (ω_h)", "Facets", "Error and unique"))),
+                 v = c(om$omega_h, om$omega.tot - om$omega_h, 1 - om$omega.tot))
+ggplot(pt, aes(x = "Total score", y = v, fill = part)) + geom_col(width = 0.5) + coord_flip() + scale_fill_manual(values = c(grey, orange, blue), name = NULL) +
+  scale_y_continuous(labels = scales::percent) + labs(x = NULL, y = "Share of total-score variance") + theme(legend.position = "bottom")
+```
+
+Read it this way: `r round(100 * om$omega.tot)`% of the total score's variance is common-factor variance ($\omega_t$), but only `r round(100 * om$omega_h)`% comes from a general literacy factor ($\omega_h$); the rest of the common variance belongs to the four facets. α (`r f(om$alpha)`) sits between them and can't separate the two. A total score is defensible ($\omega_h$ above about .50 suggests a meaningful general factor), but subscale scores carry substantial facet-specific variance too. Each subscale's "total" column is its own reliability; its "group" column is what's unique to the facet after removing the general factor.
+
+For one facet alone, α and ω are close when loadings are similar:
+
+```{r onefacet, message=FALSE, warning=FALSE}
+round(c(omega = omega(raices[help], nfactors = 1, plot = FALSE)$omega.tot, alpha = alpha(raices[help])$total$raw_alpha), 2)
+```
+
+::: {.box .worked}
+**Problem.** A 4-facet scale has α = .88 and $\omega_h$ = .35. A researcher reports only the total score. What's the problem?
+
+1. $\omega_h = .35$: only 35% of the total score's variance reflects a single general construct.
+2. Most of the reliable variance is facet-specific, so the total mixes four fairly different things.
+3. α = .88 hides this completely.
+
+**Answer:** Report the subscales (with their own ω) rather than, or alongside, the total; the total isn't a clean measure of one construct.
+:::
+
+## How high is high enough?
+
+Nunnally's (1978) often-cited guide: **.70** for early research, **.80** for basic research, and **.90 or higher** (ideally .95) for important decisions about individuals. These depend on the use. For comparing group means in a program evaluation, .70–.80 may be enough. For deciding whether a particular student is referred, .90+ is needed, and the SEM (Chapter 3.4) is the more useful number. Very high α (above .95) in a short scale often signals redundant items rather than excellent measurement.
+
+::: {.box .worked}
+**Problem.** The Raíces subscales have reliabilities around .73–.75. For which uses are they adequate: (a) comparing average HELP scores between two schools; (b) flagging individual students with low HELP scores for a follow-up conversation?
+
+1. (a) Group comparisons average out error → .73–.75 is **adequate**.
+2. (b) Individual decisions need ~.90; with .74, a student's score has a wide error band (SEM ≈ half an SD).
+
+**Answer:** Fine for (a); not good enough on its own for (b).
+:::
+
+## The case against reporting alpha alone
+
+Sijtsma (2009) and McNeish (2018) argue that alpha's assumptions are rarely met and better alternatives are easy to compute. Their recommendations:
+
+1. Check **dimensionality** first (Chapters 4.3–4.4).
+2. For unidimensional congeneric items, report **ω** (from a one-factor model, or `psych::omega`).
+3. For multidimensional scales, report **$\omega_h$** for the total and **ω** for each subscale.
+4. For ordinal items with few categories, consider ordinal (polychoric-based) versions, recognizing they describe reliability of latent responses rather than observed sum scores.
+
+Alpha remains useful as a familiar benchmark, but "α = .81, so the scale is unidimensional" is a non sequitur.
+
+::: {.box .worked}
+**Problem.** Rewrite this sentence for a methods section: "The 15-item scale was reliable and unidimensional (α = .81)."
+
+1. Remove the unidimensionality claim: α can't support it.
+2. Add the omega values and say what they mean.
+
+**Answer:** "Internal consistency was estimated with McDonald's omega from a bifactor solution. Omega total was `r f(om$omega.tot)`; omega hierarchical was `r f(om$omega_h)`, indicating that a general literacy factor accounted for most, but not all, of the reliable variance in total scores. Subscale omegas ranged from `r f(min(om$omega.group[-1, 1]))` to `r f(max(om$omega.group[-1, 1]))` (α = `r f(om$alpha)`, for comparison)."
+:::
+
+## Summary
+
+- $\alpha = \frac{k}{k - 1}\left(1 - \sum\sigma^2_i/\sigma^2_X\right)$: the share of total variance due to item **covariance**, adjusted for $k$.
+- α rises with **test length** and **mean inter-item correlation**; high α does **not** imply unidimensionality.
+- α equals reliability under **essential tau-equivalence** with uncorrelated errors; with congeneric items it's a lower bound, and correlated errors can inflate it.
+- **ω** uses factor loadings; **ω total** counts all common factors, **$\omega_h$** only the general factor.
+- How much reliability is enough depends on the **use**: ~.70 early research, ~.80 group research, ~.90+ individual decisions.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 5, "Reliability" (alpha and omega sections) ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

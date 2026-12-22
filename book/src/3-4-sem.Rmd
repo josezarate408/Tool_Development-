@@ -1,0 +1,167 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+How far could one student's score be from their true score, and how big must a change be before it's real?
+
+A school psychologist tells a family their daughter scored 74 on a standardized cognitive measure (mean 100, SD 15), "just above the 70 cutoff." The parent asks: "How sure are you it's above 70?"
+
+Reliability coefficients describe **groups**. For one person, what you need is the **standard error of measurement** (SEM) and the band of scores it implies. This chapter also tackles a classic trap: change scores, which are often far less reliable than the tests they come from.
+
+```{r prep}
+stig <- paste0("stig", 1:4); raices[stig] <- 6 - raices[stig]
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))
+raices$total <- rowSums(raices[items])
+```
+
+## From group reliability to individual precision
+
+A reliability of .90 sounds precise. But on a scale with SD 15, it means a typical error of about 4.7 points and a 95% band nearly 19 points wide. Whenever a score is used for a decision about an individual (eligibility, placement, referral), report the **band**, not just the point.
+
+::: {.box .worked}
+**Problem.** A test has SD 15 and reliability .90. What is the SEM, and how wide is a 95% band?
+
+1. SEM $= 15\sqrt{1 - 0.90} = 15 \times 0.316 = 4.74$.
+2. 95% band: $\pm 1.96 \times 4.74 = \pm 9.3$ points, so about 18.6 points wide.
+
+**Answer:** SEM ≈ 4.7; the 95% band spans about 19 points. "Reliability .90" still leaves a lot of room for one person.
+:::
+
+## The standard error of measurement
+
+$$\text{SEM} = \sigma_X\sqrt{1 - \rho_{XX'}}$$
+
+The SEM is the standard deviation of a person's observed scores around their true score over hypothetical repetitions. If errors are roughly normal, about 68% of observed scores fall within ±1 SEM of the true score, and 95% within ±1.96 SEM. There are two ways to build a band:
+
+| Band | Center | Width uses | Notes |
+|---|---|---|---|
+| Around the observed score | $X$ | SEM | Simple; common in score reports |
+| Around the estimated true score | $\hat{T} = M + \rho(X - M)$ | $SE_{\text{est}} = \sigma_X\sqrt{\rho(1 - \rho)}$ | Accounts for regression toward the mean |
+
+Many test manuals use the second approach, so bands for extreme scores are pulled toward the mean.
+
+```{r bandfig, echo=FALSE, fig.height=3.4, fig.cap="95% bands around a score of 74 (SD 15) for four reliabilities. Only with reliability .95 does the band stay above the cutoff of 70 (dashed line)."}
+rel <- c(0.80, 0.85, 0.90, 0.95)
+bd <- data.frame(rel = factor(rel), lo = 74 - 1.96 * 15 * sqrt(1 - rel), hi = 74 + 1.96 * 15 * sqrt(1 - rel))
+ggplot(bd, aes(y = rel)) + geom_vline(xintercept = 70, linetype = 2, colour = orange) + geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0.25, colour = blue, linewidth = 1.1) +
+  geom_point(aes(x = 74), size = 3) + labs(x = "Score", y = "Reliability")
+```
+
+::: {.box .worked}
+**Problem.** The student scored 74; mean 100, SD 15, reliability .90. Build both 95% bands. Is she clearly above 70?
+
+1. Observed-score band: $74 \pm 1.96 \times 4.74 = 74 \pm 9.3$ → **64.7 to 83.3**.
+2. Estimated true score: $\hat{T} = 100 + 0.90 \times (74 - 100) = 100 - 23.4 = 76.6$.
+3. $SE_{\text{est}} = 15\sqrt{0.90 \times 0.10} = 15 \times 0.30 = 4.5$. Band: $76.6 \pm 8.8$ → **67.8 to 85.4**.
+
+**Answer:** Both bands include 70. The honest answer to the parent: "Probably above 70, but we can't rule out a true score just below it."
+:::
+
+## The SEM for the Raíces scale
+
+```{r semraices}
+sd_total <- sd(raices$total)
+a <- alpha(raices[items])$total$raw_alpha
+c(SD = sd_total, alpha = a, SEM_alpha = sd_total * sqrt(1 - a), SEM_retest = sd_total * sqrt(1 - 0.84))
+```
+
+The two SEMs differ because they treat different things as error (items vs occasions). A student's 95% band is roughly ±`r f(1.96 * sd_total * sqrt(1 - a), 1)` points, on a scale where the middle 68% of students span about `r round(mean(raices$total) - sd_total)` to `r round(mean(raices$total) + sd_total)`. The scale distinguishes students who are far apart, but not students a few points apart, which fits its intended group-level use.
+
+::: {.box .worked}
+**Problem.** Two students score 44 and 49 on the Raíces total (SEM ≈ 3.86). Can you say the second student truly has higher literacy?
+
+1. SE of a difference between two people: $\sqrt{2 \times 3.86^2} = 3.86 \times 1.414 = 5.46$.
+2. Their difference: $49 - 44 = 5$, which is less than $1.96 \times 5.46 = 10.7$.
+
+**Answer:** No. A 5-point gap is well within measurement error.
+:::
+
+## Difference and change scores
+
+Change scores are everywhere in evaluation: post − pre. Their reliability, assuming equal variances, is
+
+$$\rho_D = \frac{(\rho_{XX} + \rho_{YY})/2 - \rho_{XY}}{1 - \rho_{XY}}$$
+
+The more pre and post **correlate**, the **less** reliable their difference, because the stable true-score part cancels while both error parts remain. This doesn't make change uninterpretable at the group level (mean change is fine), but individual change scores need care.
+
+```{r diffrel, fig.height=3.4, fig.cap="Reliability of a change score when the pre- and post-tests each have reliability .80, as their correlation rises. Once pre and post correlate .70, the change score's reliability is only .33."}
+rho_d <- function(rxx, ryy, rxy) ((rxx + ryy) / 2 - rxy) / (1 - rxy)
+r <- seq(0, 0.78, 0.01)
+ggplot(data.frame(r, rd = rho_d(0.8, 0.8, r)), aes(r, rd)) + geom_line(colour = blue, linewidth = 1.3) +
+  annotate("point", x = 0.7, y = rho_d(0.8, 0.8, 0.7), colour = orange, size = 3) + labs(x = "Correlation between pre and post", y = "Reliability of the change score")
+```
+
+::: {.box .worked}
+**Problem.** Pre and post each have reliability .80 and correlate .70. What's the reliability of the change score?
+
+1. Average reliability: $(0.80 + 0.80)/2 = 0.80$.
+2. $\rho_D = \dfrac{0.80 - 0.70}{1 - 0.70} = \dfrac{0.10}{0.30} = 0.33$.
+
+**Answer:** .33: two good tests can produce a poor change score.
+:::
+
+## The Reliable Change Index
+
+For one student, the **Reliable Change Index** (Jacobson & Truax, 1991) asks whether change exceeds what error alone would produce:
+
+$$\text{RCI} = \frac{X_2 - X_1}{S_{\text{diff}}}, \qquad S_{\text{diff}} = \sqrt{2\,\text{SEM}^2}$$
+
+If $|\text{RCI}| > 1.96$, the change is unlikely to be measurement error alone.
+
+```{r rci}
+sem <- 3.86
+s_diff <- sqrt(2 * sem^2)
+c(S_diff = s_diff, change_needed = 1.96 * s_diff)
+```
+
+::: {.box .worked}
+**Problem.** A student's Raíces total goes from 41 before the unit to 53 after. With SEM = 3.86, is this reliable change?
+
+1. $S_{\text{diff}} = \sqrt{2 \times 3.86^2} = 5.46$.
+2. RCI $= (53 - 41)/5.46 = 12/5.46 = 2.20$.
+3. $2.20 > 1.96$.
+
+**Answer:** Yes, reliable change. A 9-point gain (RCI = 1.65) would not have been.
+:::
+
+## Comparing a student's subtest scores
+
+Score reports often show profiles: high on one subtest, low on another. Whether a difference is meaningful depends on **both** subtests' SEMs: $S_{\text{diff}} = \sqrt{\text{SEM}_A^2 + \text{SEM}_B^2}$. Differences smaller than about $1.96 \times S_{\text{diff}}$ are within error. Also ask whether such a difference is **unusual**: in the norm group, discrepancies of that size may be common (base rates). A statistically reliable difference isn't necessarily clinically meaningful. Chapter 5.3 returns to this when reading score reports.
+
+::: {.box .worked}
+**Problem.** On T scores (SD 10), Reading has reliability .91 and Math .84. A student scores 62 in Reading and 52 in Math. Is the 10-point difference reliable?
+
+1. SEM Reading $= 10\sqrt{0.09} = 3.0$; SEM Math $= 10\sqrt{0.16} = 4.0$.
+2. $S_{\text{diff}} = \sqrt{3^2 + 4^2} = \sqrt{25} = 5.0$.
+3. Critical difference: $1.96 \times 5 = 9.8$. The observed difference, 10, just exceeds it.
+
+**Answer:** Barely reliable. Before interpreting it, check how common 10-point gaps are in the norm group.
+:::
+
+## Conditional SEMs
+
+CTT gives one SEM for everyone, but measurement is usually less precise at the extremes, where there are few items targeted at that level. Test manuals sometimes report **conditional SEMs** at different score levels. IRT makes this explicit: the standard error of $\theta$ is $1/\sqrt{I(\theta)}$, which varies with $\theta$ (Chapter 6.2). For a screening decision at a cut score, what matters is precision **at the cut**, which is how IRT-based test assembly chooses items (Chapter 6.4).
+
+::: {.box .worked}
+**Problem.** A manual reports conditional SEMs of 6 points for scores below 60, 3.5 for 60–90, and 5 above 90. A decision uses a cut of 65. Which SEM should you use, and how wide is the 95% band at the cut?
+
+1. The cut is in the 60–90 range → SEM = 3.5.
+2. 95% band: $\pm 1.96 \times 3.5 = \pm 6.9$.
+
+**Answer:** Use 3.5; a score of 65 has a 95% band of about 58 to 72. An overall SEM averaged across all levels would misstate precision at the cut.
+:::
+
+## Summary
+
+- **SEM** $= \sigma_X\sqrt{1 - \rho}$: the typical distance between observed and true scores for an individual.
+- Report **bands** (±1.96 SEM for 95%) for individual decisions, especially near cut scores.
+- Bands around the **estimated true score** account for regression toward the mean.
+- **Difference scores** are less reliable when the two measures correlate highly.
+- The **RCI** asks whether individual change exceeds measurement error; subtest differences need $S_{\text{diff}}$ and base rates.
+- Precision often varies with score level (**conditional SEMs**).
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 5, "Reliability" ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

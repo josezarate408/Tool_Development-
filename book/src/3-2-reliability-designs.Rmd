@@ -1,0 +1,153 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+You can't give anyone a truly parallel test. So what **can** you give instead, and what does each design treat as error?
+
+Ms. Ortega retested 120 students two weeks after the pilot. Their totals correlated about .84. Her colleague split the 15 retained items into odd and even halves: those halves correlated about .73. Which is "the" reliability?
+
+Both are reliability estimates, but of different things. The retest treats changes **across days** as error; the split-half treats differences **between items** as error. Neither is wrong. Each answers a different question.
+
+```{r prep}
+stig <- paste0("stig", 1:4)
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))   # the 15 retained items
+retest <- read.csv("raices_retest.csv")
+raices[stig] <- 6 - raices[stig];  retest[stig] <- 6 - retest[stig]
+raices$total  <- rowSums(raices[items])
+retest$total2 <- rowSums(retest[items])
+```
+
+## Designs and what they treat as error
+
+| Design | Procedure | Error it captures | Main threats |
+|---|---|---|---|
+| **Test–retest** (stability) | Same test twice; correlate | Occasion | Memory and practice (too short), real change (too long) |
+| **Alternate forms** (equivalence) | Two forms built to the same blueprint | Item sampling (and occasion if delayed) | Forms not truly equivalent |
+| **Split-half** | Correlate two halves, step up | Item sampling | Arbitrary split; speeded tests |
+| **Internal consistency** (α, ω) | All item covariances | Item sampling | Multidimensionality (Chapter 3.3) |
+
+::: {.box .worked}
+**Problem.** Pick a design for each question: (a) "Will a student's score be similar next month if nothing changes?" (b) "Do Form A and Form B of the knowledge test give interchangeable scores?" (c) "Do the 15 items hang together well enough to sum?"
+
+1. (a) Consistency across time → **test–retest**.
+2. (b) Consistency across item sets → **alternate forms**.
+3. (c) Consistency across items within one administration → **internal consistency** (α or ω).
+
+**Answer:** retest, alternate forms, internal consistency.
+:::
+
+## Test–retest: stability over time
+
+The interval matters. Too short, and students remember their answers (inflating $r$). Too long, and real change (from teaching, development, life events) counts as error (deflating $r$). For a literacy measure that the unit is **designed** to change, the retest must happen **without** instruction in between: two weeks before the unit starts, for example. Report the interval with the coefficient.
+
+```{r retest}
+both <- merge(raices[c("id", "total")], retest[c("id", "total2")], by = "id")
+nrow(both)
+cor(both$total, both$total2)
+colMeans(both[c("total", "total2")])
+ICC(both[c("total", "total2")], lmer = FALSE)$results[1:2, c("type", "ICC")]
+```
+
+```{r retestfig, fig.height=3.8, fig.width=5, fig.cap="Raíces totals at the pilot and two weeks later for 120 students. Points cluster around the line of identical scores (dashed): students keep roughly the same order and the same level."}
+ggplot(both, aes(total, total2)) + geom_abline(linetype = 2, colour = grey) + geom_point(colour = blue, alpha = 0.6) + coord_equal() + labs(x = "Total, pilot", y = "Total, two weeks later")
+```
+
+Pearson $r$ ignores mean shifts: if every student scored 5 points higher on retest, $r$ wouldn't change. An **ICC for absolute agreement** penalizes mean shifts, which matters when you'll compare individual scores across time. Here the means barely differ, so $r$ and the ICC agree.
+
+::: {.box .worked}
+**Problem.** Four students score 10, 12, 14, 16 on day 1 and 15, 17, 19, 21 on day 2. What's the Pearson correlation? Would an absolute-agreement ICC be 1 too?
+
+1. Every student gained exactly 5, so the order and spacing are identical: $r = 1.00$.
+2. But no student got the **same** score twice; absolute agreement is poor.
+
+```{r}
+d1 <- c(10, 12, 14, 16); d2 <- d1 + 5
+cor(d1, d2)
+ICC(cbind(d1, d2), lmer = FALSE)$results[2, c("type", "ICC")]
+```
+
+**Answer:** $r = 1$ but the absolute ICC is much lower. Use the ICC when actual score values (not just rank order) must match.
+:::
+
+## Split-half and the Spearman–Brown formula
+
+A split-half divides the test into two halves and correlates them. But each half is only half as long as the real test, and shorter tests are less reliable. The **Spearman–Brown prophecy formula** predicts reliability when test length changes by a factor $n$:
+
+$$\rho_{\text{new}} = \frac{n\rho}{1 + (n - 1)\rho}$$
+
+For a split-half, $n = 2$. It assumes the added (or removed) items are parallel to the existing ones.
+
+```{r split}
+odd  <- rowSums(raices[items[c(TRUE, FALSE)]])
+even <- rowSums(raices[items[c(FALSE, TRUE)]])
+r_half <- cor(odd, even); r_half
+2 * r_half / (1 + r_half)                 # Spearman-Brown, n = 2
+sh <- splitHalf(raices[items])            # all possible splits
+round(c(min = sh$minrb, mean = sh$meanr, max = sh$maxrb), 2)
+```
+
+The odd–even split gives `r f(2 * r_half / (1 + r_half))` after correction, but other splits give anything from `r f(sh$minrb)` to `r f(sh$maxrb)`: the split is arbitrary. The average of all possible split-half reliabilities, `r f(sh$meanr)`, matches coefficient α for this scale. α can be understood as the mean of all split-halves (Cronbach, 1951), which is why internal consistency replaced split-half in practice.
+
+::: {.box .worked}
+**Problem.** Two halves correlate .73. What's the stepped-up reliability of the full test?
+
+1. $n = 2$: $\rho_{\text{new}} = \dfrac{2 \times 0.73}{1 + 0.73} = \dfrac{1.46}{1.73}$.
+2. $= 0.84$.
+
+**Answer:** .84. The halves' correlation (.73) underestimates the full test's reliability because each half is only half as long.
+:::
+
+## Lengthening and shortening
+
+Spearman–Brown also answers design questions. To find the length factor $n$ needed to reach a target reliability:
+
+$$n = \frac{\rho_{\text{new}}(1 - \rho)}{\rho(1 - \rho_{\text{new}})}$$
+
+```{r sbcurve, fig.height=3.4, fig.cap="Predicted reliability as a 6-item subscale (reliability .70) is lengthened or shortened, assuming every new item is as good as the old ones. Gains slow down as the test gets longer."}
+sb <- function(rho, n) n * rho / (1 + (n - 1) * rho)
+k <- 2:30
+ggplot(data.frame(items = k, rel = sb(0.70, k / 6)), aes(items, rel)) + geom_line(colour = blue, linewidth = 1.3) +
+  geom_hline(yintercept = 0.8, linetype = 2, colour = grey) + geom_point(aes(x = 6, y = 0.70), colour = orange, size = 3) + labs(x = "Number of items", y = "Predicted reliability")
+```
+
+::: {.box .worked}
+**Problem.** A 6-item subscale has reliability .70. How many items are needed for .80? And what happens if a 15-item scale with α = .80 is cut to 5 items?
+
+1. Lengthening: $n = \dfrac{0.80 \times 0.30}{0.70 \times 0.20} = \dfrac{0.24}{0.14} = 1.71$. Items: $6 \times 1.71 = 10.3$, so about **10–11 items**.
+2. Shortening: $n = 5/15 = 1/3$. $\rho_{\text{new}} = \dfrac{(1/3)(0.80)}{1 + (-2/3)(0.80)} = \dfrac{0.267}{0.467} = 0.57$.
+
+```{r}
+sb <- function(rho, n) n * rho / (1 + (n - 1) * rho)
+c(lengthened = sb(0.70, 11 / 6), shortened = sb(0.80, 1 / 3))
+```
+
+**Answer:** About 11 items for .80; a 5-item version would drop to about .57. Both predictions assume the new items are as good as the old ones, which is optimistic.
+:::
+
+## Practice effects and true change
+
+Test–retest correlations reflect **rank-order** stability, not absence of change. If all students gain equally, $r$ can be 1.0 while every score changed (as in the worked example above). Conversely, if the construct genuinely changes at different rates for different students (as literacy might during adolescence), a low $r$ reflects real change, not unreliability. Separating temporary "state" variance from stable "trait" variance needs designs with three or more occasions, such as latent state–trait models (Steyer, Schmitt, & Eid, 1999).
+
+::: {.box .worked}
+**Problem.** A retest one month later, after half the students attended a mental health workshop, gives $r = .55$. A reviewer says the scale is unreliable. What's your response?
+
+1. The interval included an intervention that changed some students' literacy but not others'.
+2. Differential **real** change lowers $r$ even if measurement is perfect.
+3. Better evidence: a retest without intervention in between, or compare $r$ separately in workshop and non-workshop students.
+
+**Answer:** .55 confounds unreliability with real change; it can't be read as the scale's stability.
+:::
+
+## Summary
+
+- Each design captures a different source of error: **occasions** (retest), **item sampling** (forms, split-half, internal consistency), raters (inter-rater, Chapter 3.5).
+- Choose the design by asking which inconsistency would undermine your intended use.
+- **Spearman–Brown**: $\rho_{\text{new}} = n\rho/[1 + (n - 1)\rho]$; use it to step up split-halves and plan test length.
+- Split-half estimates depend on the split; **α is the mean of all split-halves**.
+- Use an **absolute-agreement ICC** when mean shifts matter.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 5, "Reliability" ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

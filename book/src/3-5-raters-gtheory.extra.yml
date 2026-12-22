@@ -1,0 +1,21 @@
+quiz_from:
+  - "3-5-raters-gtheory: all"
+practice_from:
+  - "3-5-raters-gtheory: all"
+challenges:
+  - title: "Kappa by hand"
+    task: "<p>Two raters: both 'yes' 40, both 'no' 30, A yes/B no 10, A no/B yes 20. Compute kappa.</p>"
+    data: false
+    starter: "tab <- matrix(c(40, 10, 20, 30), 2, byrow = TRUE)\npo <- sum(diag(tab)) / sum(tab)\npe <- sum(rowSums(tab) * colSums(tab)) / sum(tab)^2\nkappa <- (po - pe) / (___)\nround(c(po, pe, kappa), 3)\n"
+    solution: "tab <- matrix(c(40, 10, 20, 30), 2, byrow = TRUE)\npo <- sum(diag(tab)) / sum(tab)\npe <- sum(rowSums(tab) * colSums(tab)) / sum(tab)^2\nkappa <- (po - pe) / (1 - pe)\nround(c(po, pe, kappa), 3)\n"
+    check: "if (!exists(\"kappa\") || abs(kappa - (0.7 - 0.5)/(1 - 0.5)) > 1e-8) \"The denominator is 1 - pe.\" else TRUE"
+    hint: "Kappa compares the improvement over chance with the maximum possible improvement, <code>1 - pe</code>."
+    win: "p_o = .70, p_e = .50, κ = .40: only fair agreement."
+  - title: "A D study"
+    task: "<p>Variance components: person .50, person×task .36, person×rater .04, residual .25. Compute G for 4 tasks and 2 raters.</p>"
+    data: false
+    starter: "vp <- .50; vpi <- .36; vpr <- .04; ve <- .25\nG <- function(nr, ni) vp / (vp + vpr / nr + vpi / ni + ve / (nr * ___))\nround(G(2, 4), 2)\n"
+    solution: "vp <- .50; vpi <- .36; vpr <- .04; ve <- .25\nG <- function(nr, ni) vp / (vp + vpr / nr + vpi / ni + ve / (nr * ni))\nround(G(2, 4), 2)\n"
+    check: "if (!exists(\"G\") || abs(G(2, 4) - 0.5/(0.5 + 0.02 + 0.09 + 0.25/8)) > 1e-8) \"The residual is divided by nr * ni.\" else TRUE"
+    hint: "Residual error shrinks with every rating: <code>nr * ni</code>."
+    win: "G ≈ .78 with 4 tasks and 2 raters."

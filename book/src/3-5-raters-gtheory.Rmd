@@ -1,0 +1,182 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+When people score the answers, how much of a student's score depends on **who** scored it, and on **which task** they happened to get?
+
+The Raíces unit ends with a performance task: students read a scenario about a friend in distress and write a plan. Two counselors score each plan with a rubric. They agree 92% of the time on whether a plan includes "telling a trusted adult." Impressive? Almost every plan includes it, so they'd agree often even by flipping coins weighted the same way.
+
+This chapter covers chance-corrected agreement, intraclass correlations, and **generalizability theory**, which handles raters, tasks and occasions at once.
+
+## Why percent agreement isn't enough
+
+If both raters mark "present" for 90% of plans, they'd agree on 82% of plans by chance alone ($0.9 \times 0.9 + 0.1 \times 0.1$). Kappa asks how much better than that they did. The flip side is the "kappa paradox": with very lopsided categories, kappa can be low even when raters rarely disagree (Feinstein & Cicchetti, 1990). Report both, along with each rater's proportions.
+
+::: {.box .worked}
+**Problem.** Rater A marks 80% of plans "present" and rater B marks 70% "present," independently and at random. What agreement would you expect by chance?
+
+1. Both say "present": $0.80 \times 0.70 = 0.56$.
+2. Both say "absent": $0.20 \times 0.30 = 0.06$.
+3. Chance agreement $p_e = 0.56 + 0.06 = 0.62$.
+
+**Answer:** 62% agreement by chance alone, so "80% agreement" would be only modestly better than guessing.
+:::
+
+## Chance-corrected agreement: Cohen's kappa
+
+For two raters and categorical ratings:
+
+$$\kappa = \frac{p_o - p_e}{1 - p_e}$$
+
+where $p_o$ is the observed agreement and $p_e$ is the agreement expected from each rater's own proportions. Landis and Koch's (1977) labels (.41–.60 moderate, .61–.80 substantial, above .80 almost perfect) are widely used but arbitrary. For ordered categories (rubric levels 0–3), **weighted kappa** gives partial credit for near-misses.
+
+```{r kappa}
+tab <- matrix(c(45, 5,
+                 3, 47), 2, byrow = TRUE, dimnames = list(A = c("present", "absent"), B = c("present", "absent")))
+tab
+po <- sum(diag(tab)) / sum(tab)
+pe <- sum(rowSums(tab) * colSums(tab)) / sum(tab)^2
+c(p_observed = po, p_chance = pe, kappa = (po - pe) / (1 - pe))
+```
+
+```{r kappafig, echo=FALSE, fig.height=3.4, fig.cap="Kappa for 92% observed agreement as the share of plans rated 'present' changes. With balanced categories kappa is high; when nearly every plan is 'present', the same 92% agreement gives a low kappa (the kappa paradox)."}
+pp <- seq(0.5, 0.96, 0.01); pe2 <- pp^2 + (1 - pp)^2
+ggplot(data.frame(pp, k = (0.92 - pe2) / (1 - pe2)), aes(pp, k)) + geom_line(colour = blue, linewidth = 1.3) + geom_hline(yintercept = 0, colour = grey) +
+  labs(x = "Share of plans rated 'present' (both raters)", y = "Kappa at 92% agreement")
+```
+
+::: {.box .worked}
+**Problem.** Two raters agree on 92% of plans, and each marks 90% "present." Compute kappa.
+
+1. $p_o = 0.92$.
+2. $p_e = 0.9 \times 0.9 + 0.1 \times 0.1 = 0.81 + 0.01 = 0.82$.
+3. $\kappa = (0.92 - 0.82)/(1 - 0.82) = 0.10/0.18 = 0.56$.
+
+**Answer:** κ = .56, only "moderate," despite 92% agreement. Report both numbers and explain the lopsided categories.
+:::
+
+## The intraclass correlation
+
+For continuous or many-level ratings, use an **intraclass correlation** (ICC). Shrout and Fleiss (1979) and McGraw and Wong (1996) distinguish:
+
+| Choice | Options | Question |
+|---|---|---|
+| Model | One-way random; two-way random; two-way mixed | Are raters a random sample you'd generalize over, or the only raters? |
+| Type | Consistency vs absolute agreement | Does a rater who is consistently 1 point harsh count as disagreement? |
+| Unit | Single rater vs mean of $k$ raters | Will decisions use one rating or the average? |
+
+Report which ICC you used, e.g., "ICC(2,1), two-way random, absolute agreement, single rater" (Koo & Li, 2016). Here are simulated rubric scores (0–3) for 60 plans and 3 raters, one of whom is a bit harsh:
+
+```{r icc}
+set.seed(35)
+quality <- rnorm(60)
+rate <- function(shift) pmin(3, pmax(0, round(1.5 + quality + shift + rnorm(60, 0, 0.5))))
+ratings <- data.frame(rater1 = rate(0), rater2 = rate(0), rater3 = rate(-0.5))
+colMeans(ratings)
+ICC(ratings, lmer = FALSE)$results[, c("type", "ICC")]
+cohen.kappa(ratings[, c("rater1", "rater2")])$weighted.kappa
+```
+
+::: {.box .worked}
+**Problem.** Rater 3 is consistently about half a point harsher than raters 1 and 2. Which ICC types are affected, and which should you report if a student's score is compared to a fixed passing level of 2?
+
+1. **Consistency** ICCs (ICC3) ignore constant differences between raters, so rater 3's harshness doesn't lower them.
+2. **Absolute-agreement** ICCs (ICC2) count the harshness as error, so they're lower.
+3. Comparing to a fixed standard (2 points) means the actual value matters, not just the order.
+
+**Answer:** Report an **absolute-agreement** ICC (ICC2, single rater if one rater scores each plan). The difference between ICC2 and ICC3 shows how much rater severity matters.
+:::
+
+## Generalizability theory
+
+CTT lumps all error into one term, $E$. **Generalizability (G) theory** (Cronbach et al., 1972; Brennan, 2001) uses ANOVA-style variance components to split it. In a design where every student ($p$) completes several tasks ($i$), each scored by several raters ($r$), the observed-score variance divides into:
+
+- $\sigma^2_p$: true differences between students (what we want);
+- $\sigma^2_i$, $\sigma^2_r$: tasks differ in difficulty; raters differ in severity;
+- $\sigma^2_{pi}$, $\sigma^2_{pr}$, $\sigma^2_{ir}$: interactions (a student does well on one task but not another; a rater likes some students' writing);
+- $\sigma^2_{pir,e}$: everything left over.
+
+A **G study** estimates these components. Here's one with simulated data: 60 students, 3 tasks, 2 raters.
+
+```{r gstudy, message=FALSE}
+library(lme4)
+set.seed(7)
+g <- expand.grid(student = 1:60, task = 1:3, rater = 1:2)
+eff <- function(n, sd) rnorm(n, 0, sd)
+p <- eff(60, 0.70); i <- eff(3, 0.30); r <- eff(2, 0.20)
+pi <- matrix(eff(180, 0.60), 60); pr <- matrix(eff(120, 0.20), 60)
+g$score <- 2 + p[g$student] + i[g$task] + r[g$rater] + pi[cbind(g$student, g$task)] + pr[cbind(g$student, g$rater)] + eff(nrow(g), 0.50)
+fit <- lmer(score ~ 1 + (1 | student) + (1 | task) + (1 | rater) + (1 | student:task) + (1 | student:rater), data = g)
+vc <- as.data.frame(VarCorr(fit))[, c("grp", "vcov")]
+vc$share <- round(vc$vcov / sum(vc$vcov), 2); vc$vcov <- round(vc$vcov, 3)
+vc
+```
+
+The student × task interaction is large: students' scores depend a lot on **which** scenario they got. In performance assessment, task sampling often contributes more error than raters do.
+
+::: {.box .worked}
+**Problem.** A G study gives: $\sigma^2_p = 0.50$, $\sigma^2_{pi} = 0.36$, $\sigma^2_{pr} = 0.04$, $\sigma^2_{pir,e} = 0.25$. What share of the variance in a single rating (one task, one rater) is true student variance?
+
+1. Relative-error variance for one task and one rater: $0.36 + 0.04 + 0.25 = 0.65$.
+2. G coefficient: $0.50/(0.50 + 0.65) = 0.50/1.15 = 0.43$.
+
+**Answer:** Only 43%: a single plan scored by a single rater is a weak basis for decisions about a student.
+:::
+
+## D studies: planning raters and tasks
+
+A **D study** asks: if decisions use the average of $n_r$ raters and $n_i$ tasks, how dependable are the scores?
+
+$$E\rho^2 = \frac{\sigma^2_p}{\sigma^2_p + \sigma^2_{pr}/n_r + \sigma^2_{pi}/n_i + \sigma^2_{pir,e}/(n_r n_i)}$$
+
+The **G coefficient** ($E\rho^2$) is for relative decisions (ranking students). The **dependability coefficient** $\Phi$ also adds the task and rater main effects to the error, for absolute decisions (comparing to a fixed standard).
+
+```{r dstudy}
+vcs <- setNames(vc$vcov, vc$grp)
+G <- function(nr, ni) vcs["student"] / (vcs["student"] + vcs["student:rater"] / nr + vcs["student:task"] / ni + vcs["Residual"] / (nr * ni))
+plan <- expand.grid(raters = 1:3, tasks = 1:6)
+plan$G <- round(mapply(G, plan$raters, plan$tasks), 2)
+reshape(plan, idvar = "tasks", timevar = "raters", direction = "wide")
+```
+
+```{r dfig, fig.height=3.4, fig.cap="Predicted G coefficient as tasks and raters are added. Adding tasks helps far more than adding raters, because most error comes from the student × task interaction."}
+ggplot(plan, aes(tasks, G, colour = factor(raters))) + geom_line(linewidth = 1.2) + geom_point(size = 2) + geom_hline(yintercept = 0.8, linetype = 2, colour = grey) +
+  scale_colour_manual(values = c(orange, blue, green), name = "Raters") + scale_x_continuous(breaks = 1:6) + labs(x = "Number of tasks", y = "G coefficient")
+```
+
+::: {.box .worked}
+**Problem.** Using the components from the previous worked example ($\sigma^2_p$ = .50, $\sigma^2_{pi}$ = .36, $\sigma^2_{pr}$ = .04, $\sigma^2_{pir,e}$ = .25), compare (a) 1 task scored by 3 raters with (b) 3 tasks scored by 1 rater. Both use 3 ratings per student.
+
+1. (a) Error $= 0.04/3 + 0.36/1 + 0.25/3 = 0.013 + 0.36 + 0.083 = 0.457$. $G = 0.50/0.957 = 0.52$.
+2. (b) Error $= 0.04/1 + 0.36/3 + 0.25/3 = 0.04 + 0.12 + 0.083 = 0.243$. $G = 0.50/0.743 = 0.67$.
+
+**Answer:** More tasks beats more raters (.67 vs .52) for the same scoring effort.
+:::
+
+## Rater training and drift
+
+Rater error isn't fixed. Training with **anchor papers**, calibration rounds until agreement meets a standard, and periodic "check" papers during scoring all reduce rater variance. Raters also **drift** over a long scoring session. Many-facet Rasch measurement (Linacre, 1989; Eckes, 2015) models rater severity directly and can adjust scores for it, an IRT counterpart to G theory. For a culturally relevant rubric, rater background matters too: a rater unfamiliar with *respeto* as a value may misjudge a plan that involves an elder.
+
+::: {.box .worked}
+**Problem.** During a 4-hour scoring session, a rater's average score on hidden "check" papers (whose correct score is 2.0) is 2.0 in hour 1, 1.9 in hour 2, 1.7 in hour 3 and 1.5 in hour 4. What's happening, and what should the scoring leader do?
+
+1. The rater is getting steadily **harsher** (drift of −0.5 points over 4 hours).
+2. Plans scored late in the session are unfairly low.
+3. Recalibrate with anchor papers after hour 2, and re-score (or double-score) the plans from hours 3–4.
+
+**Answer:** Rater drift; monitor with check papers and recalibrate regularly.
+:::
+
+## Summary
+
+- **Percent agreement** ignores chance; **kappa** corrects for it but can be low when categories are very unbalanced.
+- Choose the **ICC** model, type (**consistency vs absolute**) and unit (**single vs average**) to match the design and the decision.
+- **G theory** splits error into facets (raters, tasks, occasions) and their interactions.
+- **D studies** show how many raters and tasks are needed for a target G (relative) or Φ (absolute) coefficient.
+- In performance assessment, **task sampling** often contributes more error than raters.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 5, "Reliability" (inter-rater sections) ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

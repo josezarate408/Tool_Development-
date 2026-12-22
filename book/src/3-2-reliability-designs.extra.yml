@@ -1,0 +1,21 @@
+quiz_from:
+  - "3-2-reliability-designs: all"
+practice_from:
+  - "3-2-reliability-designs: all"
+challenges:
+  - title: "Spearman–Brown"
+    task: "<p>Write the Spearman–Brown function and predict the reliability of a test made 3 times longer, starting from .60.</p>"
+    data: false
+    starter: "sb <- function(rho, n) n * rho / (1 + (___) * rho)\nsb(0.60, 3)\n"
+    solution: "sb <- function(rho, n) n * rho / (1 + (n - 1) * rho)\nsb(0.60, 3)\n"
+    check: "if (!exists(\"sb\") || abs(sb(0.6, 3) - 1.8/2.2) > 1e-8) \"The denominator is 1 + (n - 1) * rho.\" else TRUE"
+    hint: "Use <code>n - 1</code>."
+    win: "About .82: tripling a .60 test gets you past .80."
+  - title: "Test–retest correlation"
+    task: "<p>Merge the pilot and retest totals (15 items, stigma reversed) and correlate them.</p>"
+    data: [raices_scale.csv, raices_retest.csv]
+    starter: "raices <- read.csv(\"raices_scale.csv\"); retest <- read.csv(\"raices_retest.csv\")\nstig <- paste0(\"stig\", 1:4)\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\nraices[stig] <- 6 - raices[stig]; retest[stig] <- 6 - retest[stig]\nraices$total <- rowSums(raices[items]); retest$total2 <- rowSums(retest[items])\nboth <- ___(raices[c(\"id\", \"total\")], retest[c(\"id\", \"total2\")], by = \"id\")\ncor(both$total, both$total2)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\"); retest <- read.csv(\"raices_retest.csv\")\nstig <- paste0(\"stig\", 1:4)\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\nraices[stig] <- 6 - raices[stig]; retest[stig] <- 6 - retest[stig]\nraices$total <- rowSums(raices[items]); retest$total2 <- rowSums(retest[items])\nboth <- merge(raices[c(\"id\", \"total\")], retest[c(\"id\", \"total2\")], by = \"id\")\ncor(both$total, both$total2)\n"
+    check: "if (!exists(\"both\") || nrow(both) != 120) \"Join the two files by id with merge().\" else TRUE"
+    hint: "Join two tables with <code>merge()</code>."
+    win: "About .84 for two-week stability."
