@@ -1,0 +1,154 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+How do you combine numbers, content and judgment into decisions you can defend?
+
+Ms. Ortega now has a spreadsheet: for every item, expert ratings, cognitive-interview notes, the mean, discrimination, distractor tables and alpha-if-deleted. Some signals agree. Some conflict: an item experts loved has weak statistics; an item with great statistics was misunderstood by two of six interviewees.
+
+Revising a measure is not running a filter. It's weighing several kinds of evidence against the blueprint and the intended use, and writing down **why**.
+
+## No single statistic decides
+
+Each kind of evidence can mislead on its own:
+
+- **Expert ratings** can miss how adolescents actually read an item.
+- **Item–total correlations** reward items that share **any** common variance, including shared reading demands or response style.
+- **Distractor tables** need large samples to be stable.
+
+Combining them, and putting the blueprint first, protects against all three.
+
+::: {.box .worked}
+**Problem.** An item has an excellent corrected item–total correlation (.62), but all three items it correlates with most are long, complex sentences, and the item itself is 22 words long. Why be cautious?
+
+1. Long, complex items share a common demand: **reading skill**.
+2. Strong readers may score higher on all of them for reasons unrelated to mental health literacy.
+3. Part of the item's high correlation may be construct-irrelevant variance.
+
+**Answer:** A high correlation doesn't prove the item measures the construct. Check reading level and compare results for English learners before celebrating.
+:::
+
+## An evidence matrix for item decisions
+
+Put every source of evidence for each item in one table and decide item by item:
+
+| Evidence | Source | Question it answers |
+|---|---|---|
+| Blueprint cell | Chapter 1.2 | What part of the construct would be lost? |
+| CVR / I-CVI, comments | Chapter 1.5 | Do experts think it belongs and is clear? |
+| Cognitive interviews | Chapter 1.5 | Do respondents read it as intended? |
+| Mean, distribution | Chapters 2.2–2.3 | Does it vary? Floor or ceiling? |
+| Discrimination, distractors | Chapters 2.2–2.3 | Does it agree with the rest? |
+| Loadings, cross-loadings | Chapter 4.3 | Which facet does it belong to? |
+| Group differences (DIF) | Chapter 4.6 | Does it work the same for all groups? |
+
+Typical actions: **keep**, **revise** (and re-test), **move** to another facet, or **drop**. Record each decision and its reason: this **audit trail** becomes part of the validity argument and the methods section.
+
+```{r matrix}
+ev <- data.frame(
+  item = c("rec1", "rec4", "help3", "stig4", "cult4"),
+  CVR = c(1.00, 0.75, 0.75, 0.50, 1.00),
+  interviews = c("clear", "'burned out' = tired", "portal unfamiliar to some", "clear", "clear"),
+  r_drop = c(0.44, 0.12, 0.42, 0.32, 0.37),
+  decision = c("keep", "drop", "revise + check DIF", "keep", "keep"))
+ev
+```
+
+::: {.box .worked}
+**Problem.** Decide for each item and give a reason: (a) CVR .25, `r.drop` .55, interviews clear, but the item is about sleep habits, not mental health literacy; (b) CVR 1.00, `r.drop` .18, interviews show students misread one word; (c) CVR .75, `r.drop` .40, the only item in the "culture and family" facet about grandparents.
+
+1. (a) Strong statistics, but off-construct content (experts agree) → **drop**: statistics can't make an irrelevant item relevant.
+2. (b) Relevant content, weak statistics with a known cause → **revise** the confusing word and re-test.
+3. (c) Fine statistics and unique blueprint content → **keep**.
+
+**Answer:** drop, revise, keep, each with a written reason.
+:::
+
+## Capitalization on chance and cross-validation
+
+If you pick the best 16 of 24 items in a sample of 480, some of those items looked good partly by luck. Their statistics will **regress toward the mean** in a new sample, and α computed in the development sample is optimistic. Here's a simulation: 24 items that are all **equally** good in the population. Pick the "best" 8 in a pilot of 80 students, then check them in a very large second sample (which shows their true quality).
+
+```{r capchance}
+set.seed(24)
+make <- function(n) { t <- rnorm(n); sapply(1:24, function(i) 0.5 * t + rnorm(n, 0, 0.87)) }
+A <- make(80); B <- make(5000)
+rd <- function(m) sapply(1:ncol(m), function(i) cor(m[, i], rowSums(m[, -i])))
+best <- order(rd(A), decreasing = TRUE)[1:8]
+round(c(all_in_A = mean(rd(A)), selected_in_A = mean(rd(A)[best]),
+        same_items_in_B = mean(rd(B)[best]), all_items_in_B = mean(rd(B))), 3)
+```
+
+In the pilot, the 8 "best" items averaged `r f(mean(rd(A)[best]), 2)`. In the big sample they're no better than the rest (`r f(mean(rd(B)[best]), 2)` vs `r f(mean(rd(B)), 2)`), because in truth all 24 were equal. Their pilot advantage was luck.
+
+Standard remedies: split the pilot randomly into a **development** half (for item selection and exploratory factor analysis, Chapter 4.3) and a **confirmation** half (for confirmatory factor analysis, Chapter 4.4), or collect a new sample.
+
+```{r split}
+set.seed(1)
+dev <- sample(nrow(raices), nrow(raices) / 2)
+half_dev  <- raices[dev, ]      # choose items, run EFA
+half_conf <- raices[-dev, ]     # confirm structure and reliability
+c(nrow(half_dev), nrow(half_conf))
+```
+
+::: {.box .worked}
+**Problem.** In the development half, the 12 items you selected have an average corrected item–total $r$ of .52 and α = .86. In the confirmation half, the same items give .47 and α = .83. Which numbers do you report, and why did they drop?
+
+1. The drop is **shrinkage**: the items were chosen partly for lucky high values in the development half.
+2. The confirmation half didn't influence the selection, so its numbers are honest estimates.
+
+**Answer:** Report the confirmation-half values (.47, α = .83) as your best estimate of how the scale works in new samples.
+:::
+
+## Revising rather than deleting
+
+A weak item often points to a fixable problem: a confusing word, a double-barreled phrase, or a response format that doesn't match the question. Revised items need new data, so plan a second round. Test developers often keep an **item bank** of tried items with their statistics, so evidence accumulates across versions.
+
+::: {.box .worked}
+**Problem.** "help3" ("I could book a counseling appointment through the school's online portal") works well for English-dominant students but is harder for Spanish-dominant students with the same overall help-seeking knowledge. Propose a revision.
+
+1. Likely cause: the item tests familiarity with an online portal (and its English-only interface), not knowledge of how to get help.
+2. Revision: "I know how to make an appointment with a school counselor." That keeps the knowledge, drops the channel.
+3. Re-test in the next round and check DIF again (Chapter 4.6).
+
+**Answer:** Rewrite to the underlying knowledge and gather new data before deciding.
+:::
+
+## Short forms
+
+Schools often ask for shorter versions. Selecting the highest-loading items for a short form is tempting, but it can narrow content and inflate the correlation with the full form, because the short form's items are **part of** the full form. Smith, McCarthy and Anderson (2000) list "sins" of short-form development, including failing to show that the short form keeps the full form's content coverage and validity in an independent sample. IRT-based selection (Chapter 6.4) chooses items that keep precision where decisions are made.
+
+```{r shortform}
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), paste0("stig", 1:4), paste0("cult", 1:4))
+stig <- paste0("stig", 1:4); raices[stig] <- 6 - raices[stig]
+short <- c("rec1", "help1", "stig1", "cult1")
+full_total  <- rowSums(raices[items])
+short_total <- rowSums(raices[short])
+rest_total  <- rowSums(raices[setdiff(items, short)])
+round(c(short_with_full = cor(short_total, full_total), short_with_rest = cor(short_total, rest_total)), 2)
+```
+
+The short form correlates more with the full form than with the items it **doesn't** share: part of that correlation is just overlap.
+
+::: {.box .worked}
+**Problem.** A 4-item short form correlates .84 with the 15-item full form, but only .62 with the 11 items it doesn't contain. Which number better describes how well the short form stands in for the full form, and why?
+
+1. The .84 is inflated: the full form **includes** the 4 short-form items, so they partly correlate with themselves.
+2. The .62 compares the short form with independent items measuring the same construct.
+
+**Answer:** The .62 (or, better, validity evidence from an independent sample) is the honest number; the .84 overstates the short form's quality.
+:::
+
+## Summary
+
+- Decide item by item with an **evidence matrix**: blueprint, expert review, interviews, statistics, structure, DIF.
+- Protect blueprint balance; don't let α choose your construct.
+- Selecting items in one sample **capitalizes on chance**; confirm in a new sample or held-out half.
+- **Revise and re-test** when a weak item points to a fixable wording problem.
+- Short forms need independent evidence; overlap inflates part–whole correlations.
+- Keep an **audit trail**; it becomes part of the validity argument.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 7 (item retention decisions) ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

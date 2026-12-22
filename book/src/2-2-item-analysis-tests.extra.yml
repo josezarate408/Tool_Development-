@@ -1,0 +1,29 @@
+quiz_from:
+  - "2-2-item-analysis-tests: all"
+practice_from:
+  - "2-2-item-analysis-tests: all"
+challenges:
+  - title: "Score the test"
+    task: "<p>Score each answer as 1 if it matches the key and 0 otherwise, then compute each item's difficulty.</p>"
+    data: [raices_test.csv, raices_test_key.csv]
+    starter: "test <- read.csv(\"raices_test.csv\"); key <- read.csv(\"raices_test_key.csv\")\nscored <- sapply(key$item, function(q) as.integer(test[[q]] == key$key[key$item == q]))\np <- ___(scored)\nround(p, 2)\n"
+    solution: "test <- read.csv(\"raices_test.csv\"); key <- read.csv(\"raices_test_key.csv\")\nscored <- sapply(key$item, function(q) as.integer(test[[q]] == key$key[key$item == q]))\np <- colMeans(scored)\nround(p, 2)\n"
+    check: "if (!exists(\"p\") || length(p) != 12) \"Take the column means of the scored matrix.\" else TRUE"
+    hint: "Difficulty is the proportion correct: <code>colMeans()</code>."
+    win: "q01 is very easy; q07 is suspiciously hard."
+  - title: "Corrected point-biserial"
+    task: "<p>Compute the corrected item–total correlation for q07: correlate the item with the total of the other 11 items.</p>"
+    data: [raices_test.csv, raices_test_key.csv]
+    starter: "test <- read.csv(\"raices_test.csv\"); key <- read.csv(\"raices_test_key.csv\")\nscored <- sapply(key$item, function(q) as.integer(test[[q]] == key$key[key$item == q]))\ntotal <- rowSums(scored)\nr7 <- cor(scored[, \"q07\"], total ___ scored[, \"q07\"])\nr7\n"
+    solution: "test <- read.csv(\"raices_test.csv\"); key <- read.csv(\"raices_test_key.csv\")\nscored <- sapply(key$item, function(q) as.integer(test[[q]] == key$key[key$item == q]))\ntotal <- rowSums(scored)\nr7 <- cor(scored[, \"q07\"], total - scored[, \"q07\"])\nr7\n"
+    check: "if (!exists(\"r7\") || r7 >= 0) \"Subtract the item from the total.\" else TRUE"
+    hint: "Rest score = total minus the item."
+    win: "Negative: a red flag that sent us to the distractor table."
+  - title: "KR-20"
+    task: "<p>Write the KR-20 formula for the scored test.</p>"
+    data: [raices_test.csv, raices_test_key.csv]
+    starter: "test <- read.csv(\"raices_test.csv\"); key <- read.csv(\"raices_test_key.csv\")\nscored <- sapply(key$item, function(q) as.integer(test[[q]] == key$key[key$item == q]))\nk <- ncol(scored); p <- colMeans(scored)\nkr20 <- k / (k - 1) * (1 - sum(p * (1 - p)) / ___(rowSums(scored)))\nkr20\n"
+    solution: "test <- read.csv(\"raices_test.csv\"); key <- read.csv(\"raices_test_key.csv\")\nscored <- sapply(key$item, function(q) as.integer(test[[q]] == key$key[key$item == q]))\nk <- ncol(scored); p <- colMeans(scored)\nkr20 <- k / (k - 1) * (1 - sum(p * (1 - p)) / var(rowSums(scored)))\nkr20\n"
+    check: "if (!exists(\"kr20\") || kr20 < 0.5 || kr20 > 0.7) \"Divide by the variance of the total score.\" else TRUE"
+    hint: "The denominator is the variance of the total: <code>var()</code>."
+    win: "About .61 with the miskey; fix q07 and it rises to about .70."

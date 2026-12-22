@@ -1,0 +1,172 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+Why does the spread of a total score depend more on how items relate to **each other** than on the items themselves?
+
+The Raíces pilot is back: 480 students, 16 scale items, 12 test items. Before any item analysis, Ms. Ortega looks at the totals. The help-seeking subscale (4 items, each scored 1–5) ranges from 4 to 20, with a mean near 12.
+
+Where does that spread come from? Each item contributes its own variance, but the four items also rise and fall **together**. This chapter shows that the variance of a total is mostly **covariance**, which is the key to understanding reliability in Part 3.
+
+## Describing a score distribution
+
+Before any psychometric analysis, look at the scores: a histogram, the mean and median, the SD, the minimum and maximum, and the skew. These tell you:
+
+- whether the measure **spreads people out** (it can't detect differences it can't see);
+- whether there are **floor or ceiling effects** (many people stuck at the lowest or highest possible score);
+- whether subgroups differ in **shape**.
+
+```{r describe}
+raices <- read.csv("raices_scale.csv")
+stig <- c("stig1", "stig2", "stig3", "stig4")
+raices[stig] <- 6 - raices[stig]                 # reverse-score the stigma items
+help <- c("help1", "help2", "help3", "help4")
+raices$help_total <- rowSums(raices[help])
+describe(raices$help_total)
+```
+
+```{r histfig, fig.height=3.4, fig.cap="The help-seeking subscale (possible range 4 to 20). Scores spread across almost the whole range, with no pile-up at either end, so there is no floor or ceiling effect."}
+ggplot(raices, aes(help_total)) + geom_bar(fill = blue) + geom_vline(xintercept = c(4, 20), linetype = 2, colour = grey) +
+  labs(x = "Help-seeking total (4 items)", y = "Students")
+```
+
+::: {.box .worked}
+**Problem.** A 4-item subscale (each item 1–5) has 480 students; 130 of them score the maximum of 20. What's the problem, and why does it matter?
+
+1. Share at the maximum: $130/480 = 27\%$.
+2. Over a quarter of students hit the ceiling: the scale can't tell apart students who are "high" from those who are "very high."
+3. If an intervention raises literacy, students already at 20 can't show any gain, so the effect will be underestimated.
+
+**Answer:** A **ceiling effect**. Add harder items (Chapter 1.2's construct map) so the scale reaches higher levels.
+:::
+
+## The variance of a composite
+
+A test score is a sum of item scores: $X = X_1 + X_2 + \dots + X_k$. Its variance is
+
+$$\sigma^2_X = \sum_i \sigma^2_i + 2\sum_{i<j} \sigma_{ij}$$
+
+::: {.box .formula}
+- $\sigma^2_X$: variance of the total score.
+- $\sum \sigma^2_i$: the sum of the $k$ item variances (the diagonal of the covariance matrix).
+- $2\sum \sigma_{ij}$: twice the sum of the covariances between every pair of items (the off-diagonal).
+
+Equivalently: **the total's variance is the sum of every number in the item covariance matrix.**
+:::
+
+If items were uncorrelated, the total's variance would just be the sum of item variances. When items measure the same thing, they covary, and the covariance part dominates. Coefficient alpha (Chapter 3.3) is built on exactly this comparison.
+
+```{r covmat}
+round(var(raices[help]), 2)
+sum(diag(var(raices[help])))   # sum of item variances (diagonal)
+sum(var(raices[help]))         # sum of every element
+var(raices$help_total)         # variance of the total: the same number
+```
+
+```{r covfig, echo=FALSE, fig.width=5.5, fig.height=4.2, fig.cap="The help items' covariance matrix. The diagonal (item variances) adds up to 5.52; the off-diagonal (covariances, each counted twice) adds another 6.86. More than half of the total's variance comes from the items moving together."}
+cm <- var(raices[help]); d <- as.data.frame(as.table(cm)); d$part <- ifelse(d$Var1 == d$Var2, "variance", "covariance")
+ggplot(d, aes(Var2, Var1, fill = part)) + geom_tile(colour = "white", linewidth = 1.2) + geom_text(aes(label = sprintf("%.2f", Freq)), colour = "white", size = 5) +
+  scale_fill_manual(values = c(variance = orange, covariance = blue), name = NULL) + scale_y_discrete(limits = rev) + labs(x = NULL, y = NULL) + theme(legend.position = "bottom")
+```
+
+::: {.box .worked}
+**Problem.** Two items have variances 1.2 and 1.0, and their covariance is 0.6. What's the variance of their sum? What if they were uncorrelated?
+
+1. Sum of variances: $1.2 + 1.0 = 2.2$.
+2. Plus twice the covariance: $2 \times 0.6 = 1.2$.
+3. Total variance: $2.2 + 1.2 = 3.4$.
+4. Uncorrelated (covariance 0): just $2.2$.
+
+**Answer:** 3.4 vs 2.2. Covariance makes up $1.2/3.4 = 35\%$ of the total's variance here.
+:::
+
+::: {.box .worked}
+**Problem.** For the four help items, item variances add to 5.52 and the total's variance is 12.38. What share of the total's variance comes from covariance? How big is the average covariance?
+
+1. Covariance part: $12.38 - 5.52 = 6.86$.
+2. Share: $6.86/12.38 = 0.55$, i.e., 55%.
+3. Four items have $4 \times 3/2 = 6$ pairs, each counted twice: average covariance $= 6.86/(2 \times 6) = 0.57$.
+
+**Answer:** 55% comes from covariance; the average covariance is about 0.57, matching the off-diagonal numbers above.
+:::
+
+## Scoring in R
+
+To score a scale: reverse-score negatively keyed items ($6 - x$ on a 1–5 scale), then sum (or average) the items for each person. Means are handy because they stay on the 1–5 response scale, which is easy to explain; sums and means give identical correlations and reliabilities.
+
+```{r scoring}
+facets <- list(REC = paste0("rec", 1:4), HELP = help, STIG = stig, CULT = paste0("cult", 1:4))
+scores <- sapply(facets, function(it) rowSums(raices[it]))
+head(scores, 3)
+round(colMeans(scores), 2)
+round(cor(scores), 2)
+```
+
+::: {.box .worked}
+**Problem.** A student answers the stigma items 1, 2, 1, 2 (before reverse-scoring) and the help items 4, 4, 5, 3. Compute both subscale totals and means. Who'd look "high literacy" on each?
+
+1. Reverse stigma: $6 - 1 = 5$, $6 - 2 = 4$, 5, 4. Total $= 18$; mean $= 4.5$.
+2. Help: $4 + 4 + 5 + 3 = 16$; mean $= 4.0$.
+3. After reverse-scoring, higher always means more literacy: strong stigma resistance (18 of 20), good help knowledge (16 of 20).
+
+**Answer:** STIG 18 (mean 4.5), HELP 16 (mean 4.0). Forgetting to reverse-score would have given STIG = 6, completely the wrong picture.
+:::
+
+## Missing item responses
+
+If a student skips one of four items, `rowSums()` returns `NA`. Options:
+
+1. **Require complete data**, losing students.
+2. **Prorate**: average the answered items and multiply by $k$, if most items are answered (a common rule is at least 75–80%).
+3. **Model** the missingness (full information maximum likelihood or multiple imputation).
+
+Prorating assumes the skipped item behaves like the others; check that skipping isn't concentrated on one item or group.
+
+```{r prorate}
+demo <- data.frame(help1 = c(4, 3, NA), help2 = c(5, NA, NA), help3 = c(4, 3, 2), help4 = c(3, 4, NA))
+answered <- rowMeans(!is.na(demo))
+demo$prorated <- ifelse(answered >= 0.75, rowMeans(demo[1:4], na.rm = TRUE) * 4, NA)
+demo
+```
+
+::: {.box .worked}
+**Problem.** Using the "at least 3 of 4 answered" rule, prorate the help total for student 2 above (3, NA, 3, 4) and student 3 (NA, NA, 2, NA).
+
+1. Student 2 answered 3 of 4 (75%) → allowed. Mean of answered items $= (3 + 3 + 4)/3 = 3.33$; prorated total $= 3.33 \times 4 = 13.3$.
+2. Student 3 answered 1 of 4 (25%) → not allowed; total is missing.
+
+**Answer:** 13.3 and NA, matching the R output.
+:::
+
+## Sums, means and weights
+
+Summing assumes each item contributes equally (**unit weighting**). Factor scores weight items by their loadings, and IRT scores weight responses by item discrimination. In practice, unit-weighted sums correlate very highly with factor scores when loadings are similar, and they are transparent and stable across samples (Grice, 2001; McNeish & Wolf, 2020). When loadings differ a lot, or when you compare groups whose items function differently, the choice of weights matters; Chapters 4.4 and 6.2 give alternatives.
+
+```{r weights}
+fs <- fa(raices[help], nfactors = 1)$scores[, 1]
+cor(fs, raices$help_total)
+```
+
+::: {.box .worked}
+**Problem.** Item loadings are 0.8, 0.8 and 0.2. A student answers 5, 5 and 1. Compare a unit-weighted sum with a loading-weighted sum, each scaled to the 1–5 range by dividing by the total weight.
+
+1. Unit weights: $(5 + 5 + 1)/3 = 3.67$.
+2. Loading weights: $(0.8 \times 5 + 0.8 \times 5 + 0.2 \times 1)/(0.8 + 0.8 + 0.2) = 8.2/1.8 = 4.56$.
+3. The weak third item drags the unit-weighted score down much more.
+
+**Answer:** 3.67 vs 4.56. With similar loadings the two agree (here $r \approx$ `r f(cor(fs, raices$help_total))` for the help items); with one weak item they diverge, which is a reason to fix or drop that item.
+:::
+
+## Summary
+
+- Describe distributions first: center, spread, shape, **floor and ceiling**.
+- The variance of a sum equals the sum of **all** elements in the item covariance matrix: $\sigma^2_X = \sum \sigma^2_i + 2\sum \sigma_{ij}$.
+- When items are positively correlated, most of a total's variance comes from **covariance**.
+- **Reverse-score** negatively keyed items before summing; decide a **missing-data rule** (e.g., prorate with ≥ 75% answered) in advance.
+- **Unit weighting** is transparent and usually adequate; factor or IRT scores weight items differently.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 5 sections on scoring and preparing data ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

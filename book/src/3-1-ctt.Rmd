@@ -1,0 +1,177 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+If every score contains error, what does it mean for a test to be "reliable," and how could we ever know?
+
+Mateo took the Raíces scale on a Monday and scored 52. Had he taken it Tuesday, after a better night's sleep, maybe 55. With a different set of equally good items, maybe 49. Which number is his "real" score?
+
+**Classical test theory** (CTT) answers with a thought experiment: imagine testing Mateo infinitely many times under identical conditions, with no memory of earlier testings. The average of all those scores is his **true score**. Every actual score is the true score plus some error. **Reliability** is how much of the variation between students reflects true differences rather than error.
+
+## True score is not "the truth"
+
+The CTT true score is a statistical definition: the average a person would get over endless repetitions of **this** test. It isn't their "real" literacy. If the test systematically measures reading ability along with literacy, that bias is part of the true score. Reliability is about **consistency**; whether the consistent part is the **right** thing is the question of validity (Part 4). A scale can be highly reliable and invalid, but scores that are mostly error can't be valid for anything.
+
+::: {.box .analogy}
+A bathroom scale that always reads 5 pounds heavy is perfectly reliable: step on it ten times and you get the same number. Its "true score" for you is your weight plus 5. Consistent, but wrong. Reliability can't catch that; validity has to.
+:::
+
+::: {.box .worked}
+**Problem.** Mateo takes five equivalent versions of the scale and scores 52, 55, 49, 53 and 51. Estimate his true score and the errors on each occasion.
+
+1. Estimated true score = the average: $(52 + 55 + 49 + 53 + 51)/5 = 260/5 = 52$.
+2. Errors = score − true score: 0, +3, −3, +1, −1.
+3. The errors average to 0, as CTT assumes.
+
+**Answer:** True score ≈ 52; errors range from −3 to +3.
+:::
+
+## The classical model
+
+$$X = T + E$$
+
+::: {.box .formula}
+- $X$: the observed score.
+- $T$: the true score, the average of $X$ over infinitely many independent repetitions for this person.
+- $E$: random error, $X - T$.
+:::
+
+The assumptions (Lord & Novick, 1968): errors average zero for each person; errors are uncorrelated with true scores; errors on two different tests are uncorrelated. From these it follows that
+
+$$\sigma^2_X = \sigma^2_T + \sigma^2_E \qquad \text{and} \qquad \rho_{XX'} = \frac{\sigma^2_T}{\sigma^2_X} = \rho^2_{XT}$$
+
+**Reliability** is the proportion of observed-score variance that is true-score variance, which also equals the squared correlation between observed and true scores. It ranges from 0 to 1. Because $T$ is never observed, reliability must be **estimated**. The key insight: two **parallel tests** (same true scores, equal error variances) correlate exactly $\rho_{XX'}$. Every estimation method in Chapters 3.2–3.3 approximates a parallel test in a different way.
+
+The **standard error of measurement** follows directly:
+
+$$\text{SEM} = \sigma_X \sqrt{1 - \rho_{XX'}}$$
+
+Simulation makes this concrete, because in a simulation we **know** the true scores:
+
+```{r ctt}
+set.seed(31)
+n <- 500
+T  <- rnorm(n, 50, 8)                 # true scores: SD 8, variance 64
+X1 <- T + rnorm(n, 0, 4)              # error SD 4, variance 16
+X2 <- T + rnorm(n, 0, 4)              # a parallel form: same T, new error
+c(var_T = var(T), var_X = var(X1), reliability = var(T) / var(X1),
+  r_XT_squared = cor(X1, T)^2, r_parallel = cor(X1, X2))
+```
+
+All three versions of reliability land near $64/(64 + 16) = 0.80$.
+
+```{r cttfig, echo=FALSE, fig.width=8.5, fig.height=3.4, fig.cap="Observed against true scores for three levels of reliability. With reliability .95 the points hug the line; with .50, observed scores are a poor guide to true scores."}
+g <- do.call(rbind, lapply(c(0.5, 0.8, 0.95), function(r) { esd <- 8 * sqrt((1 - r) / r); data.frame(T = T, X = T + rnorm(n, 0, esd), rel = paste("reliability =", r)) }))
+ggplot(g, aes(T, X)) + geom_point(alpha = 0.3, colour = blue, size = 1) + geom_abline(colour = orange, linewidth = 1) + facet_wrap(~rel) + labs(x = "True score", y = "Observed score")
+```
+
+::: {.box .worked}
+**Problem.** True-score variance is 49 and error variance is 21. Find the observed variance, the reliability, the correlation between observed and true scores, and the SEM.
+
+1. $\sigma^2_X = 49 + 21 = 70$.
+2. $\rho_{XX'} = 49/70 = 0.70$.
+3. $\rho_{XT} = \sqrt{0.70} = 0.84$.
+4. SEM $= \sqrt{70} \times \sqrt{1 - 0.70} = 8.37 \times 0.548 = 4.58$, which equals $\sqrt{21}$, the error SD.
+
+**Answer:** variance 70, reliability .70, $r_{XT}$ = .84, SEM ≈ 4.6.
+:::
+
+## Sources of error
+
+"Error" is anything that makes scores inconsistent across the repetitions you care about. Different reliability methods treat different things as error:
+
+| Source of inconsistency | Example | Captured by |
+|---|---|---|
+| Occasion | Mood, fatigue, what happened at lunch | Test–retest |
+| Item sampling | Which particular items appear | Alternate forms, internal consistency |
+| Raters | Who scores the essay | Inter-rater reliability |
+| Several at once | Raters × tasks × occasions | Generalizability theory (Chapter 3.5) |
+
+So there's no single "reliability of the Raíces scale." There are reliability estimates for particular sources of error in particular populations.
+
+::: {.box .worked}
+**Problem.** A study reports α = .88 and two-week test–retest $r$ = .70 for the same scale. Are these contradictory?
+
+1. α treats **item sampling** as error: items agree with each other well.
+2. Test–retest treats **occasion** as error: scores shift over two weeks (mood, real change, memory).
+3. Each answers a different question.
+
+**Answer:** Not contradictory. The items hang together, but scores are less stable over time. For a scale used to track change, the retest figure matters more.
+:::
+
+## Reliability depends on the group
+
+Because $\rho = \sigma^2_T/\sigma^2_X$, reliability rises when true scores vary more. The same scale will show **higher** reliability in a heterogeneous sample (all high school grades, both schools) than in a homogeneous one (only 12th graders in an honors class), even with identical error variance. That's why the *Standards* ask you to report reliability for the population you're testing, and why reliability "borrowed" from a test manual may not apply to your students. The SEM, which depends on error variance alone, is more stable across groups.
+
+```{r restrict}
+top <- T > quantile(T, 0.75)                        # a homogeneous high-scoring group
+c(everyone = cor(X1, X2), top_quarter_only = cor(X1[top], X2[top]))
+```
+
+::: {.box .worked}
+**Problem.** Error variance is 16 in two schools. In School A, true-score variance is 64; in School B (a selective program), it's 16. Compute each school's reliability and SEM.
+
+1. A: $\rho = 64/(64 + 16) = 0.80$; SEM $= \sqrt{16} = 4$.
+2. B: $\rho = 16/(16 + 16) = 0.50$; SEM $= 4$.
+
+**Answer:** Same test, same error, very different reliability (.80 vs .50), because School B's students are more alike. The SEM stays 4 in both.
+:::
+
+## Regression toward the mean in program evaluation
+
+Suppose the Raíces unit is offered only to the 30 students with the lowest pretest literacy. On the posttest their mean rises. Some of that rise is **regression toward the mean**: they were selected partly because of negative error that won't recur. Without a comparison group selected the same way, the unit gets credit it may not deserve. Campbell and Kenny (1999) call regression artifacts one of the most common errors in evaluating programs.
+
+```{r rtm}
+low <- order(X1)[1:30]                    # the 30 lowest on the "pretest"
+c(pretest_mean = mean(X1[low]), retest_mean_no_program = mean(X2[low]), true_mean = mean(T[low]))
+```
+
+```{r rtmfig, echo=FALSE, fig.height=3.4, fig.cap="The 30 lowest scorers on test 1 score higher on test 2 with no program at all. Their true scores sit between the two: test 1 had caught them on unlucky days."}
+rt <- data.frame(stage = factor(c("Test 1", "True score", "Test 2"), levels = c("Test 1", "True score", "Test 2")), m = c(mean(X1[low]), mean(T[low]), mean(X2[low])))
+ggplot(rt, aes(stage, m, group = 1)) + geom_line(colour = grey, linewidth = 1.2) + geom_point(colour = orange, size = 4) + labs(x = NULL, y = "Mean of the 30 lowest scorers")
+```
+
+::: {.box .worked}
+**Problem.** Reliability is .80 and the group mean is 50. A student scored 30 on the pretest. With no intervention, what posttest score would you predict?
+
+1. The best prediction of the true score shrinks toward the mean in proportion to reliability: $\hat{T} = \bar{X} + \rho(X - \bar{X})$.
+2. $\hat{T} = 50 + 0.80 \times (30 - 50) = 50 - 16 = 34$.
+
+**Answer:** About 34: a 4-point "gain" with no program. A comparison group selected the same way is needed to tell real effects from regression.
+:::
+
+## Beyond parallel tests
+
+Parallel tests are an ideal rarely met. Real items are usually **congeneric**: they measure the same construct with different strengths (factor loadings) and different error variances.
+
+| Model | Loadings | Error variances | Example |
+|---|---|---|---|
+| Parallel | Equal | Equal | Two perfectly matched forms |
+| (Essentially) tau-equivalent | Equal | Can differ | Items equally related to the construct |
+| Congeneric | Can differ | Can differ | Most real items |
+
+This matters because coefficient alpha equals reliability only under (essential) tau-equivalence; with congeneric items it **underestimates** reliability. Chapter 3.3 shows how omega, based on a factor model, handles congeneric items, and Chapter 6.1 shows how IRT replaces the single error variance with precision that varies across the trait range.
+
+::: {.box .worked}
+**Problem.** Two items have standardized loadings .8 and .4 on the same construct. Are they parallel, tau-equivalent or congeneric? What share of each item's variance is true-score variance?
+
+1. Loadings differ → **congeneric**.
+2. Shared (true) variance = loading²: $0.8^2 = 0.64$ and $0.4^2 = 0.16$.
+
+**Answer:** Congeneric; 64% vs 16% true-score variance. Treating them as equally good (as α does) misdescribes the scale.
+:::
+
+## Summary
+
+- CTT: $X = T + E$, with random errors that average zero and are uncorrelated with true scores.
+- **Reliability** $= \sigma^2_T/\sigma^2_X$ = the squared correlation of observed with true scores.
+- **Parallel tests** correlate exactly at the reliability; each estimation method approximates a parallel test.
+- Different methods treat different sources (**occasions, items, raters**) as error.
+- Reliability depends on the population's true-score variance; **SEM** $= \sigma_X\sqrt{1 - \rho}$ is more stable.
+- Measurement error produces **regression toward the mean**.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 5, "Reliability" ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

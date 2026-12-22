@@ -1,0 +1,151 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+With no right answers, how do you know whether a rating-scale item belongs in the scale?
+
+Ms. Ortega runs `alpha()` on all 16 Raíces items and gets a disappointing α, plus a warning that some items are **negatively** correlated with the total. Did the scale fail?
+
+No. She forgot to reverse-score the four stigma items. Once she does, α jumps. Then one recognition item stands out: removing it would **raise** α. This chapter teaches you to read those clues and decide what they mean.
+
+## From right/wrong to rating scales
+
+Likert items have no key, so the Chapter 2.2 statistics change their meaning:
+
+- "Difficulty" becomes the item **mean**: how much people endorse it.
+- "Discrimination" becomes the **corrected item–total correlation** (`r.drop` in R): how strongly the item agrees with the rest of the scale.
+
+The logic is the same as for test items: a good item varies across people, and people who score high on the rest of the scale tend to score high on it.
+
+::: {.box .worked}
+**Problem.** Five students rate an item 2, 4, 5, 3, 5, and their totals on the **other** items are 20, 32, 38, 25, 30. Find the item's mean and its corrected item–total correlation.
+
+1. Mean $= (2 + 4 + 5 + 3 + 5)/5 = 19/5 = 3.8$.
+2. The corrected item–total correlation is Pearson's $r$ between the item and the rest score:
+
+```{r}
+cor(c(2, 4, 5, 3, 5), c(20, 32, 38, 25, 30))
+```
+
+**Answer:** Mean 3.8 (above the midpoint); $r = 0.90$, a strongly discriminating item.
+:::
+
+## What to look at for each item
+
+| Statistic | What it tells you | Concern when… |
+|---|---|---|
+| **Mean** and response distribution | Where the item sits on the scale | Near an endpoint (most people at 1 or 5): floor or ceiling |
+| **SD** | How much people differ on the item | Very small compared with other items |
+| **Corrected item–total $r$** (`r.drop`) | How well the item agrees with the rest | Below about .30; **negative means wrong keying** |
+| **Alpha if item deleted** | Whether α would rise without the item | Noticeably higher than the full-scale α |
+| **Inter-item correlations** | Redundancy and coherence | Mean below .15 (incoherent) or pairs above .80 (redundant wording) |
+
+Clark and Watson (1995) suggest aiming for a **mean inter-item correlation** of roughly .15–.50: broad constructs near the low end, narrow ones higher. Very high correlations usually mean you've asked the same question twice, which narrows the construct (a "bloated specific").
+
+::: {.box .worked}
+**Problem.** A 4-item subscale has inter-item correlations .85, .82, .88, .80, .84, .86. Is that good news?
+
+1. Mean $= (0.85 + 0.82 + 0.88 + 0.80 + 0.84 + 0.86)/6 = 5.05/6 = 0.84$.
+2. That's far above .50: the items are almost interchangeable.
+3. Likely cause: the same question in slightly different words ("I know where to get help," "I know where help is available," …).
+
+**Answer:** Not good news. High α here comes from redundancy, and the subscale covers only a sliver of the construct.
+:::
+
+## The Raíces pilot in R
+
+First, the mistake: running the item analysis **before** reverse-scoring.
+
+```{r raw}
+items <- c(paste0("rec", 1:4), paste0("help", 1:4), paste0("stig", 1:4), paste0("cult", 1:4))
+a_raw <- alpha(raices[items], warnings = FALSE)
+a_raw$total$raw_alpha
+round(a_raw$item.stats[c("stig1", "stig2", "stig3", "stig4"), "r.drop"], 2)
+```
+
+Then the fix:
+
+```{r fixed}
+stig <- paste0("stig", 1:4)
+raices[stig] <- 6 - raices[stig]
+a <- alpha(raices[items])
+round(a$total[c("raw_alpha", "average_r")], 2)
+round(cbind(a$item.stats[c("mean", "sd", "r.drop")], alpha_if_dropped = a$alpha.drop$raw_alpha), 2)
+```
+
+```{r rdropfig, fig.height=4.2, fig.cap="Corrected item–total correlations before (grey) and after (blue) reverse-scoring the stigma items. Before, the stigma items are negative; after, all items are positive, and rec4 stands out as the weakest."}
+cmp <- data.frame(item = factor(items, levels = rev(items)), before = a_raw$item.stats$r.drop, after = a$item.stats$r.drop)
+ggplot(cmp, aes(y = item)) + geom_vline(xintercept = c(0, 0.3), linetype = c(1, 2), colour = grey) +
+  geom_segment(aes(x = before, xend = after, yend = item), colour = grey) + geom_point(aes(x = before), colour = "#7f7f7f", size = 2.5) +
+  geom_point(aes(x = after), colour = blue, size = 3) + labs(x = "Corrected item–total r", y = NULL) + theme(axis.text.y = element_text(size = 11))
+```
+
+All means sit near the middle (no floor or ceiling). One item, `rec4` ("I can tell the difference between being tired and being burned out"), has `r.drop` = `r f(a$item.stats["rec4", "r.drop"])`, and α would rise slightly without it. The mean inter-item $r$ of `r f(a$total$average_r)` fits a broad, four-facet construct.
+
+::: {.box .mistake}
+**Reverse items from your blueprint, not from the data.** `alpha()` can flip items automatically with `check.keys = TRUE`, but you should know which items are reverse-keyed **before** you see data. Letting the computer decide can hide a genuinely bad item by flipping it.
+:::
+
+::: {.box .worked}
+**Problem.** Before reverse-scoring, α was `r f(a_raw$total$raw_alpha)`; after, `r f(a$total$raw_alpha)`. Why does a few wrongly keyed items hurt α so much?
+
+1. α is driven by how much items **covary** (Chapter 2.1).
+2. Un-reversed stigma items correlate **negatively** with the others, so their covariances subtract from the total's variance instead of adding to it.
+3. Reversing turns those negative covariances positive.
+
+**Answer:** Negative covariances shrink the total's variance relative to the item variances, which is exactly what lowers α.
+:::
+
+## Alpha-if-deleted is a clue, not a rule
+
+Deleting every item whose removal raises α is a recipe for a narrow, overfit scale. α always rewards sameness, so it will happily push you toward near-duplicate items and away from facets that are less correlated with the rest. Before deleting, ask:
+
+- Does the item represent a blueprint facet nothing else covers?
+- Is the low correlation a sign of a **second dimension** (check with factor analysis, Chapter 4.3) rather than a bad item?
+- Is the gain in α trivial (.80 to .81)?
+
+For `rec4`, cognitive interviews showed students read "burned out" as "very tired," so it didn't tap recognition of mental health concerns. **That** evidence, not the tiny gain in α, justified removing it.
+
+::: {.box .worked}
+**Problem.** Full-scale α = .80. Alpha-if-deleted: rec4 .81, cult4 .79, stig4 .79. Item rec4 has `r.drop` = .12; cognitive interviews say students misread "burned out." Item cult4 has `r.drop` = .37 and is the only item about family conversations. Which, if any, should go?
+
+1. rec4: weak statistically **and** a content problem confirmed by interviews → **remove** (or rewrite).
+2. cult4: removing it would **lower** α, its `r.drop` is fine, and it covers unique content → **keep**.
+3. stig4: removing it would lower α → keep.
+
+**Answer:** Remove rec4 only. Statistics pointed to it, but the interviews explained why.
+:::
+
+## Item analysis for multidimensional scales
+
+When a scale has several facets, compute item statistics **within each subscale** too. An item may correlate modestly with the 16-item total but strongly with its own facet. The reverse also happens: an item may correlate equally with two facets, which complicates interpreting subscale scores (a cross-loading, Chapter 4.3). In psych, `scoreItems()` with a list of keys gives item-by-subscale correlations for every subscale at once, corrected for overlap.
+
+```{r multi}
+keys <- list(REC = paste0("rec", 1:4), HELP = paste0("help", 1:4), STIG = stig, CULT = paste0("cult", 1:4))
+sc <- scoreItems(keys, raices[items])
+round(sc$item.corrected, 2)
+round(sc$alpha, 2)          # alpha for each subscale
+```
+
+::: {.box .worked}
+**Problem.** From the table above, which subscale does `rec4` correlate with most, and how strongly? What does that suggest?
+
+1. Read rec4's row: its highest correlation is with REC (.27), and it's near zero with the other facets.
+2. Compare with the other REC items, which correlate .63–.67 with REC.
+
+**Answer:** rec4 points the right way (toward REC) but only weakly, confirming that it mostly measures something else (general tiredness) rather than recognition of mental health concerns.
+:::
+
+## Summary
+
+- For rating scales, the item **mean** plays the role of difficulty and the **corrected item–total correlation** the role of discrimination.
+- **Negative** corrected item–total correlations signal reverse-keyed items not yet reversed.
+- Aim for **mean inter-item correlations** around .15–.50; very high values suggest redundant items.
+- **Alpha-if-deleted is a clue**; combine it with content, cognitive-interview and dimensionality evidence.
+- Analyze items **within each subscale** as well as for the whole scale.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 7, "Item Analysis for Likert Type Scale Construction" ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

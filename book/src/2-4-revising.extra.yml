@@ -1,0 +1,17 @@
+quiz_from:
+  - "2-4-revising: all"
+challenges:
+  - title: "Split the pilot"
+    task: "<p>Randomly split the 480 students into a development half and a confirmation half.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nset.seed(1)\ndev <- ___(nrow(raices), nrow(raices) / 2)\nhalf_dev <- raices[dev, ]\nhalf_conf <- raices[-dev, ]\nc(nrow(half_dev), nrow(half_conf))\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nset.seed(1)\ndev <- sample(nrow(raices), nrow(raices) / 2)\nhalf_dev <- raices[dev, ]\nhalf_conf <- raices[-dev, ]\nc(nrow(half_dev), nrow(half_conf))\n"
+    check: "if (!exists(\"half_conf\") || nrow(half_conf) != 240) \"Use sample() to draw 240 row numbers.\" else TRUE"
+    hint: "<code>sample(480, 240)</code> draws 240 random row numbers."
+    win: "Two halves of 240: choose items in one, check them in the other."
+  - title: "Part–whole overlap"
+    task: "<p>Correlate the 4-item short form (rec1, help1, stig1, cult1) with the total of the other items only. (Reverse-score stigma first.)</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\nshort <- c(\"rec1\", \"help1\", \"stig1\", \"cult1\")\nr_rest <- cor(rowSums(raices[short]), rowSums(raices[___(items, short)]))\nr_rest\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\nshort <- c(\"rec1\", \"help1\", \"stig1\", \"cult1\")\nr_rest <- cor(rowSums(raices[short]), rowSums(raices[setdiff(items, short)]))\nr_rest\n"
+    check: "if (!exists(\"r_rest\") || r_rest > 0.8) \"Use setdiff() so the short-form items are left out.\" else TRUE"
+    hint: "<code>setdiff(items, short)</code> removes the short-form items."
+    win: "Lower than the short-with-full correlation: that gap is the built-in overlap."

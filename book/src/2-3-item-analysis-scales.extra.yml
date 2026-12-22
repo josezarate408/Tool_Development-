@@ -1,0 +1,19 @@
+quiz_from:
+  - "2-3-item-analysis-scales: all"
+practice_from:
+  - "2-3-item-analysis-scales: all"
+challenges:
+  - title: "Corrected item–total correlations by hand"
+    task: "<p>Reverse-score the stigma items, then compute the corrected item–total correlation for <code>rec4</code> using the other 15 items.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nitems <- c(paste0(\"rec\", 1:4), paste0(\"help\", 1:4), paste0(\"stig\", 1:4), paste0(\"cult\", 1:4))\nraices[paste0(\"stig\", 1:4)] <- 6 - raices[paste0(\"stig\", 1:4)]\nrest <- rowSums(raices[setdiff(items, ___)])\nr4 <- cor(raices$rec4, rest)\nr4\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nitems <- c(paste0(\"rec\", 1:4), paste0(\"help\", 1:4), paste0(\"stig\", 1:4), paste0(\"cult\", 1:4))\nraices[paste0(\"stig\", 1:4)] <- 6 - raices[paste0(\"stig\", 1:4)]\nrest <- rowSums(raices[setdiff(items, \"rec4\")])\nr4 <- cor(raices$rec4, rest)\nr4\n"
+    check: "if (!exists(\"r4\") || r4 > 0.25) \"Leave rec4 out of the rest score: setdiff(items, \\\"rec4\\\").\" else TRUE"
+    hint: "<code>setdiff(items, \"rec4\")</code> gives every item except rec4."
+    win: "About .12: rec4 barely agrees with the rest of the scale."
+  - title: "Mean inter-item correlation"
+    task: "<p>Find the average correlation among the four HELP items (excluding the 1s on the diagonal).</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nR <- cor(raices[paste0(\"help\", 1:4)])\nmean_r <- mean(R[___(R)])\nround(mean_r, 2)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nR <- cor(raices[paste0(\"help\", 1:4)])\nmean_r <- mean(R[lower.tri(R)])\nround(mean_r, 2)\n"
+    check: "if (!exists(\"mean_r\") || mean_r > 0.9) \"Use only the lower triangle: lower.tri(R).\" else TRUE"
+    hint: "<code>lower.tri(R)</code> picks each pair once and skips the diagonal."
+    win: "Within one facet the items correlate more strongly than across the whole scale."

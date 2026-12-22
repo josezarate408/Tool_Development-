@@ -1,0 +1,17 @@
+quiz_from:
+  - "2-1-test-scores: all"
+challenges:
+  - title: "Variance of a total"
+    task: "<p>Show that the variance of the CULT total equals the sum of every element of the CULT items' covariance matrix.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\ncult <- paste0(\"cult\", 1:4)\ntotal <- rowSums(raices[cult])\nc(var(total), ___(var(raices[cult])))\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\ncult <- paste0(\"cult\", 1:4)\ntotal <- rowSums(raices[cult])\nc(var(total), sum(var(raices[cult])))\n"
+    check: "TRUE"
+    hint: "Add up every element with <code>sum()</code>."
+    win: "The two numbers match exactly."
+  - title: "Share of variance from covariance"
+    task: "<p>What proportion of the CULT total's variance comes from covariance between items?</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\ncult <- paste0(\"cult\", 1:4)\nS <- var(raices[cult])\nshare <- 1 - sum(___(S)) / sum(S)\nround(share, 2)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\ncult <- paste0(\"cult\", 1:4)\nS <- var(raices[cult])\nshare <- 1 - sum(diag(S)) / sum(S)\nround(share, 2)\n"
+    check: "if (!exists(\"share\") || abs(share - (1 - sum(diag(S))/sum(S))) > 1e-8) \"The item variances are the diagonal: diag(S).\" else TRUE"
+    hint: "Item variances are on the diagonal: <code>diag(S)</code>."
+    win: "This share is the heart of coefficient alpha (Chapter 3.3)."

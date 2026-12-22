@@ -1,0 +1,209 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+Which questions on a test are doing their job, and how can you tell from the answers alone?
+
+The 12-item Raíces knowledge test has been scored. Question 7 stands out: very few students got it "right," and the students who did best on the rest of the test were the **least** likely to choose the keyed answer.
+
+When the strongest students reject the key, the item is broken, or the key is. **Item analysis** is how you find out, using three numbers per item and a table of who chose which option.
+
+```{r score}
+test <- read.csv("raices_test.csv")
+key  <- read.csv("raices_test_key.csv")
+items  <- key$item
+scored <- sapply(items, function(q) as.integer(test[[q]] == key$key[key$item == q]))
+total  <- rowSums(scored)
+head(scored, 3)
+summary(total)
+```
+
+## Difficulty: the proportion correct
+
+Item **difficulty** $p$ is simply the proportion of students who answer correctly, so the name is backwards: a **higher** $p$ is an **easier** item.
+
+A right/wrong item's variance is $p(1 - p)$, largest at $p = .50$. Very easy and very hard items have little variance, so they can't contribute much to the spread of total scores or correlate strongly with anything. Classroom tests often include a few easy items on purpose; tests meant to separate students need mostly middle-difficulty items (or, in IRT terms, items whose difficulty matches the students' level, Chapter 6.2).
+
+```{r pvar, echo=FALSE, fig.height=3.2, fig.cap="An item's variance is p(1 − p). It peaks at p = .50; an item that 98% of students get right has almost no variance to contribute."}
+pp <- seq(0, 1, 0.01)
+ggplot(data.frame(p = pp, v = pp * (1 - pp)), aes(p, v)) + geom_line(colour = blue, linewidth = 1.3) +
+  annotate("point", x = c(0.98, 0.5), y = c(0.98 * 0.02, 0.25), colour = orange, size = 3) +
+  annotate("text", x = c(0.9, 0.5), y = c(0.06, 0.27), label = c("q01: p = .98", "p = .50"), size = 4.5) + labs(x = "Difficulty p (proportion correct)", y = "Item variance p(1 − p)")
+```
+
+```{r p}
+p <- colMeans(scored)
+round(p, 2)
+```
+
+::: {.box .worked}
+**Problem.** 120 of 150 students got an item right. Find $p$ and the item's variance. Compare with an item that 75 of 150 got right.
+
+1. Item 1: $p = 120/150 = 0.80$; variance $= 0.80 \times 0.20 = 0.16$.
+2. Item 2: $p = 75/150 = 0.50$; variance $= 0.50 \times 0.50 = 0.25$, the maximum possible.
+
+**Answer:** The easier item ($p = .80$) has 36% less variance than the middle one, so it can do less to separate students.
+:::
+
+## Discrimination: does the item separate strong from weak?
+
+A good item is answered correctly more often by students who know more. Two common indexes:
+
+- The **discrimination index** $D$ compares the upper and lower 27% of students on total score: $D = p_{\text{upper}} - p_{\text{lower}}$. (Kelley's 27% makes the groups as different as possible while keeping them big enough.)
+- The **corrected point-biserial** $r_{pb}$ correlates the item (0/1) with the total of the **other** items. Removing the item from the total matters on short tests, where an item would otherwise correlate partly with itself.
+
+| Statistic | Rough guide |
+|---|---|
+| Difficulty $p$ | Most useful around .30–.80; best near .60–.65 for 4-option items |
+| Discrimination $D$ | ≥ .40 very good; .30–.39 good; .20–.29 marginal; < .20 revise (Ebel & Frisbie, 1991) |
+| Corrected $r_{pb}$ | ≥ .20 acceptable; ≥ .30 good; **negative is a red flag** |
+
+```{r disc}
+rit <- sapply(items, function(q) cor(scored[, q], total - scored[, q]))     # corrected r_pb
+set.seed(22)
+grp <- cut(rank(total, ties.method = "random"), c(0, .27, .73, 1) * nrow(test),
+           labels = c("lower", "middle", "upper"))
+D <- colMeans(scored[grp == "upper", ]) - colMeans(scored[grp == "lower", ])
+round(data.frame(p, D, rit), 2)
+```
+
+```{r itemmap, fig.height=3.8, fig.cap="Each item's difficulty (x) and corrected point-biserial (y). Good items sit in the upper middle. q07 sits below zero: students who do well on the rest of the test tend to get it wrong."}
+ia <- data.frame(item = items, p = p, rit = rit)
+ggplot(ia, aes(p, rit, label = item)) + geom_hline(yintercept = c(0, 0.2), linetype = c(1, 2), colour = grey) +
+  geom_point(aes(colour = rit < 0.2), size = 3) + geom_text(nudge_y = 0.04, size = 4) +
+  scale_colour_manual(values = c(blue, orange), guide = "none") + labs(x = "Difficulty p", y = "Corrected point-biserial")
+```
+
+::: {.box .worked}
+**Problem.** In the upper 27% (40 students), 34 got an item right; in the lower 27% (40 students), 12 did. Compute $D$ and rate it.
+
+1. $p_{\text{upper}} = 34/40 = 0.85$; $p_{\text{lower}} = 12/40 = 0.30$.
+2. $D = 0.85 - 0.30 = 0.55$.
+
+**Answer:** $D = 0.55$: very good discrimination (≥ .40).
+:::
+
+::: {.box .worked}
+**Problem.** Five students' item scores (0/1) are 1, 1, 0, 1, 0 and their totals on the **other** items are 9, 7, 6, 8, 3. Compute the corrected point-biserial.
+
+1. It's just Pearson's $r$ between the item and the rest score.
+2. Item mean = 0.6. Rest mean $= 33/5 = 6.6$.
+3. Deviations: item 0.4, 0.4, −0.6, 0.4, −0.6; rest 2.4, 0.4, −0.6, 1.4, −3.6.
+4. Products sum: $0.96 + 0.16 + 0.36 + 0.56 + 2.16 = 4.2$. Sums of squares: item 1.2, rest 21.2.
+5. $r = 4.2/\sqrt{1.2 \times 21.2} = 4.2/5.04 = 0.83$.
+
+```{r}
+cor(c(1, 1, 0, 1, 0), c(9, 7, 6, 8, 3))
+```
+
+**Answer:** $r_{pb} = 0.83$: students who got the item right did better on the rest of the test.
+:::
+
+## Distractor analysis
+
+**Distractor analysis** completes the picture: the proportion of upper- and lower-group students choosing each option. The **key** should attract the upper group; each **distractor** should attract more lower-group students. A distractor chosen by almost nobody isn't working. A distractor chosen by **strong** students signals ambiguity or a **miskey**.
+
+```{r distract}
+key$key[key$item == "q07"]                        # the printed key
+round(prop.table(table(grp, test$q07), 1), 2)     # who chose what on q07?
+```
+
+```{r distfig, fig.height=3.4, fig.cap="Options chosen on q07 by lower, middle and upper scorers. The printed key is C, but option D is what strong students pick: almost certainly a miskey."}
+dq <- as.data.frame(prop.table(table(grp, test$q07), 1)); names(dq) <- c("group", "option", "share")
+ggplot(dq, aes(group, share, colour = option, group = option)) + geom_line(linewidth = 1.2) + geom_point(size = 3) +
+  scale_colour_manual(values = c(A = grey, B = "#7f7f7f", C = orange, D = blue)) + scale_y_continuous(labels = scales::percent) +
+  labs(x = "Score group", y = "Chose option", colour = "Option")
+```
+
+::: {.box .worked}
+**Problem.** For q07, 10% of the upper group chose the printed key C and 76% chose D. In the lower group, the options were chosen about equally. What does that tell you, and what happens if you rescore q07 with D?
+
+1. A working key rises from lower to upper groups; C **falls** (lower 19% → upper 10%).
+2. D rises steeply (30% → 76%): strong students agree on D.
+3. Conclusion: the printed key is wrong (a miskey). Check the item text; if D is correct, rescore.
+
+```{r}
+scored2 <- scored; scored2[, "q07"] <- as.integer(test$q07 == "D")
+total2 <- rowSums(scored2)
+c(p_new = mean(scored2[, "q07"]), rpb_new = cor(scored2[, "q07"], total2 - scored2[, "q07"]))
+```
+
+**Answer:** With key D, q07 becomes a middle-difficulty item ($p$ = .51) with good discrimination ($r_{pb}$ = .42).
+:::
+
+## KR-20: internal consistency for right/wrong items
+
+The internal consistency of a right/wrong test is estimated by **KR-20** (Kuder & Richardson, 1937):
+
+$$\text{KR-20} = \frac{k}{k - 1}\left(1 - \frac{\sum p_i q_i}{\sigma^2_X}\right)$$
+
+where $q_i = 1 - p_i$. It's coefficient alpha (Chapter 3.3) for 0/1 items.
+
+```{r kr20}
+kr20 <- function(m) { k <- ncol(m); pq <- colMeans(m) * (1 - colMeans(m)); k / (k - 1) * (1 - sum(pq) / var(rowSums(m))) }
+c(as_printed = kr20(scored), q07_rekeyed = kr20(scored2), also_drop_q06 = kr20(scored2[, colnames(scored2) != "q06"]))
+```
+
+One miskeyed item lowered the reliability of the whole test from about .70 to .61. Dropping the weak q06 as well nudges it to .71.
+
+::: {.box .worked}
+**Problem.** A 4-item test has $p$ = .8, .6, .5, .3, and the total score's variance is 1.6. Compute KR-20.
+
+1. $p_i q_i$: $0.8 \times 0.2 = 0.16$; $0.6 \times 0.4 = 0.24$; $0.5 \times 0.5 = 0.25$; $0.3 \times 0.7 = 0.21$. Sum = 0.86.
+2. $1 - 0.86/1.6 = 1 - 0.5375 = 0.4625$.
+3. $\frac{4}{3} \times 0.4625 = 0.617$.
+
+**Answer:** KR-20 ≈ 0.62, typical of a very short classroom test.
+:::
+
+## Interpreting with judgment
+
+Statistics **flag** items; people **decide**. Before dropping a flagged item, reread it with the distractor table. Ask:
+
+- Is the key right? Is there a second defensible answer?
+- Is the content central to the blueprint? (Dropping it might underrepresent the construct.)
+- Was it taught? A low-discrimination item on content most students mastered may belong on a mastery test even if it's useless for ranking.
+
+Item statistics also depend on the sample: with fewer than about 100 examinees, $p$ and $r_{pb}$ bounce around a lot.
+
+::: {.box .worked}
+**Problem.** Decide for each: (a) q01, $p = .98$, $r_{pb} = .22$, tests whether students know the counselor's role, a core unit goal; (b) q06, $p = .61$, $r_{pb} = .10$, two options defensible according to a reviewer; (c) q11, $p = .29$, $r_{pb} = .25$, central "apply" item.
+
+1. (a) Very easy, but content is central and discrimination is acceptable → **keep** (it confirms mastery).
+2. (b) Weak discrimination **and** a content reason (two defensible answers) → **revise** the options.
+3. (c) Hard but discriminating and central → **keep**.
+
+**Answer:** keep, revise, keep.
+:::
+
+## Item analysis and fairness
+
+A classical item analysis on the whole sample can hide an item that works differently for subgroups. An item might discriminate well overall but be harder for Spanish-dominant students **with the same knowledge**, because of a word that doesn't translate. Chapter 4.6 introduces differential item functioning (DIF) methods that compare students with the same total score. For a culturally relevant test, run the item analysis separately by language group as a first screen.
+
+```{r bylang}
+round(rbind(English = colMeans(scored2[test$language == "English", ]),
+            Spanish = colMeans(scored2[test$language == "Spanish", ])), 2)
+```
+
+::: {.box .worked}
+**Problem.** An item has $p = .70$ for English-dominant students and $p = .50$ for Spanish-dominant students. Is that proof of bias?
+
+1. Not by itself: the groups might differ in what they **know** (e.g., one group had less instruction).
+2. Compare students with the **same** total score: if Spanish-dominant students at every score level still get it right less often, the item functions differently (DIF).
+
+**Answer:** A raw difference is only a flag; DIF analysis (Chapter 4.6) matches on ability first.
+:::
+
+## Summary
+
+- **Difficulty** $p$ is the proportion correct; mid-range items carry the most information for separating students.
+- **Discrimination**: $D$ (upper minus lower 27%) and the **corrected point-biserial**; negative values are red flags.
+- **Distractor analysis** shows whether each wrong option attracts low scorers; it detects **miskeys** and ambiguous items.
+- **KR-20** is internal consistency for 0/1 items; one miskeyed item can lower it substantially.
+- Statistics flag; judgment decides, using the blueprint and the item text.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 6, "Item Analysis for Educational Achievement Tests (Exams)" ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).
