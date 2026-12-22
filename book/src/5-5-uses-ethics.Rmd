@@ -1,0 +1,147 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+A test can be reliable and valid and still be **used** in ways that harm students. What does responsible use require?
+
+A year after the Raíces pilot, a principal asks the evaluation team for a spreadsheet of every student's scores "so teachers know who has stigma problems," and a counselor wants to use the scale to decide which students to call in. Neither use was part of the validity argument, scores would follow students into conversations they never agreed to, and the scale's facet scores aren't precise enough for individual decisions.
+
+The *Standards* place responsibility for appropriate use on test **users** as well as developers. This chapter gathers the ethical and practical obligations of using tests: competence, consent, confidentiality, fairness, accommodations, communication, and attention to consequences.
+
+## Validity follows the use
+
+Chapter 4.1 established that validity is about interpretations and **uses**. The practical consequence: every time someone proposes a new use of scores, ask what the interpretation/use argument would be, whether evidence supports it, and who could be harmed if it's wrong. The Raíces validity argument supports comparing groups before and after the unit. It doesn't support identifying individual students for intervention, grading, or evaluating teachers.
+
+::: {.box .worked}
+**Problem.** A teacher proposes ranking classes by their average Raíces gain to decide which teachers get a bonus. Run the three questions.
+
+1. **Interpretation/use argument**: "Class gains reflect teaching quality." That requires gains to be caused by the teacher, not by which students were in the class, the school's other programs, or regression to the mean.
+2. **Evidence**: the scale was validated for evaluating the unit across groups, not for attributing gains to individual teachers. Class-level gains also have sizable error with ~25 students.
+3. **Harm**: teachers could be rewarded or penalized for noise; incentives could push teachers to coach answers.
+
+**Answer:** Not supported. A new use needs a new argument and new evidence.
+:::
+
+## The obligations of test users
+
+| Obligation | What it means in practice |
+|---|---|
+| **Competence** | Use only tests you're trained to administer and interpret (APA Ethics Code 2.01, 9.07). |
+| **Appropriate selection** | Choose tests with validity evidence for this use and population (Ethics 9.02; *Standards* ch. 9). |
+| **Informed consent** | Explain the purpose, how results will be used and who will see them (Ethics 9.03). In U.S. schools, the Protection of Pupil Rights Amendment adds notice and consent requirements for surveys about mental or psychological problems. |
+| **Fair administration** | Standard conditions plus appropriate accommodations; testing in the language that serves the construct. |
+| **Confidentiality and security** | Protect results (FERPA, HIPAA where relevant) and test materials (Ethics 9.11). |
+| **Interpretation** | Consider situational, personal, linguistic and cultural factors; state limitations (Ethics 9.06). |
+| **Explaining results** | Give results to examinees or guardians in understandable form (Ethics 9.10). |
+| **Multiple sources** | Avoid high-stakes decisions based on a single test score (*Standards* 12.10, 13.9). |
+| **Monitoring consequences** | Watch for intended and unintended consequences and act on them. |
+
+::: {.box .worked}
+**Problem.** Match each situation to the obligation it involves: (a) a counselor who's never been trained on a cognitive test wants to give one; (b) a spreadsheet of student mental health scores is emailed to all staff; (c) a parent asks what "T = 38" means and gets no explanation.
+
+1. (a) **Competence**.
+2. (b) **Confidentiality** (and consent: families weren't told scores would be shared this way).
+3. (c) **Explaining results**.
+
+**Answer:** competence, confidentiality, explaining results.
+:::
+
+## Accommodations and multilingual students
+
+An **accommodation** changes how a test is given or answered (extended time, read-aloud, large print, a scribe, breaks, a separate room, bilingual glossaries) without changing what it measures. A **modification** changes the content or standard (fewer or easier items), so scores no longer mean the same thing. Whether a change is an accommodation depends on the **construct**: reading items aloud is an accommodation on a mental health knowledge test but a modification on a reading comprehension test.
+
+For **multilingual students**, the *Standards* (ch. 3) and ITC guidelines call for: determining language proficiency in each language before choosing the language of testing; using adapted versions with evidence of equivalence; avoiding ad hoc interpretation unless interpreters are trained in assessment; considering linguistic accommodations; and interpreting norm-referenced scores cautiously when norm groups don't include students with similar language histories. Low scores in a second language are **not** evidence of low ability.
+
+::: {.box .worked}
+**Problem.** Accommodation or modification? (a) Extended time on the Raíces knowledge test for a student with a processing disorder. (b) Reading the Raíces scale aloud in Spanish. (c) Removing the four hardest items for one student. (d) Reading a reading-comprehension passage aloud.
+
+1. (a) Speed isn't part of the construct → **accommodation**.
+2. (b) Reading skill isn't part of mental health literacy → **accommodation** (with an equivalent translation).
+3. (c) Changes what's measured and the score's meaning → **modification**.
+4. (d) Decoding text **is** the construct → **modification**.
+
+**Answer:** accommodation, accommodation, modification, modification.
+:::
+
+## Consequences and disproportionality
+
+Messick (1989) argued that the social consequences of testing are part of validity when they trace to features of the scores. Consequences to look for in school testing: narrowing of curriculum (teaching to the test), labeling and tracking, **disproportionate** referral or placement of some groups, reduced motivation, and resource decisions based on unreliable differences.
+
+A simple monitoring statistic is the **risk ratio**: the referral rate in one group divided by the rate in a comparison group.
+
+```{r dispro}
+ref <- data.frame(group = c("English-dominant", "Spanish-dominant", "Bilingual"), students = c(168, 144, 168), referred = c(17, 29, 18))
+ref$rate <- round(ref$referred / ref$students, 3)
+ref$risk_ratio <- round(ref$rate / ref$rate[1], 2)
+ref
+```
+
+```{r disprofig, fig.height=3, fig.cap="Hypothetical referral rates if low Raíces scores were used to refer students. Spanish-dominant students would be referred about twice as often as English-dominant students, partly because of the biased help3 item (Chapter 4.6)."}
+ggplot(ref, aes(rate, reorder(group, rate))) + geom_col(fill = c(blue, orange, grey)) + scale_x_continuous(labels = scales::percent) + labs(x = "Referral rate", y = NULL)
+```
+
+::: {.box .worked}
+**Problem.** 29 of 144 Spanish-dominant students and 17 of 168 English-dominant students would be referred. Compute the risk ratio. Many states flag ratios above 2 (or below 0.5). What should the team check?
+
+1. Rates: $29/144 = 0.201$; $17/168 = 0.101$.
+2. Risk ratio $= 0.201/0.101 = 1.99$.
+3. Check whether the gap comes from construct-relevant differences or from construct-irrelevant ones (like help3's DIF, or less access to counselors).
+
+**Answer:** RR ≈ 2.0, right at the flag. Before any referrals, remove or revise biased items and examine access; a disproportion that traces to the scores is a validity problem.
+:::
+
+## Culturally responsive assessment
+
+Culturally responsive assessment adds questions at every step (Montenegro & Jankowski, 2017; Randall, 2021): Who defined the construct and the "correct" answers? Were the people being assessed involved in design? Is the context of items familiar to all groups? Are results returned to communities in usable form? Who benefits from the testing program?
+
+For the Raíces project, this meant involving a youth advisory board and community members in item writing, offering bilingual forms, returning class-level results to teachers and student summaries to families, and including community and family help sources in the construct itself.
+
+::: {.box .worked}
+**Problem.** Write three questions a youth advisory board could answer that would improve the Raíces program, each tied to a step of test development.
+
+1. Construct definition (Chapter 1.2): "Where do students at our school actually go for help with stress?"
+2. Item writing and review (Chapters 1.3–1.5): "Which items sound like something a teenager here would say, and which sound like a textbook?"
+3. Reporting (Chapter 5.3): "What would you want to see on a results page, and what would feel embarrassing?"
+
+**Answer:** Involvement works best when it's tied to concrete decisions at specific steps, not added at the end.
+:::
+
+## High-stakes testing and the limits of a score
+
+When a single score determines graduation, placement, eligibility or accountability, the stakes amplify every weakness: measurement error near the cut, construct-irrelevant variance, lack of opportunity to learn, and score inflation from teaching to the test (Koretz, 2017). The *Standards*' guidance: decisions shouldn't rest on a single score when other relevant information is available; examinees should have opportunities to retest; and the precision near the cut should be reported and considered.
+
+```{r retest}
+set.seed(55)
+true <- rnorm(10000, 50, 8); sem <- 4; cut <- 45
+once  <- (true + rnorm(10000, 0, sem)) < cut
+twice <- once & (true + rnorm(10000, 0, sem)) < cut          # must fall below the cut twice
+truly_below <- true < cut
+round(c(misclassified_once = mean(once != truly_below), misclassified_two_tests = mean(twice != truly_below),
+        false_positive_once = mean(once & !truly_below), false_positive_two_tests = mean(twice & !truly_below)), 3)
+```
+
+**Opportunity to learn** is a fairness requirement for achievement decisions: holding students accountable for content they weren't taught makes the score a measure of curriculum exposure, not achievement. **Test security** protects score meaning: if items circulate, scores reflect exposure.
+
+::: {.box .worked}
+**Problem.** In the simulation above, requiring a student to fall below the cut on **two** testings (instead of one) changes the false-positive rate. Explain why, and name the trade-off.
+
+1. A student just above the cut might land below it once by bad luck; landing below twice is much less likely.
+2. So false positives drop (from about `r round(100 * mean(once & !truly_below), 1)`% to `r round(100 * mean(twice & !truly_below), 1)`% of all students).
+3. But some students who truly are below the cut will score above it on one of the two tests, so false negatives rise.
+
+**Answer:** Multiple measures reduce one kind of error at the cost of the other. Which error matters more is an ethical decision about consequences, not a statistical one.
+:::
+
+## Summary
+
+- Test **users** share responsibility for appropriate use with developers.
+- Each **new use** of scores needs its own validity and ethical justification.
+- **Accommodations** remove construct-irrelevant barriers; **modifications** change the construct.
+- Assess multilingual students in a language and with norms that fit them; low second-language scores aren't low ability.
+- **Monitor consequences** (e.g., disproportionate referral, with risk ratios); avoid high-stakes decisions on a single score; ensure opportunity to learn.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 1, "Introduction" (recentering measurement in socially and culturally responsive ways) ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

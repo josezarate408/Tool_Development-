@@ -1,0 +1,13 @@
+quiz_from:
+  - "5-5-uses-ethics: all"
+practice_from:
+  - "5-5-uses-ethics: all"
+challenges:
+  - title: "Risk ratio for disproportionality"
+    task: "<p>Group A: 30 of 150 referred. Group B: 18 of 180. Compute the risk ratio (A vs B).</p>"
+    data: false
+    starter: "rate_a <- 30 / 150\nrate_b <- 18 / 180\nrr <- rate_a / ___\nrr\n"
+    solution: "rate_a <- 30 / 150\nrate_b <- 18 / 180\nrr <- rate_a / rate_b\nrr\n"
+    check: "if (!exists(\"rr\") || abs(rr - 2) > 1e-8) \"Divide group A's rate by group B's.\" else TRUE"
+    hint: "Divide by <code>rate_b</code>."
+    win: "RR = 2: group A is referred twice as often."
