@@ -1,0 +1,13 @@
+quiz_from:
+  - "4-2-content-response: all"
+practice_from:
+  - "4-2-content-response: all"
+challenges:
+  - title: "Blueprint alignment"
+    task: "<p>A test plans 6, 6, 4, 4 items across four areas; after revision it has 6, 3, 4, 4. Compute each area's retained share (percent).</p>"
+    data: false
+    starter: "retained <- c(6, 3, 4, 4)\nshare <- round(100 * retained / ___(retained))\nshare\n"
+    solution: "retained <- c(6, 3, 4, 4)\nshare <- round(100 * retained / sum(retained))\nshare\n"
+    check: "if (!exists(\"share\") || !identical(as.numeric(share), c(35, 18, 24, 24))) \"Divide by the total number of items, sum(retained).\" else TRUE"
+    hint: "Divide by <code>sum(retained)</code>."
+    win: "The second area fell from 30% to 18%: underrepresented."

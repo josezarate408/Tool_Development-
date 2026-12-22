@@ -1,0 +1,12 @@
+quiz_from:
+  - "4-1-validity-argument: all"
+practice_from:
+  - "4-1-validity-argument: all"
+challenges:
+  - title: "A discriminant check"
+    task: "<p>Score the 15 retained Raíces items (reverse stigma) and correlate the total with social desirability. A small correlation counts against one rebuttal.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\nraices$total <- rowSums(raices[items])\nr_sd <- cor(raices$total, raices$___)\nround(r_sd, 2)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\nraices$total <- rowSums(raices[items])\nr_sd <- cor(raices$total, raices$social_desir)\nround(r_sd, 2)\n"
+    check: "if (!exists(\"r_sd\") || abs(r_sd) > 0.2) \"The column is social_desir.\" else TRUE"
+    hint: "The variable is <code>social_desir</code>."
+    win: "Near zero: scores aren't driven by wanting to look good."

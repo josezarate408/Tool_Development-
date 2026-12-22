@@ -1,0 +1,194 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+Do the 15 Raíces items group together the way the blueprint says they should?
+
+The blueprint promised four facets: recognizing concerns, knowing how to get help, stigma resistance, and culture and family. Ms. Ortega wants to report four subscale scores. Before she can, someone has to check whether students' answers actually cluster into four groups, or whether everything is really one general "literacy" factor, or whether the stigma items (all worded negatively) form a separate "negative wording" factor.
+
+**Exploratory factor analysis** (EFA) asks the data how many dimensions underlie the correlations among items, and which items go with which. It's evidence based on **internal structure**.
+
+```{r prep}
+stig <- paste0("stig", 1:4); raices[stig] <- 6 - raices[stig]
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))
+```
+
+## When EFA, when CFA?
+
+Use **EFA** when you don't yet have a firm hypothesis about structure, or when you want the data to challenge your blueprint. Use **confirmatory** factor analysis (Chapter 4.4) when you specify the structure in advance and test it. Scale developers often run EFA in one sample (or half of the pilot) and CFA in another. Running both on the same data and calling the CFA a "confirmation" is circular.
+
+Before running EFA, check that factoring makes sense:
+
+- The **Kaiser–Meyer–Olkin (KMO)** measure compares correlations with partial correlations; above .80 is good, below .60 poor.
+- **Bartlett's test** checks that the correlation matrix isn't an identity matrix (all zeros off the diagonal). It almost always rejects with real samples, so it's a minimal check.
+- **Sample size**: what matters most is communalities and items per factor. With communalities around .40–.70 and 3–4 items per factor, a few hundred cases is usually enough (MacCallum et al., 1999).
+
+```{r factorable}
+round(KMO(raices[items])$MSA, 2)
+cortest.bartlett(cor(raices[items]), n = nrow(raices))[c("chisq", "df")]
+```
+
+KMO = `r f(KMO(raices[items])$MSA)` ("meritorious"), and Bartlett's test rejects: the items share enough correlation to factor.
+
+::: {.box .worked}
+**Problem.** You have 12 items and two samples available: the pilot (480 students) and a follow-up (300 students). Plan an EFA/CFA strategy.
+
+1. Use one dataset to **explore** (EFA) and the other to **confirm** (CFA), so the confirmation isn't circular.
+2. Option A: EFA on a random half of the pilot (240), CFA on the other half (240).
+3. Option B: EFA on the full pilot (480), CFA on the follow-up (300), a stronger test, since the follow-up is a new sample.
+
+**Answer:** Option B is better if the follow-up comes from the same population; either way, never confirm on the data you explored.
+:::
+
+## The common factor model
+
+The common factor model says each item's score is partly due to one or more **common factors** shared with other items, and partly due to a **unique** part (specific variance plus error):
+
+$$x_j = \lambda_{j1}F_1 + \lambda_{j2}F_2 + \dots + u_j \qquad\Rightarrow\qquad \Sigma = \Lambda\Phi\Lambda' + \Psi$$
+
+::: {.box .formula}
+- $\lambda$: a **loading**, how strongly an item reflects a factor; $\Lambda$ is the matrix of all loadings (items × factors).
+- $\Phi$: correlations among the factors.
+- $\Psi$: the unique variances (one per item).
+- $\Sigma$: the item correlation matrix the model reproduces.
+:::
+
+An item's **communality** ($h^2$) is the share of its variance explained by the common factors; $1 - h^2$ is its uniqueness. EFA estimates $\Lambda$, $\Phi$ and $\Psi$ from the correlations without being told which item belongs where. That freedom is what makes it exploratory.
+
+**Principal components analysis (PCA)** is different: it summarizes **all** variance (including error) into weighted composites. It's a data-reduction tool, not a model of latent constructs. For scale development, common factor methods (principal axis factoring, maximum likelihood) are preferred (Fabrigar et al., 1999).
+
+::: {.box .worked}
+**Problem.** In a one-factor model, items A and B have loadings .8 and .6. What correlation between A and B does the model predict? What are their communalities?
+
+1. With one factor, the predicted correlation is the product of loadings: $0.8 \times 0.6 = 0.48$.
+2. Communalities: $h^2_A = 0.8^2 = 0.64$; $h^2_B = 0.6^2 = 0.36$.
+3. Uniquenesses: $1 - 0.64 = 0.36$ and $1 - 0.36 = 0.64$.
+
+**Answer:** Predicted $r = .48$; communalities .64 and .36. If the observed correlation were .20, the one-factor model wouldn't fit these two items well.
+:::
+
+## How many factors?
+
+Several rules exist:
+
+- **Kaiser rule** (eigenvalues > 1): simple, but tends to keep too many factors.
+- **Scree plot**: look for the "elbow" where eigenvalues level off. Subjective.
+- **Parallel analysis**: keep factors whose eigenvalues beat those from random data of the same size. The recommended default.
+
+```{r parallel}
+set.seed(1)
+pa <- fa.parallel(raices[items], fm = "pa", fa = "fa", n.iter = 50, plot = FALSE)
+round(eigen(cor(raices[items]))$values[1:6], 2)       # eigenvalues of R (Kaiser rule)
+round(pa$fa.values[1:6], 2)                            # factor eigenvalues: data
+round(pa$fa.sim[1:6], 2)                               # factor eigenvalues: random data
+pa$nfact
+```
+
+```{r screefig, fig.height=3.6, fig.cap="Scree plot with parallel analysis. The first four factor eigenvalues from the data (blue) are above those from random data (orange); the fifth is not, so parallel analysis suggests four factors."}
+sc <- data.frame(factor = rep(1:8, 2), ev = c(pa$fa.values[1:8], pa$fa.sim[1:8]), src = rep(c("Raíces data", "Random data"), each = 8))
+ggplot(sc, aes(factor, ev, colour = src)) + geom_line(linewidth = 1.1) + geom_point(size = 3) + scale_colour_manual(values = c(blue, orange), name = NULL) +
+  scale_x_continuous(breaks = 1:8) + labs(x = "Factor", y = "Eigenvalue") + theme(legend.position = "bottom")
+```
+
+::: {.box .worked}
+**Problem.** Data eigenvalues: 3.33, 0.94, 0.76, 0.54, −0.02. Random-data eigenvalues: 0.38, 0.26, 0.20, 0.16, 0.12. How many factors does parallel analysis suggest?
+
+1. Compare pairwise: 3.33 > 0.38 ✓; 0.94 > 0.26 ✓; 0.76 > 0.20 ✓; 0.54 > 0.16 ✓; −0.02 < 0.12 ✗.
+2. Keep factors until the data eigenvalue first falls below the random one.
+
+**Answer:** Four factors, matching the blueprint.
+:::
+
+## The decisions in an EFA
+
+| Decision | Recommended default | Why |
+|---|---|---|
+| Extraction | Principal axis factoring or maximum likelihood | Models common variance, unlike PCA |
+| Correlations | Pearson for 5+ point, roughly symmetric items; polychoric for 2–4 categories or strong skew | Pearson correlations of coarse ordinal items are too small |
+| Number of factors | Parallel analysis, checked against scree, MAP and interpretability | The Kaiser rule overextracts |
+| Rotation | Oblique (oblimin, promax) | Psychological constructs usually correlate |
+| Interpretation | Pattern loadings ≥ .30–.40; cross-loadings within about .15 of the main loading are problematic | Simple structure makes subscale scores meaningful |
+
+Rotation doesn't change how well the factors explain the data; it changes how the explained variance is divided, to make the solution interpretable. Orthogonal rotation (varimax) forces uncorrelated factors, which for the Raíces facets would be implausible.
+
+::: {.box .worked}
+**Problem.** An item loads .48 on Factor 1 and .41 on Factor 2. Is that a problem? What about .62 and .18?
+
+1. First item: difference $0.48 - 0.41 = 0.07$, within .15 → a **cross-loading**; it's unclear which subscale it belongs to.
+2. Second item: .62 on its main factor and .18 elsewhere (below .30) → **simple structure**, fine.
+
+**Answer:** The first item is a problem for subscale scoring (reword or drop it); the second is clean.
+:::
+
+## EFA of the Raíces scale
+
+```{r efa}
+f4 <- fa(raices[items], nfactors = 4, fm = "pa", rotate = "oblimin")
+print(f4$loadings, cutoff = .30, sort = TRUE)
+round(f4$Phi, 2)
+```
+
+```{r loadfig, fig.height=4.6, fig.cap="Pattern loadings from the four-factor solution. Each item loads strongly on one factor (dark) and weakly on the others: clean simple structure matching the four planned facets."}
+L <- as.data.frame(unclass(f4$loadings)); L$item <- rownames(L)
+ll <- reshape(L, direction = "long", varying = colnames(L)[1:4], v.names = "loading", timevar = "factor", times = colnames(L)[1:4])
+ll$item <- factor(ll$item, levels = rev(items))
+ggplot(ll, aes(factor, item, fill = abs(loading))) + geom_tile(colour = "white") + geom_text(aes(label = sprintf("%.2f", loading)), size = 3.6) +
+  scale_fill_gradient(low = "white", high = blue, guide = "none") + labs(x = NULL, y = NULL)
+```
+
+Read it this way: every item loads strongly on its intended facet and below .30 on the others (clean simple structure). The factors correlate `r f(min(f4$Phi[lower.tri(f4$Phi)]))`–`r f(max(f4$Phi[lower.tri(f4$Phi)]))`, so oblique rotation was right, and a general literacy factor is plausible (Chapter 4.4 tests that). The software names factors PA1–PA4 in order of variance explained; **you** name them from content.
+
+::: {.box .worked}
+**Problem.** From the output, name each factor and compute the communality of `help1` (assume its loadings on the other factors are near 0 and ignore factor correlations).
+
+1. Read which items load on each factor: the factor with cult1–cult4 is **Culture & family**; with help1–help4 **Getting help**; with stig1–stig4 **Stigma resistance**; with rec1–rec3 **Recognizing**.
+2. help1's main loading is about `r f(max(abs(f4$loadings["help1", ])))`. Communality ≈ loading² = `r f(max(abs(f4$loadings["help1", ]))^2)`.
+3. R reports it directly: `f4$communality["help1"]` = `r f(f4$communality["help1"])`.
+
+**Answer:** Four content-based names; about `r round(100 * f4$communality["help1"])`% of help1's variance is shared with the factors, the rest is unique.
+:::
+
+## Writing up an EFA
+
+Report enough that someone could reproduce your decisions: software and package; sample size; how items were scored; correlation type; factorability (KMO, Bartlett); extraction method; retention criteria and results; rotation; the full pattern matrix, communalities, factor correlations and variance explained; and any items removed and why.
+
+::: {.box .worked}
+**Problem.** Write the results paragraph for the Raíces EFA.
+
+**Answer:** "Principal axis factoring with oblimin rotation was conducted on the 15 retained items (KMO = `r f(KMO(raices[items])$MSA)`; Bartlett's χ²(105) = `r f(cortest.bartlett(cor(raices[items]), n = nrow(raices))$chisq, 1)`, *p* < .001). Parallel analysis (50 iterations) supported four factors, consistent with the blueprint. All items loaded `r f(min(apply(abs(unclass(f4$loadings)), 1, max)))`–`r f(max(apply(abs(unclass(f4$loadings)), 1, max)))` on their intended factor with no cross-loadings above .30; factor correlations ranged from `r f(min(f4$Phi[lower.tri(f4$Phi)]))` to `r f(max(f4$Phi[lower.tri(f4$Phi)]))`. The four factors together explained `r round(100 * sum(f4$Vaccounted[2, ]))`% of the item variance."
+:::
+
+## Hazards and judgment calls
+
+- **Method factors.** When all items on one facet are worded in the same direction (the stigma items here), a "factor" can partly reflect wording, not content. Here the stigma factor matches a planned facet, so the two explanations are confounded; mixing positively and negatively worded items within facets in the next version would help separate them.
+- **Ordinal data.** With 5-point items and roughly symmetric distributions, Pearson-based EFA is usually fine. With 2–4 categories or floor/ceiling effects, use polychoric correlations (`fa(..., cor = "poly")`), or item factor analysis (Chapter 6.3).
+- **Capitalizing on chance.** Each decision (dropping an item, choosing a rotation, picking 3 vs 4 factors) is made after looking at the data. Report every solution you seriously considered, and confirm in new data.
+
+```{r onefactor}
+f1 <- fa(raices[items], nfactors = 1, fm = "pa")
+round(range(f1$loadings), 2)
+```
+
+::: {.box .worked}
+**Problem.** A one-factor solution gives loadings of only `r f(min(f1$loadings))`–`r f(max(f1$loadings))`, while the four-factor solution gives loadings around .6–.7 on each item's own factor. What does that tell you?
+
+1. With one factor, each item's communality is only about $0.36^2 = 0.13$ to $0.58^2 = 0.34$.
+2. With four factors, items share much more variance with their own facet.
+3. A single general factor exists (all loadings are positive) but doesn't capture the facets.
+
+**Answer:** One factor isn't enough; four correlated factors (or a general factor plus facets, Chapter 4.4) describe the data better.
+:::
+
+## Summary
+
+- EFA models item correlations as due to **common factors** plus **unique** variance; PCA summarizes total variance and isn't a latent-variable model.
+- Check factorability (**KMO**, Bartlett) and use an adequate sample.
+- Retain factors by **parallel analysis**, checked against the scree plot and interpretability; the Kaiser rule overextracts.
+- Use **oblique rotation** unless you have strong reason to believe factors are uncorrelated; interpret the pattern matrix.
+- The Raíces items show **four clean, correlated factors** matching the blueprint.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 8, "Principal Components Analysis," and Chapter 9, "Principal Axis Factoring" ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

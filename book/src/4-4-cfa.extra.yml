@@ -1,0 +1,21 @@
+quiz_from:
+  - "4-4-cfa: all"
+practice_from:
+  - "4-4-cfa: all"
+challenges:
+  - title: "Degrees of freedom"
+    task: "<p>A one-factor CFA of 6 items (factor variance fixed to 1). Count the known moments and free parameters, and compute df.</p>"
+    data: false
+    starter: "p <- 6\nknown <- p * (p + 1) / 2\nfree <- p + ___            # loadings + residual variances\ndf <- known - free\ndf\n"
+    solution: "p <- 6\nknown <- p * (p + 1) / 2\nfree <- p + p\ndf <- known - free\ndf\n"
+    check: "if (!exists(\"df\") || df != 9) \"There are 6 loadings and 6 residual variances.\" else TRUE"
+    hint: "One loading and one residual variance per item."
+    win: "21 − 12 = 9 degrees of freedom."
+  - title: "Average variance extracted"
+    task: "<p>Loadings for the STIG factor are .68, .65, .62 and .56. Compute AVE and composite reliability.</p>"
+    data: false
+    starter: "l <- c(0.68, 0.65, 0.62, 0.56)\nave <- mean(l^2)\ncr <- sum(l)^2 / (sum(l)^2 + sum(1 - ___))\nround(c(AVE = ave, CR = cr), 2)\n"
+    solution: "l <- c(0.68, 0.65, 0.62, 0.56)\nave <- mean(l^2)\ncr <- sum(l)^2 / (sum(l)^2 + sum(1 - l^2))\nround(c(AVE = ave, CR = cr), 2)\n"
+    check: "if (!exists(\"cr\") || abs(cr - sum(c(.68,.65,.62,.56))^2/(sum(c(.68,.65,.62,.56))^2 + sum(1 - c(.68,.65,.62,.56)^2))) > 1e-8) \"The unique variances are 1 - l^2.\" else TRUE"
+    hint: "Each item's unique variance is <code>1 - l^2</code>."
+    win: "AVE ≈ .40, CR ≈ .72."

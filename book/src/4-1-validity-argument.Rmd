@@ -1,0 +1,159 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+What would it take to convince a skeptic that Raíces scores mean what you say, and can be used the way you plan?
+
+The district's assessment director reads Ms. Ortega's report and asks, "Has the Raíces scale been validated?" It's the wrong question, and a very common one.
+
+Scales aren't validated once and stamped "approved." Specific **interpretations** of scores, for specific **uses**, in specific **populations**, are supported by accumulating evidence. The better question is: "What evidence supports using Raíces scores to evaluate the unit's effect on students' literacy in our district, and what evidence would challenge it?"
+
+## From "is it valid?" to "valid for what?"
+
+Validity is the most important consideration in test development and evaluation (*Standards*, 2014). It's also the most misunderstood. Three common errors:
+
+1. Treating validity as a property of the **test** rather than of an interpretation and use.
+2. Treating a single correlation as "**the** validity."
+3. Treating **reliability** as enough. Reliability is necessary (scores dominated by error can't mean much) but not sufficient (consistent scores can consistently measure the wrong thing).
+
+::: {.box .worked}
+**Problem.** Rewrite each claim so it's defensible: (a) "The Raíces scale is valid." (b) "The scale's validity is .45." (c) "α = .81, so the scale is valid."
+
+1. (a) "Evidence supports interpreting Raíces totals as culturally relevant mental health literacy **for comparing group means** of high school students in our district."
+2. (b) "Raíces totals correlated .45 with help-seeking intentions, which is one piece of evidence based on **relations to other variables**."
+3. (c) "Internal consistency was adequate (α = .81), supporting the **generalization** inference; other evidence is needed for the interpretation itself."
+
+**Answer:** Each rewrite names an interpretation, a use or a kind of evidence, instead of a blanket verdict.
+:::
+
+## The unified view and five sources of evidence
+
+Older textbooks list three "types" of validity: content, criterion-related and construct. Messick (1989, 1995) argued these aren't types but **kinds of evidence** for one thing, construct validity, and that the social consequences of score use are part of validity too. The 2014 *Standards* adopt this unified view and organize evidence into five sources:
+
+| Source | Question | Chapter |
+|---|---|---|
+| **Test content** | Do the items represent the construct? | 1.2, 1.5, 4.2 |
+| **Response processes** | Do people answer for the intended reasons? | 1.5, 4.2 |
+| **Internal structure** | Do items group as the theory predicts? Do they work the same across groups? | 4.3, 4.4, 4.6 |
+| **Relations to other variables** | Do scores relate to other measures as predicted? | 4.5 |
+| **Consequences of testing** | Does using the scores lead to good outcomes, without unfair side effects? | 5.5 |
+
+::: {.box .worked}
+**Problem.** Classify each piece of Raíces evidence: (a) Totals correlate .45 with help-seeking intentions. (b) A four-factor CFA fits well. (c) Eight experts rated items' relevance. (d) Students in think-alouds read "help" as homework help. (e) After the district used scores to place students into remedial groups, families complained of stigma.
+
+1. (a) **Relations to other variables**.
+2. (b) **Internal structure**.
+3. (c) **Test content**.
+4. (d) **Response processes**.
+5. (e) **Consequences**.
+
+**Answer:** relations, structure, content, response processes, consequences.
+:::
+
+## The argument-based approach
+
+Kane (2013) turns the unified view into a procedure. First write the **interpretation/use argument (IUA)**: the chain of inferences from responses to decisions. Then evaluate each inference with evidence (the **validity argument**).
+
+```{r iua, echo=FALSE, fig.width=9, fig.height=2.6, fig.cap="Kane's chain of inferences. Each arrow is a claim that needs evidence; the argument is only as strong as its weakest link."}
+st <- data.frame(x = 1:5, lab = c("Responses", "Observed\nscore", "Universe\nscore", "Construct\n(literacy)", "Decision\n(evaluate unit)"))
+inf <- data.frame(x = 1.5:4.5, lab = c("Scoring", "Generalization", "Extrapolation", "Implication"))
+ggplot() + geom_segment(data = data.frame(x = 1:4), aes(x = x + 0.32, xend = x + 0.68, y = 1, yend = 1), arrow = arrow(length = unit(0.25, "cm")), colour = grey, linewidth = 1.1) +
+  geom_label(data = st, aes(x, 1, label = lab), fill = blue, colour = "white", size = 3.8, label.size = 0) +
+  geom_text(data = inf, aes(x, 1.45, label = lab), colour = orange, size = 4.2, fontface = "bold") + coord_cartesian(xlim = c(0.5, 5.5), ylim = c(0.6, 1.7)) + theme_void()
+```
+
+| Inference | Claim | Evidence that supports it |
+|---|---|---|
+| **Scoring** | Responses are recorded and scored accurately and consistently | Key checks, rater agreement, reverse-scoring audits |
+| **Generalization** | Scores generalize across items, occasions, raters | Reliability, G studies, SEM |
+| **Extrapolation** | Scores reflect the broader construct (literacy in real life) | Content, response processes, structure, relations to other variables |
+| **Decision / implication** | Using scores this way leads to good decisions and acceptable consequences | Consequences, fairness, usefulness |
+
+Each inference rests on **warrants** and can be challenged by **rebuttals** (alternative explanations).
+
+::: {.box .worked}
+**Problem.** For the claim "Raíces totals reflect students' mental health literacy," write one warrant and one rebuttal for the **extrapolation** inference, and the evidence that would address the rebuttal.
+
+1. Warrant: the items sample all four facets of the construct (blueprint, Chapter 1.2).
+2. Rebuttal: scores mostly reflect **reading ability** (strong readers understand the items better).
+3. Evidence: correlate totals with a reading measure (should be weak; Chapter 4.5), and compare read-aloud vs silent administration (scores shouldn't change much).
+
+**Answer:** Every rebuttal points to a specific study that could support or undermine the claim.
+:::
+
+## Two threats to every interpretation
+
+Messick (1995) named two threats that organize most rebuttals:
+
+- **Construct underrepresentation**: the measure is too narrow (for example, no items on culturally specific help sources).
+- **Construct-irrelevant variance**: something besides the construct affects scores (English reading demands, social desirability, wording that disadvantages one group).
+
+Each kind of evidence in the rest of Part 4 tests for one or both. Here's one quick check for construct-irrelevant variance from social desirability:
+
+```{r sd}
+stig <- paste0("stig", 1:4); raices[stig] <- 6 - raices[stig]
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))
+raices$total <- rowSums(raices[items])
+cor.test(raices$total, raices$social_desir)
+```
+
+::: {.box .worked}
+**Problem.** Suppose Raíces totals had correlated .55 with a social-desirability scale. Which threat would that suggest, and what does $r^2$ tell you?
+
+1. Wanting to look good isn't part of mental health literacy → **construct-irrelevant variance**.
+2. $r^2 = 0.55^2 = 0.30$: 30% of the variance in totals would overlap with social desirability.
+
+**Answer:** A serious threat. In the real data, the correlation is essentially zero (*r* = `r sprintf("%.3f", cor(raices$total, raices$social_desir))`), which counts against this rebuttal.
+:::
+
+## The Raíces interpretation/use argument
+
+- **Intended interpretation**: "Higher Raíces scores indicate greater culturally relevant mental health literacy."
+- **Intended use**: "Compare mean scores before and after the unit, across classes and schools, to evaluate and improve the unit."
+- **Not intended**: individual referral or grading.
+
+| Inference | Possible rebuttal | Evidence planned (chapter) |
+|---|---|---|
+| Scoring | Stigma items not reversed; Spanish form keyed differently | Scoring audit (2.3) |
+| Generalization | Scores depend on the particular items or day | ω, retest, SEM (3.2–3.4) |
+| Extrapolation | Scores reflect reading ability or wanting to look good | Content (1.5), interviews (4.2), CFA (4.4), discriminant correlations (4.5) |
+| Comparison across groups | Items work differently in Spanish | Invariance and DIF (4.6) |
+| Decision | Results used to track students into remedial groups | Consequences review (5.5) |
+
+::: {.box .worked}
+**Problem.** The principal now wants to use Raíces scores to choose which students attend a counseling group. Which inferences in the IUA need **new** evidence?
+
+1. **Generalization** for individuals: subscale reliabilities of ~.74 and SEMs of several points are too imprecise for individual decisions (Chapter 3.4).
+2. **Decision/implication**: evidence that students selected this way benefit more than others, and that selection doesn't stigmatize them.
+3. The extrapolation evidence gathered for group comparisons doesn't automatically carry over.
+
+**Answer:** A new use means a new argument; most of the existing evidence supports group-level use only.
+:::
+
+## Validity, culture and whose construct
+
+A validity argument embeds values: what counts as "literacy," whose ways of seeking help count as appropriate. Messick included value implications in validity for this reason. Critical and culturally responsive measurement scholars (e.g., Helms, Jernigan, & Mascher, 2005; Randall, 2021) argue that treating dominant-group norms as the construct, and other groups' responses as deviations, is itself a validity threat. In the Raíces project this shows up concretely: the construct definition includes family and community help sources, and community members review the IUA. Evidence that scores "work the same" across groups (Chapter 4.6) is necessary, but so is asking whether the construct itself fits all groups.
+
+::: {.box .worked}
+**Problem.** An imported literacy scale defines "appropriate help-seeking" as "consulting a licensed professional." Spanish-speaking students score lower on average. Give two explanations and say which kind of evidence would distinguish them.
+
+1. Explanation A: these students genuinely know less about where to get help.
+2. Explanation B: they seek help from family, faith or community sources the scale doesn't count (**construct underrepresentation** tied to culture).
+3. Distinguishing evidence: **content** review by community members and **response-process** interviews about what "help" means to students.
+
+**Answer:** The group difference can't be interpreted until the construct definition itself is checked against the population.
+:::
+
+## Summary
+
+- **Validity** is the degree to which evidence and theory support interpretations of scores **for proposed uses**.
+- Five sources of evidence: **content, response processes, internal structure, relations to other variables, consequences**.
+- The "three Cs" are kinds of evidence for construct validity, not separate validities.
+- Kane's **argument-based approach**: specify the chain of inferences (IUA), then gather evidence for the weakest links.
+- **Construct underrepresentation** and **construct-irrelevant variance** are the two master threats.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 4, "Psychometric Validity: Basic Concepts" ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).
