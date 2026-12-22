@@ -1,0 +1,20 @@
+quiz_from:
+  - "5-1-norms: all"
+practice_from:
+  - "5-1-norms: all"
+challenges:
+  - title: "Percentile rank with the midpoint method"
+    task: "<p>Compute the local percentile rank of a Raíces total of 52.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\ntotal <- rowSums(raices[items])\npr52 <- 100 * (mean(total < 52) + ___ * mean(total == 52))\nround(pr52)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\ntotal <- rowSums(raices[items])\npr52 <- 100 * (mean(total < 52) + 0.5 * mean(total == 52))\nround(pr52)\n"
+    check: "if (!exists(\"pr52\") || abs(pr52 - 100 * (mean(total < 52) + 0.5 * mean(total == 52))) > 1e-8) \"Count half of the tied scores: 0.5.\" else TRUE"
+    hint: "The midpoint method counts half of the ties."
+    win: "A 52 sits around the 70th local percentile."
+  - title: "The same score, two norm groups"
+    task: "<p>A student scores 55. National norms: mean 50, SD 10. District norms: mean 58, SD 9. Find both percentiles (assume normal).</p>"
+    data: false
+    starter: "national <- pnorm((55 - 50) / 10)\ndistrict <- ___((55 - 58) / 9)\nround(100 * c(national, district))\n"
+    solution: "national <- pnorm((55 - 50) / 10)\ndistrict <- pnorm((55 - 58) / 9)\nround(100 * c(national, district))\n"
+    check: "if (!exists(\"district\") || abs(district - pnorm(-1/3)) > 1e-8) \"Use pnorm() for the district too.\" else TRUE"
+    hint: "<code>pnorm()</code> turns a z-score into a proportion below."
+    win: "69th nationally, 37th locally."

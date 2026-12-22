@@ -1,0 +1,20 @@
+quiz_from:
+  - "5-4-cut-scores: all"
+practice_from:
+  - "5-4-cut-scores: all"
+challenges:
+  - title: "Positive predictive value"
+    task: "<p>Write a PPV function and compute it for base rate .05, sensitivity .90, specificity .90.</p>"
+    data: false
+    starter: "ppv <- function(base, sens, spec) sens * base / (sens * base + (1 - ___) * (1 - base))\nround(ppv(0.05, 0.90, 0.90), 3)\n"
+    solution: "ppv <- function(base, sens, spec) sens * base / (sens * base + (1 - spec) * (1 - base))\nround(ppv(0.05, 0.90, 0.90), 3)\n"
+    check: "if (!exists(\"ppv\") || abs(ppv(0.05, 0.9, 0.9) - 0.045/(0.045 + 0.095)) > 1e-8) \"False positives are (1 - spec) of the non-cases.\" else TRUE"
+    hint: "The false-positive rate is <code>1 - spec</code>."
+    win: "About .32: with a 5% base rate, two-thirds of positives are false."
+  - title: "Sensitivity and specificity at a cut"
+    task: "<p>Flag students with a Raíces total of 52 or more as likely to see a counselor. Compute sensitivity and specificity.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\ntotal <- rowSums(raices[items]); y <- raices$counselor_ref\nflag <- total >= 52\nc(sens = mean(flag[y == 1]), spec = mean(!flag[y == ___]))\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\ntotal <- rowSums(raices[items]); y <- raices$counselor_ref\nflag <- total >= 52\nc(sens = mean(flag[y == 1]), spec = mean(!flag[y == 0]))\n"
+    check: "TRUE"
+    hint: "Specificity is computed among students who did <em>not</em> see a counselor: <code>y == 0</code>."
+    win: "Sensitivity and specificity trade off as you move the cut."

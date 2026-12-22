@@ -1,0 +1,136 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+A score of 47 out of 75: is that high, low, or typical? Compared with **whom**?
+
+A parent at Valle Verde gets a letter: "Your daughter scored 47 on the Raíces Mental Health Literacy Scale." She has no idea what that means. Is 47 good? The scale runs from 15 to 75, so 47 is a bit above the midpoint, but the midpoint isn't a standard. Raw scores on psychological tests have no built-in meaning.
+
+Meaning comes from a **frame of reference**. A score can be compared with other people (**norm-referenced**), with a defined standard of performance (**criterion-referenced**), or with the same person's earlier scores (**self-referenced**). This chapter is about the first: who the comparison group is, and what makes a norm group fit for purpose.
+
+```{r prep}
+stig <- paste0("stig", 1:4); raices[stig] <- 6 - raices[stig]
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))
+raices$total <- rowSums(raices[items])
+```
+
+## Raw scores need a frame of reference
+
+A thermometer reading of 38°C means something because the scale is anchored to physical properties. A raw score of 47 on Raíces has no such anchor: the units are just "number of scale points endorsed," and the items differ in difficulty. So we interpret scores **relative to something**. In norm-referenced interpretation, the question becomes "what proportion of a relevant group scored lower?" That's a **percentile rank**, the most widely understood score in a report.
+
+::: {.box .worked}
+**Problem.** Choose the frame of reference for each question: (a) "Is Ana's literacy higher than most 10th graders in the district?" (b) "Can Ana name at least three places to get help (the unit's goal)?" (c) "Did Ana's literacy grow since September?"
+
+1. (a) Compared with other students → **norm-referenced**.
+2. (b) Compared with a defined standard → **criterion-referenced**.
+3. (c) Compared with her own earlier score → **self-referenced**.
+
+**Answer:** norm, criterion, self. Each needs different supporting evidence.
+:::
+
+## What makes norms fit for purpose
+
+A **norm group** (standardization sample) is tested under standard conditions so that individual scores can be located within its distribution. Four questions evaluate it:
+
+| Question | What to look for |
+|---|---|
+| **Representative** of whom? | Stratified sampling on variables related to scores (age, region, parent education, race/ethnicity, language, disability), compared with census figures. Exclusions (e.g., English learners) limit who the norms describe. |
+| **Large enough?** | Enough cases per age or grade band (often 100+) for stable percentiles, especially in the tails where decisions are made. |
+| **Recent enough?** | Populations change (the Flynn effect of about 3 IQ points per decade on many cognitive tests). Norms older than 10–15 years are suspect for high-stakes use. |
+| **Relevant** to this decision and examinee? | Does the norm group include people like the examinee, tested in the same language and conditions? |
+
+**Criterion-referenced** interpretation instead compares performance with a defined domain or standard ("answers 80% of recognition questions correctly"; "Proficient"). It needs a well-defined domain and defensible standard setting (Chapter 5.4), not a norm group.
+
+::: {.box .worked}
+**Problem.** A national test was normed in 2008 on 2,000 English-speaking students, excluding English learners. A district wants to use it in 2026 to identify Spanish-dominant English learners for support. List the problems.
+
+1. **Recency**: 18 years old; populations and curricula have changed.
+2. **Representativeness**: English learners were **excluded**, so the norms don't describe the students being tested.
+3. **Relevance**: tested only in English; a Spanish-dominant student's percentile mixes literacy with English proficiency.
+
+**Answer:** Three of the four questions fail; these norms aren't fit for this decision.
+:::
+
+## Building local norms for Raíces
+
+There are no national Raíces norms, and for a district program evaluation there shouldn't be: the question is local. Here are local norms from the 480 pilot students (15-item total, possible range 15–75):
+
+```{r norms}
+c(mean = mean(raices$total), sd = sd(raices$total))
+quantile(raices$total, c(.02, .05, .10, .16, .25, .50, .75, .84, .90, .95, .98))
+pr <- function(x) 100 * (mean(raices$total < x) + 0.5 * mean(raices$total == x))
+round(sapply(c(38, 47, 56, 60), pr))           # percentile ranks (midpoint method)
+```
+
+```{r normfig, fig.height=3.6, fig.cap="Local norms: the distribution of 480 pilot totals. A score of 47 (orange line) sits at the middle, about the 48th percentile."}
+ggplot(raices, aes(total)) + geom_bar(fill = blue) + geom_vline(xintercept = 47, colour = orange, linewidth = 1.2) +
+  labs(x = "Raíces total (15–75)", y = "Students")
+```
+
+So the student who scored 47 is right at the local median: about `r round(pr(47))`% of pilot students scored lower (counting half of those tied at 47).
+
+The **midpoint method** (counting half the ties) matters for tests with few possible scores: without it, percentile ranks jump unevenly. Report the norm group with every percentile: "48th percentile relative to 9th–12th graders in the 2026 district pilot (*n* = 480)."
+
+::: {.box .worked}
+**Problem.** In a norm group of 200, 84 students scored below 30 and 12 scored exactly 30. Find the percentile rank of a score of 30 with the midpoint method.
+
+1. Below: $84/200 = 0.42$.
+2. Half of the ties: $0.5 \times 12/200 = 0.03$.
+3. PR $= 100 \times (0.42 + 0.03) = 45$.
+
+**Answer:** 45th percentile. Without the midpoint rule you'd get 42 (strictly below) or 48 (at or below), a 6-point jump caused just by ties.
+:::
+
+## National, local and subgroup norms
+
+- **National norms** compare examinees with a broad population. They're essential when decisions are referenced to the population (eligibility for special education, giftedness) and when comparing across schools and states.
+- **Local norms** describe examinees in one school or district. They're useful for local decisions ("who in our school most needs support?") and when national norms don't fit. But they shift with the population: in a high-achieving district, a student at the national 70th percentile may be at the local 30th.
+- **Subgroup norms** (separate tables by gender, language, or race/ethnicity) are contested. They can help interpret scores for groups underrepresented in a national sample, but they can also hide real differences and institutionalize lower expectations. Score adjustment by race ("race-norming") in employment testing was prohibited in the U.S. by the Civil Rights Act of 1991. The better path is usually a representative overall sample, evidence of invariance (Chapter 4.6), and careful interpretation of context.
+
+```{r local}
+by_school <- tapply(raices$total, raices$school, function(x) round(100 * (mean(x < 47) + 0.5 * mean(x == 47))))
+by_school
+```
+
+::: {.box .worked}
+**Problem.** National norms: mean 50, SD 10. District norms: mean 58, SD 9. A student scores 55. Find the student's z-score and approximate percentile under each, assuming normal distributions.
+
+1. National: $z = (55 - 50)/10 = 0.5$ → about the **69th** percentile (`pnorm(0.5)` = .69).
+2. District: $z = (55 - 58)/9 = -0.33$ → about the **37th** percentile (`pnorm(-0.33)` = .37).
+
+**Answer:** The same score is above average nationally and below average locally. Always say which norm group a percentile refers to.
+:::
+
+## Reading a technical manual's norms section
+
+When you evaluate a published test, look for: the dates of norming; the sampling plan and a table comparing sample and census percentages; exclusion criteria and how accommodations were handled; sample sizes per age or grade band; whether norms were smoothed or continuously modeled; weighting procedures; and evidence that scores have similar properties across subgroups.
+
+Two common traps:
+
+- **Mismatched norms:** using adult norms for adolescents, or English-language norms for a student tested through an interpreter.
+- **Over-extended norms:** a student at the extreme tail, where few norm cases exist; percentile ranks of 1 or 99 there are very uncertain.
+
+And remember that norms describe performance, not desirability: being at the 50th percentile says nothing about whether that level is **adequate**. That's a criterion-referenced question.
+
+::: {.box .worked}
+**Problem.** A norm table for 14-year-olds has 120 cases. How many students is the 2nd percentile based on? Why does that matter?
+
+1. $0.02 \times 120 = 2.4$, so the 2nd percentile is set by the lowest two or three students.
+2. A different sample of 120 could easily move that cut by several points.
+
+**Answer:** About 2–3 students, far too few for a stable cutoff. Decisions in the tails need much larger norm groups (or smoothed norms).
+:::
+
+## Summary
+
+- Raw scores need a **frame of reference**: norm-referenced, criterion-referenced or self-referenced.
+- Evaluate norms for **representativeness, size, recency and relevance** to the decision.
+- The **percentile rank** (midpoint method) is the clearest norm-referenced score; always name the norm group.
+- **National** norms fit population-referenced decisions; **local** norms fit local decisions; the same score can sit at very different percentiles in each.
+- Subgroup norms and race-norming are contested and, in U.S. employment, prohibited.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 1 (introduction to measurement in socially responsive research) ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)). For norms specifically, see the *Standards*, chapter 5.

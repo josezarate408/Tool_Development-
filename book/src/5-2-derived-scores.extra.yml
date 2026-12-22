@@ -1,0 +1,21 @@
+quiz_from:
+  - "5-2-derived-scores: all"
+practice_from:
+  - "5-2-derived-scores: all"
+challenges:
+  - title: "Convert a standard score"
+    task: "<p>Convert a standard score of 112 to z, T and a percentile (assume normal).</p>"
+    data: false
+    starter: "z <- (112 - 100) / ___\nc(z = z, T = 50 + 10 * z, PR = 100 * pnorm(z))\n"
+    solution: "z <- (112 - 100) / 15\nc(z = z, T = 50 + 10 * z, PR = 100 * pnorm(z))\n"
+    check: "if (!exists(\"z\") || abs(z - 0.8) > 1e-8) \"Standard scores have SD 15.\" else TRUE"
+    hint: "Standard scores have mean 100 and SD 15."
+    win: "z = 0.8, T = 58, about the 79th percentile."
+  - title: "Growth in z units, not percentiles"
+    task: "<p>Convert percentiles 50 → 70 and 90 → 98 into z-score gains.</p>"
+    data: false
+    starter: "gain_a <- qnorm(0.70) - qnorm(0.50)\ngain_b <- ___(0.98) - qnorm(0.90)\nround(c(gain_a, gain_b), 2)\n"
+    solution: "gain_a <- qnorm(0.70) - qnorm(0.50)\ngain_b <- qnorm(0.98) - qnorm(0.90)\nround(c(gain_a, gain_b), 2)\n"
+    check: "if (!exists(\"gain_b\") || abs(gain_b - (qnorm(.98) - qnorm(.9))) > 1e-8) \"Use qnorm() for both percentiles.\" else TRUE"
+    hint: "<code>qnorm()</code> turns a proportion into a z-score."
+    win: "0.52 vs 0.77 SD: the smaller percentile gain was the bigger real gain."

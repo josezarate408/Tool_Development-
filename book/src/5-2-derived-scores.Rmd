@@ -1,0 +1,161 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+z, T, standard score, stanine, percentile, NCE, grade equivalent: what is each one, and which can you trust for which purpose?
+
+A score report for one student lists the same performance five ways: "Standard score 85. Percentile rank 16. T = 40. Stanine 3. Grade equivalent 7.2." A parent asks which one is the "real" score. They all are: each is a different **derived score**, a transformation of the raw score that places it within the norm group.
+
+Each scale makes some comparisons easy and invites some mistakes. Knowing how they're built is what lets you explain a report to a family without misleading them.
+
+```{r prep}
+stig <- paste0("stig", 1:4); raices[stig] <- 6 - raices[stig]
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))
+raices$total <- rowSums(raices[items])
+```
+
+## Same performance, many scales
+
+All derived scores answer the same question, "where does this person stand in the norm group?", on different scales. Converting among them is arithmetic once you have $z$. The skill is knowing each scale's properties:
+
+- **Equal intervals** (z, T, standard scores, NCEs) or not (percentile ranks, age and grade equivalents).
+- **Fine distinctions** (standard scores) or coarse bands (stanines).
+
+```{r scalesfig, echo=FALSE, fig.width=8.5, fig.height=3.6, fig.cap="The normal curve with several derived-score scales lined up underneath. A z of −1 is a T of 40, a standard score of 85 and about the 16th percentile. Notice how percentiles bunch up in the middle and spread out in the tails."}
+zz <- seq(-3, 3, 0.01)
+zs <- -3:3
+lab <- data.frame(z = rep(zs, 4), y = rep(c(-0.05, -0.1, -0.15, -0.2), each = 7), scale = rep(c("z", "T", "Standard", "Percentile"), each = 7),
+  val = c(zs, 50 + 10 * zs, 100 + 15 * zs, round(100 * pnorm(zs), 1)))
+ggplot() + geom_area(aes(zz, dnorm(zz)), fill = blue, alpha = 0.25) + geom_line(aes(zz, dnorm(zz)), colour = blue, linewidth = 1) +
+  geom_text(data = lab, aes(z, y, label = val), size = 3.6) + annotate("text", x = -3.55, y = c(-0.05, -0.1, -0.15, -0.2), label = c("z", "T", "SS", "PR"), fontface = "bold", size = 3.6) +
+  coord_cartesian(xlim = c(-3.7, 3.2)) + theme_void()
+```
+
+::: {.box .worked}
+**Problem.** A student's report says "Standard score 85." Convert it to z, T, percentile rank and stanine (assume a normal distribution).
+
+1. $z = (85 - 100)/15 = -1.0$.
+2. $T = 50 + 10 \times (-1.0) = 40$.
+3. Percentile: area below $z = -1$ is .159, so about the **16th** percentile.
+4. Stanine: $5 + 2z = 5 - 2 = 3$.
+
+**Answer:** z = −1, T = 40, PR ≈ 16, stanine 3. All five numbers in the report describe the same performance.
+:::
+
+## Every derived score is built from z
+
+The **z score** expresses a raw score as distance from the norm-group mean in SD units:
+
+$$z = \frac{X - M}{SD} \qquad\qquad \text{derived score} = \text{new mean} + \text{new SD} \times z$$
+
+| Score | Mean | SD | Common use |
+|---|---|---|---|
+| z | 0 | 1 | Research; the basis of all others |
+| T | 50 | 10 | Personality and behavior rating scales |
+| Standard (IQ-type) score | 100 | 15 | Cognitive and achievement composites |
+| Scaled score | 10 | 3 | Subtests |
+| Normal curve equivalent (NCE) | 50 | 21.06 | U.S. program evaluation; matches percentiles at 1, 50, 99 |
+| Stanine | 5 | ≈ 2 | Nine broad bands (each half an SD wide, except the ends) |
+| Percentile rank | | | % of the norm group scoring lower; for families |
+
+**Linear** transformations keep the shape of the raw-score distribution: if raw scores are skewed, so are T scores. **Normalized** (area) transformations first find each raw score's percentile rank, then convert it to the $z$ with that percentile under a normal curve ($z = \Phi^{-1}(PR)$), forcing a normal shape. Most published cognitive tests use normalized scores; most rating scales use linear T scores. When the raw distribution is close to normal, as Raíces is, the two give nearly the same values.
+
+::: {.box .worked}
+**Problem.** A subtest has scaled scores (mean 10, SD 3). A student scores 7. Convert to a T score and to an NCE.
+
+1. $z = (7 - 10)/3 = -1.0$.
+2. $T = 50 + 10(-1) = 40$.
+3. NCE $= 50 + 21.06(-1) = 28.9$.
+
+**Answer:** T = 40, NCE ≈ 29.
+:::
+
+## Derived scores for Raíces in R
+
+```{r derived}
+m <- mean(raices$total); s <- sd(raices$total)
+x  <- c(30, 38, 47, 56, 60)
+z  <- (x - m) / s
+pr <- sapply(x, function(v) 100 * (mean(raices$total < v) + 0.5 * mean(raices$total == v)))
+data.frame(raw = x, z = round(z, 2), T = round(50 + 10 * z), SS = round(100 + 15 * z),
+           PR = round(pr), z_norm = round(qnorm(pr / 100), 2),
+           stanine = pmin(9, pmax(1, round(2 * z + 5))), NCE = round(50 + 21.06 * qnorm(pr / 100)))
+```
+
+Linear $z$ and normalized $z$ agree closely because the Raíces distribution is nearly normal. Note how the 9-point raw gap from 38 to 47 covers about 32 percentile points, while the 4-point gap from 56 to 60 covers about 10. Equal raw differences aren't equal percentile differences.
+
+::: {.box .worked}
+**Problem.** Using the local mean (`r f(m, 1)`) and SD (`r f(s, 1)`), convert a Raíces total of 52 to z, T and a standard score.
+
+1. $z = (52 - `r f(m, 1)`)/`r f(s, 1)` = `r f((52 - m) / s)`$.
+2. $T = 50 + 10 \times `r f((52 - m) / s)` = `r round(50 + 10 * (52 - m) / s)`$.
+3. Standard score $= 100 + 15 \times `r f((52 - m) / s)` = `r round(100 + 15 * (52 - m) / s)`$.
+
+**Answer:** z ≈ `r f((52 - m) / s)`, T ≈ `r round(50 + 10 * (52 - m) / s)`, SS ≈ `r round(100 + 15 * (52 - m) / s)`.
+:::
+
+## Percentiles: easy to explain, easy to misuse
+
+Percentile ranks are the most intuitive score for families ("she did better than 83 out of 100 students"). Three cautions:
+
+1. A percentile rank isn't a **percentage correct**; a student at the 83rd percentile may have answered 60% of items.
+2. Percentile ranks are **ordinal**: don't average them, subtract them to measure growth, or treat a 10-point percentile change as the same amount everywhere. Use z, standard scores or NCEs for those.
+3. Report percentiles with a **confidence band** (Chapter 5.3).
+
+```{r pctgap, fig.height=3.2, fig.cap="The same 5-point raw-score gain moves a student near the middle of the distribution by many more percentile points than a student near the top."}
+d <- data.frame(start = c(45, 60), end = c(50, 65))
+d$pr_start <- sapply(d$start, function(v) 100 * (mean(raices$total < v) + 0.5 * mean(raices$total == v)))
+d$pr_end <- sapply(d$end, function(v) 100 * (mean(raices$total < v) + 0.5 * mean(raices$total == v)))
+d$gain <- d$pr_end - d$pr_start
+round(d)
+ggplot(d, aes(y = factor(start))) + geom_segment(aes(x = pr_start, xend = pr_end, yend = factor(start)), arrow = arrow(length = unit(0.25, "cm")), colour = blue, linewidth = 1.3) +
+  labs(x = "Percentile rank", y = "Raw score at start (+5 points)")
+```
+
+::: {.box .worked}
+**Problem.** Student A goes from the 50th to the 70th percentile; Student B from the 90th to the 98th. Who improved more? Convert to z to compare.
+
+1. A: $z$ from 0.00 to 0.52 → gain 0.52 SD.
+2. B: $z$ from 1.28 to 2.05 → gain 0.77 SD.
+
+```{r}
+round(qnorm(c(0.70, 0.50, 0.98, 0.90)), 2)
+```
+
+**Answer:** B gained more (0.77 SD vs 0.52 SD), even though A gained more **percentile points** (20 vs 8). Never subtract percentiles to measure growth.
+:::
+
+## Age and grade equivalents
+
+A **grade equivalent** (GE) of 7.2 means "this raw score equals the median score of students in the second month of 7th grade" in the norm sample. GEs are popular and badly misleading (*Standards*, 2014; Reynolds, 1981):
+
+- They **don't mean** the student can do 7th-grade work. A 4th grader with GE 7.2 got the same raw score as the median 7th grader on a 4th-grade test, mostly by doing 4th-grade work very well.
+- They're often **extrapolated** beyond the grades actually tested.
+- They have **unequal units**: a year of growth in early grades covers far more raw-score change than in high school.
+- They invite comparison with the **median** as a standard: half of all students are "below grade level" by definition.
+
+Age equivalents share the same problems. Prefer standard scores with percentiles. **Developmental (vertical) scales**, built with IRT linking across grades (Chapter 6.4), are the modern way to measure growth on one continuum.
+
+::: {.box .worked}
+**Problem.** A parent reads that her 9th grader has a reading GE of 6.5 and concludes "she reads at a 6th-grade level, three years behind." What's a more accurate explanation?
+
+1. GE 6.5 means her raw score matched the median score of mid-year 6th graders **on this test**; it doesn't describe the kind of material she can read.
+2. Check her percentile among 9th graders (e.g., 25th percentile) and standard score: that says how she compares with classmates.
+3. Being below the median is common: half of 9th graders are below the 9th-grade median by definition.
+
+**Answer:** Explain her standing with the percentile and standard score; treat the GE as the least informative number on the report.
+:::
+
+## Summary
+
+- All derived scores are transformations of $z = (X - M)/SD$.
+- **T** (50, 10), **standard scores** (100, 15), **scaled scores** (10, 3), **NCEs** (50, 21.06) and **stanines** rescale z.
+- **Normalized** scores force a normal shape via percentile ranks; **linear** scores keep the raw shape.
+- **Percentile ranks** are intuitive but unequal-interval: don't average or subtract them.
+- **Grade and age equivalents** are widely misunderstood; prefer standard scores and percentiles.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 6, "Item Analysis for Educational Achievement Tests" (score scaling sections) ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

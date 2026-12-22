@@ -1,0 +1,153 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+A report shows a total score and four facet scores. Which differences are real, which are noise, and which are simply common?
+
+Mateo's Raíces report shows a total T score of 50 and four facet T scores: Recognition 55, Help 50, Stigma resistance 60, Culture and family 36. His counselor reads it and says, "His culture score is really low, 24 points below his stigma score. That's where we should focus."
+
+Maybe. But each of those five numbers has measurement error, differences between two error-laden scores have even more, and in this district most students have at least one pair of facets 15 or more points apart. Reading a report well means asking three questions about every number and every difference: **How precise is it? Is a difference this big unlikely to be error? How unusual is it?**
+
+```{r prep}
+stig <- paste0("stig", 1:4); raices[stig] <- 6 - raices[stig]
+facets <- list(rec = paste0("rec", 1:3), help = paste0("help", 1:4), stig = stig, cult = paste0("cult", 1:4))
+S  <- sapply(facets, function(i) rowSums(raices[i]))
+Tz <- apply(S, 2, function(v) round(50 + 10 * (v - mean(v)) / sd(v)))
+rel <- sapply(facets, function(i) alpha(raices[i])$total$raw_alpha)
+round(rel, 3)
+Tz[raices$id == "S230", ]          # Mateo
+```
+
+## Every score is a band
+
+A good report shows each score with its band, often as a bar on a chart. The Raíces total has α ≈ .81, so in T units its SEM $= 10\sqrt{1 - .81} \approx 4.4$ and a 95% band is about ±8.6 T points. Mateo's total of 50 means his true score is plausibly anywhere from about 41 to 59: anywhere from the 18th to the 82nd percentile. That's honest precision for a 15-item scale. Each facet (3–4 items, α ≈ .72–.74) has an SEM near 5.2 T points and a 95% band of about ±10.
+
+```{r profile, fig.height=3.4, fig.cap="Mateo's facet profile with 95% bands (T units). The Culture band does not overlap the Stigma band, but bands overlapping or not is only a rough guide; the next section does the proper test."}
+mt <- data.frame(facet = c("Recognition", "Help", "Stigma resistance", "Culture & family"), T = as.numeric(Tz[raices$id == "S230", ]), sem = 10 * sqrt(1 - rel))
+mt$facet <- factor(mt$facet, levels = rev(mt$facet))
+ggplot(mt, aes(T, facet)) + geom_vline(xintercept = 50, colour = grey) + geom_errorbarh(aes(xmin = T - 1.96 * sem, xmax = T + 1.96 * sem), height = 0.25, colour = blue, linewidth = 1.1) +
+  geom_point(size = 3.5, colour = orange) + labs(x = "T score", y = NULL)
+```
+
+::: {.box .worked}
+**Problem.** A facet has α = .73. In T units, find the SEM and the 95% band around Mateo's Recognition score of 55. What percentile range is that (assume normal)?
+
+1. SEM $= 10\sqrt{1 - 0.73} = 10 \times 0.52 = 5.2$.
+2. Band: $55 \pm 1.96 \times 5.2 = 55 \pm 10.2$ → **44.8 to 65.2**.
+3. Percentiles: $T = 44.8$ is $z = -0.52$ → 30th; $T = 65.2$ is $z = 1.52$ → 94th.
+
+**Answer:** Mateo's Recognition score is plausibly anywhere from the 30th to the 94th percentile. "55" alone hides that.
+:::
+
+## Three questions for every number on a report
+
+| Question | Tool | Formula |
+|---|---|---|
+| **How precise is this score?** | Confidence band from the SEM | SEM $= SD\sqrt{1 - \rho_{xx}}$; band $= X \pm z \times$ SEM |
+| **Is a difference between two scores reliable?** | Standard error of the difference | $SE_{\text{diff}} = SD\sqrt{2 - \rho_{xx} - \rho_{yy}}$ (same scale); reliable at 95% if $|d| \ge 1.96 \times SE_{\text{diff}}$ |
+| **Is the difference unusual?** | Base rate in the norm group | % of the norm group with a difference this large or larger |
+
+A difference can be statistically **reliable** (not due to error) and still **common**. Base rates matter because large discrepancies among subscales are normal: the less correlated the subscales, the more often they diverge. Interpreting a common difference as meaningful is one of the most frequent errors in assessment reports.
+
+## Mateo's profile, worked through
+
+```{r mateo}
+se_diff <- 10 * sqrt(2 - rel["stig"] - rel["cult"])
+c(SE_diff = unname(se_diff), critical_difference = unname(1.96 * se_diff))
+spread <- apply(Tz, 1, function(r) max(r) - min(r))
+mean(spread >= 15)                            # base rate of a 15+ point spread between any two facets
+mean(abs(Tz[, "stig"] - Tz[, "cult"]) >= 24)  # base rate of a 24+ point Stigma–Culture gap
+```
+
+```{r spreadfig, fig.height=3.3, fig.cap="Largest facet difference (highest minus lowest facet T score) for all 480 students. Gaps of 15 points or more (right of the dashed line) are the majority, so a big gap in one student's profile is not unusual."}
+ggplot(data.frame(spread), aes(spread)) + geom_histogram(binwidth = 2, fill = blue, colour = "white") + geom_vline(xintercept = 15, linetype = 2, colour = orange, linewidth = 1) +
+  labs(x = "Largest gap between any two facets (T points)", y = "Students")
+```
+
+::: {.box .worked}
+**Problem.** Is Mateo's Stigma 60 vs Culture 36 gap reliable? Use reliabilities .723 (Stigma) and .743 (Culture).
+
+1. $SE_{\text{diff}} = 10\sqrt{2 - 0.723 - 0.743} = 10\sqrt{0.534} = 7.3$.
+2. Critical difference (95%): $1.96 \times 7.3 = 14.3$.
+3. Observed gap: $60 - 36 = 24 > 14.3$.
+
+**Answer:** Yes, the gap is unlikely to be measurement error alone. But see the next worked example before acting on it.
+:::
+
+::: {.box .worked}
+**Problem.** Is the gap **unusual**? In the district, `r round(100 * mean(spread >= 15))`% of students have at least one facet pair 15+ points apart, and there are 6 possible facet pairs. What should the counselor say?
+
+1. A big gap somewhere in a 4-facet profile is the **norm**, not the exception. Even this specific Stigma–Culture gap of 24+ points occurs for about `r round(100 * mean(abs(Tz[, "stig"] - Tz[, "cult"]) >= 24))`% of students (roughly 1 in 14).
+2. With 6 comparisons, finding at least one "significant" gap is likely even with no real differences (Chapter 3.4 and the multiple-comparisons logic of statistics).
+3. And the scale was built for group-level program evaluation (Chapter 4.1).
+
+**Answer:** "Mateo's score on connecting mental health to culture and family is lower than his other areas, by more than measurement error would explain. Differences like this are common, so it's a lead to explore in conversation, not a finding."
+:::
+
+## Composite before parts
+
+A long tradition in school assessment interpreted subtest "scatter" and profiles (for example, specific patterns of subtests said to indicate a disability). Research has repeatedly found that such profiles add little reliable or valid information beyond the composite, because part scores are less reliable and share most of their variance with the general factor (McDermott, Fantuzzo, & Glutting, 1990; Watkins, 2000). Recommended practice: interpret the **most reliable, broadest** score first; interpret part scores only when they're reliable enough, differ reliably **and** unusually, and the difference has validity evidence for the decision at hand. The bifactor analysis in Chapter 3.3 ($\omega_h$ ≈ .61) shows Raíces facets do carry some unique variance, but not enough to support confident individual facet profiles.
+
+::: {.box .worked}
+**Problem.** The total has reliability .81; a facet has .73. How much wider is the facet's 95% band than the total's (in T units)?
+
+1. Total: $1.96 \times 10\sqrt{0.19} = 1.96 \times 4.36 = 8.5$.
+2. Facet: $1.96 \times 10\sqrt{0.27} = 1.96 \times 5.20 = 10.2$.
+3. Ratio: $10.2/8.5 = 1.2$.
+
+**Answer:** The facet band is about 20% wider. Lead with the total; treat facets as secondary.
+:::
+
+## Writing a report paragraph for a family
+
+Plain language is a validity issue: a report that's misunderstood leads to misinterpretation. Compare:
+
+> **Technical:** "Mateo obtained a Raíces T score of 50 (95% CI 41–59), with facet T scores of 55, 50, 60 and 36. The Stigma–Culture discrepancy (24 points) exceeds the critical value of 14.3."
+
+> **For a family:** "Mateo's overall score is right in the middle compared with other high school students in our district. Scores like this have some uncertainty, so his true level is somewhere from a bit below to a bit above average. He scored lowest in connecting mental health to culture and family. That's common, and we'd like to talk with him about it rather than read too much into one number."
+
+::: {.box .worked}
+**Problem.** Rewrite for a family: "Percentile rank 16, standard score 85 (CI 79–93)."
+
+1. Translate the percentile: "scored higher than about 16 of every 100 students her age."
+2. Translate the band: "her true score could reasonably be somewhat higher or lower."
+3. Avoid labels ("deficient") and avoid implying more precision than exists.
+
+**Answer:** "Compared with other students her age, she scored higher than about 16 out of 100. Because any test score has some uncertainty, her true standing is probably somewhere between the 8th and 32nd percentile. This is one piece of information we'll consider along with her classwork and what you and her teachers see."
+:::
+
+## Report design and the Standards
+
+The *Standards* (2014, Chapter 6) ask that score reports describe what the test measures and its intended uses, present scores with their precision, avoid implying more precision than exists, and help users interpret scores appropriately. Research on report design (Zenisky & Hambleton, 2012) recommends: lead with the main message in plain language; show bands graphically; define every score type in the report itself; avoid or explain technical terms; give guidance on what to do next; and test drafts with real users before release.
+
+For groups (classes, schools), report means with confidence intervals and the number of students, suppress small cells to protect privacy, and avoid ranking schools on differences smaller than their standard errors. Class-level facet profiles are far more reliable than individual profiles, because averaging cancels error.
+
+```{r classfig, fig.height=3.2, fig.cap="School-level facet means with 95% confidence intervals. With about 240 students per school, the intervals are narrow: group profiles are much more precise than individual ones."}
+sch <- do.call(rbind, lapply(names(facets), function(fc) do.call(rbind, lapply(unique(raices$school), function(s) {
+  v <- Tz[raices$school == s, fc]; data.frame(facet = fc, school = s, m = mean(v), se = sd(v) / sqrt(length(v))) }))))
+ggplot(sch, aes(m, facet, colour = school)) + geom_errorbarh(aes(xmin = m - 1.96 * se, xmax = m + 1.96 * se), height = 0.2, position = position_dodge(0.5)) +
+  geom_point(size = 3, position = position_dodge(0.5)) + scale_colour_manual(values = c(blue, orange), name = NULL) + labs(x = "Mean facet T score", y = NULL) + theme(legend.position = "bottom")
+```
+
+::: {.box .worked}
+**Problem.** A class of 25 has mean Culture T = 46 with SD 10. Build a 95% CI for the class mean. Compare its width with one student's band (SEM ≈ 5.1).
+
+1. SE of the mean $= 10/\sqrt{25} = 2$. CI: $46 \pm 1.96 \times 2 = 46 \pm 3.9$ → 42.1 to 49.9.
+2. One student: $\pm 1.96 \times 5.1 = \pm 10$.
+
+**Answer:** The class mean's interval (±3.9) is less than half as wide as one student's band (±10). This is why Raíces reports go to teachers as class profiles.
+:::
+
+## Summary
+
+- Every score is a **band**: SEM $= SD\sqrt{1 - \rho}$.
+- A difference between two scores is **reliable** when it exceeds about $1.96 \times SE_{\text{diff}}$, with $SE_{\text{diff}} = SD\sqrt{2 - \rho_{xx} - \rho_{yy}}$.
+- **Reliable is not the same as rare**: check base rates before interpreting profiles.
+- Interpret **composites before parts**; part-score profiles rarely add valid information.
+- Write reports in **plain language**, with uncertainty, for the reader's actual decision.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 5, "Reliability" (standard error and score interpretation) ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

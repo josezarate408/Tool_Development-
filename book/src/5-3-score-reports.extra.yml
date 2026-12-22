@@ -1,0 +1,20 @@
+quiz_from:
+  - "5-3-score-reports: all"
+practice_from:
+  - "5-3-score-reports: all"
+challenges:
+  - title: "Is a facet difference reliable?"
+    task: "<p>Two facets have reliabilities .74 and .72 (T units, SD 10). Compute the 95% critical difference.</p>"
+    data: false
+    starter: "se_diff <- 10 * sqrt(2 - 0.74 - ___)\ncrit <- 1.96 * se_diff\nround(c(se_diff, crit), 1)\n"
+    solution: "se_diff <- 10 * sqrt(2 - 0.74 - 0.72)\ncrit <- 1.96 * se_diff\nround(c(se_diff, crit), 1)\n"
+    check: "if (!exists(\"crit\") || abs(crit - 1.96 * 10 * sqrt(0.54)) > 1e-8) \"Subtract both reliabilities from 2.\" else TRUE"
+    hint: "Use 0.72 for the second facet."
+    win: "SE_diff ≈ 7.3; differences under about 14 points could be error."
+  - title: "Base rate of a big gap"
+    task: "<p>Compute each student's facet T scores and the share with a gap of 20+ points between HELP and CULT.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nTsc <- function(v) 50 + 10 * (v - mean(v)) / sd(v)\nh <- Tsc(rowSums(raices[paste0(\"help\", 1:4)]))\nc4 <- Tsc(rowSums(raices[paste0(\"cult\", 1:4)]))\nmean(abs(h - c4) >= ___)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nTsc <- function(v) 50 + 10 * (v - mean(v)) / sd(v)\nh <- Tsc(rowSums(raices[paste0(\"help\", 1:4)]))\nc4 <- Tsc(rowSums(raices[paste0(\"cult\", 1:4)]))\nmean(abs(h - c4) >= 20)\n"
+    check: "if (!exists(\"h\")) \"Run the code.\" else TRUE"
+    hint: "The threshold is 20."
+    win: "That share is the base rate: how common such a gap is."
