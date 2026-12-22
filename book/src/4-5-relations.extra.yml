@@ -1,0 +1,20 @@
+quiz_from:
+  - "4-5-relations: all"
+practice_from:
+  - "4-5-relations: all"
+challenges:
+  - title: "Correct for attenuation"
+    task: "<p>Observed r = .45; reliabilities .80 and .70. Estimate the true-score correlation.</p>"
+    data: false
+    starter: "r_obs <- 0.45\nr_true <- r_obs / ___(0.80 * 0.70)\nround(r_true, 2)\n"
+    solution: "r_obs <- 0.45\nr_true <- r_obs / sqrt(0.80 * 0.70)\nround(r_true, 2)\n"
+    check: "if (!exists(\"r_true\") || abs(r_true - 0.45/sqrt(0.56)) > 1e-8) \"Divide by the square root of the product of reliabilities.\" else TRUE"
+    hint: "Use <code>sqrt()</code>."
+    win: "About .60 between the constructs."
+  - title: "Convergent and discriminant correlations"
+    task: "<p>Score the Raíces total (15 items, stigma reversed) and correlate it with help_intent, social_desir and gpa.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\nraices$total <- rowSums(raices[items])\nround(cor(raices$total, raices[c(\"help_intent\", \"social_desir\", ___)]), 2)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\nraices$total <- rowSums(raices[items])\nround(cor(raices$total, raices[c(\"help_intent\", \"social_desir\", \"gpa\")]), 2)\n"
+    check: "TRUE"
+    hint: "The last variable is <code>\"gpa\"</code>."
+    win: "About .51, .00 and .05: convergent and discriminant predictions both held."

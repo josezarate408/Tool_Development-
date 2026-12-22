@@ -1,0 +1,216 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+When Spanish-dominant and English-dominant students get different scores, is that a real difference in literacy, or a difference in how the scale **works** for them?
+
+```{r prep, message=FALSE}
+suppressMessages(library(lavaan))
+stig <- paste0("stig", 1:4); raices[stig] <- 6 - raices[stig]
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))
+sub <- subset(raices, language != "Both")
+means <- aggregate(sub[paste0("help", 1:4)], list(language = sub$language), mean)
+means[-1] <- round(means[-1], 2)
+means
+```
+
+On help3 ("I could book a counseling appointment through the school's online portal"), Spanish-dominant students score clearly lower than English-dominant students. On the other three Help items the two groups are within about a tenth of a point.
+
+If the groups differed in knowing how to get help, **all four** Help items should show it. One item breaking from the pattern suggests the item measures something extra for one group: perhaps the portal is English-only, perhaps families book appointments in person. Comparing group means assumes the scale measures the same thing in the same way in every group. This chapter shows how to test that assumption.
+
+## Group differences are not bias
+
+Three things are easy to confuse:
+
+- **Impact**: groups differ in average score.
+- **DIF** (differential item functioning): at the **same** trait level, groups differ in item responses.
+- **Bias**: DIF caused by something irrelevant to the construct.
+
+Groups can truly differ in literacy (for example, because of unequal access to mental health education); that's impact, and a fair test **should** show it. What matters is whether students with the **same** literacy get the same scores.
+
+```{r diffig, echo=FALSE, fig.width=9, fig.height=3.2, fig.cap="Item response curves for two groups. Left: no DIF (same curve). Middle: uniform DIF (one group needs a higher trait level to agree, at every level). Right: non-uniform DIF (the gap depends on trait level; the curves cross)."}
+th <- seq(-3, 3, 0.05)
+d <- rbind(data.frame(panel = "No DIF", th, A = plogis(1.5 * th), B = plogis(1.5 * th)),
+           data.frame(panel = "Uniform DIF", th, A = plogis(1.5 * th), B = plogis(1.5 * (th - 0.9))),
+           data.frame(panel = "Non-uniform DIF", th, A = plogis(1.8 * th), B = plogis(0.6 * th)))
+d$panel <- factor(d$panel, levels = c("No DIF", "Uniform DIF", "Non-uniform DIF"))
+dl <- rbind(data.frame(d[c("panel", "th")], p = d$A, group = "English-dominant"), data.frame(d[c("panel", "th")], p = d$B, group = "Spanish-dominant"))
+ggplot(dl, aes(th, p, colour = group, linetype = group)) + geom_line(linewidth = 1.2) + facet_wrap(~panel) + scale_colour_manual(values = c(blue, orange), name = NULL) +
+  scale_linetype_manual(values = c(1, 2), name = NULL) + labs(x = "Trait level", y = "P(agree)") + theme(legend.position = "bottom")
+```
+
+::: {.box .worked}
+**Problem.** Girls average 0.5 points higher than boys on an empathy item. Among students with the **same** total empathy score, girls and boys answer the item the same way. Impact, DIF or bias?
+
+1. A raw difference exists → **impact**.
+2. No difference after matching on the trait → **no DIF**.
+3. No DIF means no evidence of bias from this item.
+
+**Answer:** Impact only: girls in this sample have higher empathy on average, and the item reflects that fairly.
+:::
+
+## Fairness, invariance and DIF
+
+The 2014 *Standards* treat **fairness** as a fundamental validity issue: scores should have the same meaning for all test takers in the intended population. Unfairness arises from **construct-irrelevant barriers** (language load, unfamiliar contexts, inaccessible formats) that affect some groups more than others.
+
+**Measurement invariance** (factor-analytic) tests nested multi-group CFA models with more and more equality constraints:
+
+| Level | Constrained equal | What it permits |
+|---|---|---|
+| **Configural** | Same pattern of loadings | Same construct structure in each group |
+| **Metric (weak)** | + loadings | Comparing correlations and regression slopes |
+| **Scalar (strong)** | + intercepts (or thresholds) | Comparing latent and observed means |
+| **Strict** | + residual variances | Comparing observed-score variances and reliabilities |
+
+**DIF** works item by item: after matching examinees on the trait, does group membership still predict the item response? **Uniform DIF** (an intercept difference) corresponds to scalar non-invariance; **non-uniform DIF** (a slope difference) corresponds to metric non-invariance. A DIF flag becomes **bias** only when it's traced to construct-irrelevant content.
+
+::: {.box .worked}
+**Problem.** Which invariance level do you need for each comparison: (a) "Is literacy correlated with intentions equally in both language groups?" (b) "Do Spanish-dominant students have lower literacy than English-dominant students?"
+
+1. (a) Comparing **relations** (correlations, slopes) → **metric** invariance (equal loadings).
+2. (b) Comparing **means** → **scalar** invariance (equal loadings and intercepts).
+
+**Answer:** metric for (a), scalar for (b). Mean comparisons need the stronger assumption.
+:::
+
+## Invariance across language groups in lavaan
+
+We compare Spanish-dominant and English-dominant students (bilingual students are set aside for this comparison).
+
+```{r invariance}
+m4 <- '
+  REC  =~ rec1 + rec2 + rec3
+  HELP =~ help1 + help2 + help3 + help4
+  STIG =~ stig1 + stig2 + stig3 + stig4
+  CULT =~ cult1 + cult2 + cult3 + cult4'
+conf <- cfa(m4, sub, group = "language", estimator = "MLR")
+met  <- cfa(m4, sub, group = "language", estimator = "MLR", group.equal = "loadings")
+sca  <- cfa(m4, sub, group = "language", estimator = "MLR", group.equal = c("loadings", "intercepts"))
+fits <- sapply(list(configural = conf, metric = met, scalar = sca), fitMeasures, c("chisq.scaled", "df", "cfi.robust", "rmsea.robust", "srmr"))
+round(fits, 3)
+lavTestLRT(conf, met, sca)
+```
+
+Configural and metric invariance hold: same structure, same loadings. Scalar invariance fails: CFI drops by `r f(fits["cfi.robust", "metric"] - fits["cfi.robust", "scalar"], 3)`, far beyond the common .010 guideline (Chen, 2007). Which constraint is to blame?
+
+```{r scoretest, warning=FALSE}
+st <- lavTestScore(sca)$uni
+pt <- parTable(sca)
+st$label <- sapply(st$lhs, function(l) { r <- pt[pt$plabel == l, ]; paste(r$lhs, r$op, r$rhs) })
+head(st[order(-st$X2), c("label", "X2", "p.value")], 3)
+```
+
+The score test points to one constraint: the help3 intercept. Freeing it restores fit:
+
+```{r partial}
+psca <- cfa(m4, sub, group = "language", estimator = "MLR", group.equal = c("loadings", "intercepts"), group.partial = "help3 ~ 1")
+round(fitMeasures(psca, c("chisq.scaled", "df", "cfi.robust", "rmsea.robust")), 3)
+lm <- parameterEstimates(psca)
+lm[lm$op == "~1" & lm$lhs %in% c("REC", "HELP", "STIG", "CULT") & lm$group == 2, c("lhs", "est", "se", "pvalue")]
+```
+
+Under partial scalar invariance, the latent means in the second group (relative to the first, fixed at 0) are small and non-significant: **no real difference** in knowing how to get help. The observed gap on help3 is item-specific.
+
+::: {.box .worked}
+**Problem.** Metric model: CFI = .998, RMSEA = .010. Scalar model: CFI = .955, RMSEA = .040. Using Chen's (2007) guideline (ΔCFI ≤ −.010 or ΔRMSEA ≥ .015 signals non-invariance), does scalar invariance hold?
+
+1. ΔCFI $= 0.955 - 0.998 = -0.043$, beyond −.010.
+2. ΔRMSEA $= 0.040 - 0.010 = 0.030$, beyond .015.
+
+**Answer:** No. Scalar invariance fails, so observed mean comparisons between the groups aren't trustworthy until the offending intercept is found.
+:::
+
+## DIF item by item
+
+**Logistic regression** (Swaminathan & Rogers, 1990) fits three nested models for each item: the item on the matching score; + group (uniform DIF); + group × score (non-uniform DIF). For 5-point items, use **ordinal** logistic regression:
+
+```{r lrdif}
+library(MASS)
+sub$sp <- as.numeric(sub$language == "Spanish")
+lrdif <- function(item) {
+  sub$rest <- rowSums(sub[setdiff(items, item)])                 # match on the other items
+  y <- factor(sub[[item]], ordered = TRUE)
+  m1 <- polr(y ~ rest, sub); m2 <- polr(y ~ rest + sp, sub); m3 <- polr(y ~ rest * sp, sub)
+  c(uniform_LR = 2 * (logLik(m2) - logLik(m1))[1], nonuniform_LR = 2 * (logLik(m3) - logLik(m2))[1],
+    OR_spanish = exp(coef(m2)["sp"]))
+}
+round(t(sapply(paste0("help", 1:4), lrdif)), 2)
+```
+
+At the same level on the other 14 items, Spanish-dominant students have about a quarter of the odds of agreeing with help3. The DIF is **uniform**. Cognitive interviews (Chapter 4.2) explain why: the portal was English-only and most Spanish-speaking families booked appointments by phone or in person. The item measures portal access, not literacy: that makes it **bias**.
+
+::: {.box .worked}
+**Problem.** For help3, the uniform-DIF likelihood ratio is about 46 (1 df) and the odds ratio for Spanish-dominant students is about 0.24. Interpret both.
+
+1. A χ² of 46 with 1 df has $p < .001$: group still predicts the item after matching.
+2. OR = 0.24: at the same literacy level, Spanish-dominant students' odds of giving a higher response are about one quarter of English-dominant students'.
+3. Non-uniform LR near 0: the gap is the same at all literacy levels.
+
+**Answer:** Large, uniform DIF against Spanish-dominant students.
+:::
+
+## Mantel–Haenszel DIF for test items
+
+**Mantel–Haenszel** is the classic test for 0/1 items: within each total-score band, compare the odds of a correct answer between groups, then pool across bands.
+
+```{r mh}
+test <- read.csv("raices_test.csv"); key <- read.csv("raices_test_key.csv")
+key$key[key$item == "q07"] <- "D"                                   # corrected key (Chapter 2.2)
+scored <- sapply(key$item, function(q) as.integer(test[[q]] == key$key[key$item == q]))
+tsub <- test$language != "Both"
+grp <- factor(test$language[tsub]); total <- rowSums(scored[tsub, ])
+band <- cut(total, quantile(total, 0:4 / 4), include.lowest = TRUE)
+mh <- t(sapply(key$item, function(q) {
+  r <- mantelhaen.test(table(grp, factor(scored[tsub, q], levels = 0:1), band))
+  c(MH_chisq = unname(r$statistic), OR = unname(r$estimate), p = r$p.value) }))
+round(mh, 3)
+```
+
+Most items show nothing. Two need judgment. **q01** is answered correctly by about 98% of students, so most bands have no wrong answers at all and its statistic (OR = 0) is unstable: not interpretable. **q11** is flagged (OR ≈ 0.4). But these simulated data were generated with **no** DIF on the knowledge test, so this flag is a false positive: with 12 tests, a hard item and a short, unreliable matching score, spurious flags happen. In real work you can't know that, which is exactly why a flag triggers content review and replication, never automatic removal.
+
+::: {.box .worked}
+**Problem.** In one score band, 40 of 50 English-dominant and 30 of 50 Spanish-dominant students answer an item correctly. Compute the odds ratio for that band.
+
+1. English odds: $40/10 = 4.0$. Spanish odds: $30/20 = 1.5$.
+2. OR (English vs Spanish) $= 4.0/1.5 = 2.67$.
+
+**Answer:** Within this band, English-dominant students have 2.67 times the odds of a correct answer. Mantel–Haenszel pools such band-level odds ratios across all bands.
+:::
+
+## What to do with a DIF item
+
+Options, roughly in order of preference:
+
+1. **Revise** the item to remove the construct-irrelevant feature ("I know how to make an appointment with a school counselor").
+2. **Remove** it if it can't be fixed and the facet remains well represented.
+3. **Keep it with partial invariance**, estimating latent means with its intercept freed, when the content is construct-relevant.
+
+Several small DIF items favoring different groups can cancel at the test level (differential test functioning), so look at the effect on total scores as well. Use a purified matching score (remove flagged items and re-run), control for multiple tests, report effect sizes, and be wary of small groups. Invariance across broad groups can hide intersectional differences (Spanish-dominant girls in 9th grade, for example), and invariance doesn't guarantee fair **use** (Chapter 5.5).
+
+```{r dtf}
+help_total <- rowSums(sub[paste0("help", 1:4)]); help_no3 <- rowSums(sub[c("help1", "help2", "help4")])
+round(rbind(with_help3 = tapply(help_total, sub$language, mean), without_help3 = tapply(help_no3, sub$language, mean) * 4 / 3), 2)
+```
+
+::: {.box .worked}
+**Problem.** From the output: with help3, English-dominant students score about 0.5 points higher on the HELP subscale (11.99 vs 11.53). Without help3 (rescaled to the same 4–20 range), Spanish-dominant students score about 0.5 higher (12.40 vs 11.93). What does that show?
+
+1. The difference **reverses** when the biased item is removed: help3 alone pushed Spanish-dominant students' totals down by about a point.
+2. Comparing groups on the 4-item total would have suggested Spanish-dominant students know less about getting help, which the other three items don't support.
+
+**Answer:** One biased item can create (or hide, or reverse) a group difference at the scale level, which is why DIF matters for any group comparison.
+:::
+
+## Summary
+
+- **Fairness** is a validity issue: scores must mean the same thing for all groups.
+- **Impact ≠ DIF ≠ bias**; DIF compares people at the **same** trait level.
+- Invariance testing: **configural → metric** (loadings) **→ scalar** (intercepts) **→ strict** (residuals). Mean comparisons need scalar invariance.
+- For Raíces, loadings are invariant across language groups but the **help3 intercept** is not; freeing it shows no real latent mean difference.
+- DIF flags require judgment: content review, response processes, effect sizes and replication.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 12, "Invariance Testing" ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

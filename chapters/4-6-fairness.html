@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.6. Fairness, measurement invariance and DIF — Learn Psychometrics by Doing</title>
+<link rel="stylesheet" href="../assets/katex/katex.min.css"><link rel="stylesheet" href="../assets/book.css">
+<script>try{var t=localStorage.getItem('pb-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="../" data-ch="4.6">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="../index.html"><svg viewBox="0 0 120 80" width="150" aria-hidden="true"><path d="M6 72 C40 72 46 70 60 40 C74 10 80 8 114 8" fill="none" stroke="#459db9" stroke-width="5" stroke-linecap="round"/><path d="M6 74 C50 74 58 72 74 46 C88 22 96 18 114 18" fill="none" stroke="#ee9040" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/><line x1="4" y1="76" x2="116" y2="76" stroke="#323232" stroke-width="3"/><circle cx="60" cy="40" r="5" fill="#323232"/></svg><span>Learn Psychometrics by Doing</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home" href="../index.html">Welcome: how to use this book</a><p class="sb-part">Part 1: Foundations and test construction</p><ul><li><a href="../chapters/1-1-measurement.html"><span class="cn">1.1.</span> What psychological measurement is</a></li><li><a href="../chapters/1-2-blueprint.html"><span class="cn">1.2.</span> Defining the construct and building a blueprint</a></li><li><a href="../chapters/1-3-achievement-items.html"><span class="cn">1.3.</span> Writing achievement test items</a></li><li><a href="../chapters/1-4-likert-items.html"><span class="cn">1.4.</span> Writing questionnaire and Likert-type items</a></li><li><a href="../chapters/1-5-review-pilot.html"><span class="cn">1.5.</span> Expert review, cognitive interviews and piloting</a></li></ul><p class="sb-part">Part 2: Item and test statistics</p><ul><li><a href="../chapters/2-1-test-scores.html"><span class="cn">2.1.</span> Test scores as data</a></li><li><a href="../chapters/2-2-item-analysis-tests.html"><span class="cn">2.2.</span> Item analysis for achievement tests</a></li><li><a href="../chapters/2-3-item-analysis-scales.html"><span class="cn">2.3.</span> Item analysis for Likert-type scales</a></li><li><a href="../chapters/2-4-revising.html"><span class="cn">2.4.</span> From item statistics to a revised test</a></li></ul><p class="sb-part">Part 3: Reliability</p><ul><li><a href="../chapters/3-1-ctt.html"><span class="cn">3.1.</span> Classical test theory</a></li><li><a href="../chapters/3-2-reliability-designs.html"><span class="cn">3.2.</span> Test–retest, alternate forms and split-half</a></li><li><a href="../chapters/3-3-alpha-omega.html"><span class="cn">3.3.</span> Internal consistency: alpha, KR-20 and omega</a></li><li><a href="../chapters/3-4-sem.html"><span class="cn">3.4.</span> SEM, score bands and difference scores</a></li><li><a href="../chapters/3-5-raters-gtheory.html"><span class="cn">3.5.</span> Inter-rater reliability and generalizability theory</a></li></ul><p class="sb-part">Part 4: Validity</p><ul><li><a href="../chapters/4-1-validity-argument.html"><span class="cn">4.1.</span> Validity as an argument</a></li><li><a href="../chapters/4-2-content-response.html"><span class="cn">4.2.</span> Evidence from content and response processes</a></li><li><a href="../chapters/4-3-efa.html"><span class="cn">4.3.</span> Internal structure I: exploratory factor analysis</a></li><li><a href="../chapters/4-4-cfa.html"><span class="cn">4.4.</span> Internal structure II: confirmatory factor analysis</a></li><li><a href="../chapters/4-5-relations.html"><span class="cn">4.5.</span> Relations to other variables</a></li><li class="on"><a href="../chapters/4-6-fairness.html"><span class="cn">4.6.</span> Fairness, measurement invariance and DIF</a></li></ul><p class="sb-part">Part 5: Interpreting standardized test results</p><ul><li class="soon"><a href="../lessons/5-1-norms.html" title="Being rewritten; opens the older lesson"><span class="cn">5.1.</span> Norms and reference groups <em>soon</em></a></li><li class="soon"><a href="../lessons/5-2-derived-scores.html" title="Being rewritten; opens the older lesson"><span class="cn">5.2.</span> Derived scores <em>soon</em></a></li><li class="soon"><a href="../lessons/5-3-score-reports.html" title="Being rewritten; opens the older lesson"><span class="cn">5.3.</span> Reading a score report <em>soon</em></a></li><li class="soon"><a href="../lessons/5-4-cut-scores.html" title="Being rewritten; opens the older lesson"><span class="cn">5.4.</span> Cut scores, screening and decisions <em>soon</em></a></li><li class="soon"><a href="../lessons/5-5-uses-ethics.html" title="Being rewritten; opens the older lesson"><span class="cn">5.5.</span> Using tests well: ethics and consequences <em>soon</em></a></li></ul><p class="sb-part">Part 6: Modern measurement theory</p><ul><li class="soon"><a href="../lessons/6-1-why-irt.html" title="Being rewritten; opens the older lesson"><span class="cn">6.1.</span> Why move beyond classical test theory? <em>soon</em></a></li><li class="soon"><a href="../lessons/6-2-irt-models.html" title="Being rewritten; opens the older lesson"><span class="cn">6.2.</span> Dichotomous IRT: Rasch, 2PL and 3PL <em>soon</em></a></li><li class="soon"><a href="../lessons/6-3-polytomous.html" title="Being rewritten; opens the older lesson"><span class="cn">6.3.</span> Polytomous IRT for rating scales <em>soon</em></a></li><li class="soon"><a href="../lessons/6-4-irt-applications.html" title="Being rewritten; opens the older lesson"><span class="cn">6.4.</span> IRT in practice: information, CAT, linking and DIF <em>soon</em></a></li><li class="soon"><a href="../lessons/6-5-capstone.html" title="Being rewritten; opens the older lesson"><span class="cn">6.5.</span> Putting it together: a validity argument <em>soon</em></a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Tool_Development-/blob/main/book/src/4-6-fairness.Rmd" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a><div class="dropdown"><button class="hb" id="dlbtn" aria-label="Download this page" aria-haspopup="true" aria-expanded="false" title="Download this page"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M288 32c0-17.7-14.3-32-32-32s-32 14.3-32 32v242.7l-73.4-73.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l128 128c12.5 12.5 32.8 12.5 45.3 0l128-128c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L288 274.7V32zM64 352c-35.3 0-64 28.7-64 64v32c0 35.3 28.7 64 64 64h384c35.3 0 64-28.7 64-64v-32c0-35.3-28.7-64-64-64H346.5l-45.3 45.3c-25 25-65.5 25-90.5 0L165.5 352H64zm368 56a24 24 0 1 1 0 48 24 24 0 1 1 0-48z"/></svg></button><ul class="dd-menu" hidden><li><a href="https://raw.githubusercontent.com/josezarate408/Tool_Development-/main/book/src/4-6-fairness.Rmd" download><span class="ext">.Rmd</span> Download source file</a></li><li><button id="printbtn"><span class="ext">.pdf</span> Print to PDF</button></li></ul></div>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+<button class="hb" id="tocbtn" aria-label="On this page" aria-expanded="false" title="Contents"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg></button></div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>4.6. Fairness, measurement invariance and DIF<a class="hlink" href="#" aria-label="Permalink to this heading">#</a></h1><p>When Spanish-dominant and English-dominant students get different scores, is that a real difference in literacy, or a difference in how the scale <strong>works</strong> for them?</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">suppressMessages</span>(<span class="fu">library</span>(lavaan))</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>stig <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;stig&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>); raices[stig] <span class="ot">&lt;-</span> <span class="dv">6</span> <span class="sc">-</span> raices[stig]</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>items <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">&quot;rec&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>), <span class="fu">paste0</span>(<span class="st">&quot;help&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>), stig, <span class="fu">paste0</span>(<span class="st">&quot;cult&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>sub <span class="ot">&lt;-</span> <span class="fu">subset</span>(raices, language <span class="sc">!=</span> <span class="st">&quot;Both&quot;</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>means <span class="ot">&lt;-</span> <span class="fu">aggregate</span>(sub[<span class="fu">paste0</span>(<span class="st">&quot;help&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)], <span class="fu">list</span>(<span class="at">language =</span> sub<span class="sc">$</span>language), mean)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>means[<span class="sc">-</span><span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="fu">round</span>(means[<span class="sc">-</span><span class="dv">1</span>], <span class="dv">2</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>means</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>  language help1 help2 help3 help4
+1  English  3.02  2.75  3.04  3.17
+2  Spanish  3.15  2.87  2.23  3.28</code></pre>
+<p>On help3 (“I could book a counseling appointment through the school’s online portal”), Spanish-dominant students score clearly lower than English-dominant students. On the other three Help items the two groups are within about a tenth of a point.</p>
+<p>If the groups differed in knowing how to get help, <strong>all four</strong> Help items should show it. One item breaking from the pattern suggests the item measures something extra for one group: perhaps the portal is English-only, perhaps families book appointments in person. Comparing group means assumes the scale measures the same thing in the same way in every group. This chapter shows how to test that assumption.</p>
+<h2 id="group-differences-are-not-bias"><span class="secno">4.6.1</span> Group differences are not bias<a class="hlink" href="#group-differences-are-not-bias" aria-label="Link to this section">#</a></h2>
+<p>Three things are easy to confuse:</p>
+<ul>
+<li><strong>Impact</strong>: groups differ in average score.</li>
+<li><strong>DIF</strong> (differential item functioning): at the <strong>same</strong> trait level, groups differ in item responses.</li>
+<li><strong>Bias</strong>: DIF caused by something irrelevant to the construct.</li>
+</ul>
+<p>Groups can truly differ in literacy (for example, because of unequal access to mental health education); that’s impact, and a fair test <strong>should</strong> show it. What matters is whether students with the <strong>same</strong> literacy get the same scores.</p>
+<figure>
+<img loading="lazy" src="../figures/ch4-6-fairness-diffig-1.png" alt="Item response curves for two groups. Left: no DIF (same curve). Middle: uniform DIF (one group needs a higher trait level to agree, at every level). Right: non-uniform DIF (the gap depends on trait level; the curves cross)." />
+<figcaption><span class="caption-number">Fig. 4.6.1 </span>Item response curves for two groups. Left: no DIF (same curve). Middle: uniform DIF (one group needs a higher trait level to agree, at every level). Right: non-uniform DIF (the gap depends on trait level; the curves cross).</figcaption>
+</figure>
+<div class="box worked">
+<p><strong>Problem.</strong> Girls average 0.5 points higher than boys on an empathy item. Among students with the <strong>same</strong> total empathy score, girls and boys answer the item the same way. Impact, DIF or bias?</p>
+<ol type="1">
+<li>A raw difference exists → <strong>impact</strong>.</li>
+<li>No difference after matching on the trait → <strong>no DIF</strong>.</li>
+<li>No DIF means no evidence of bias from this item.</li>
+</ol>
+<p><strong>Answer:</strong> Impact only: girls in this sample have higher empathy on average, and the item reflects that fairly.</p>
+</div>
+<h2 id="fairness-invariance-and-dif"><span class="secno">4.6.2</span> Fairness, invariance and DIF<a class="hlink" href="#fairness-invariance-and-dif" aria-label="Link to this section">#</a></h2>
+<p>The 2014 <em>Standards</em> treat <strong>fairness</strong> as a fundamental validity issue: scores should have the same meaning for all test takers in the intended population. Unfairness arises from <strong>construct-irrelevant barriers</strong> (language load, unfamiliar contexts, inaccessible formats) that affect some groups more than others.</p>
+<p><strong>Measurement invariance</strong> (factor-analytic) tests nested multi-group CFA models with more and more equality constraints:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>Constrained equal</th>
+<th>What it permits</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Configural</strong></td>
+<td>Same pattern of loadings</td>
+<td>Same construct structure in each group</td>
+</tr>
+<tr class="even">
+<td><strong>Metric (weak)</strong></td>
+<td>+ loadings</td>
+<td>Comparing correlations and regression slopes</td>
+</tr>
+<tr class="odd">
+<td><strong>Scalar (strong)</strong></td>
+<td>+ intercepts (or thresholds)</td>
+<td>Comparing latent and observed means</td>
+</tr>
+<tr class="even">
+<td><strong>Strict</strong></td>
+<td>+ residual variances</td>
+<td>Comparing observed-score variances and reliabilities</td>
+</tr>
+</tbody>
+</table>
+<p><strong>DIF</strong> works item by item: after matching examinees on the trait, does group membership still predict the item response? <strong>Uniform DIF</strong> (an intercept difference) corresponds to scalar non-invariance; <strong>non-uniform DIF</strong> (a slope difference) corresponds to metric non-invariance. A DIF flag becomes <strong>bias</strong> only when it’s traced to construct-irrelevant content.</p>
+<div class="box worked">
+<p><strong>Problem.</strong> Which invariance level do you need for each comparison: (a) “Is literacy correlated with intentions equally in both language groups?” (b) “Do Spanish-dominant students have lower literacy than English-dominant students?”</p>
+<ol type="1">
+<li><ol type="a">
+<li>Comparing <strong>relations</strong> (correlations, slopes) → <strong>metric</strong> invariance (equal loadings).</li>
+</ol></li>
+<li><ol start="2" type="a">
+<li>Comparing <strong>means</strong> → <strong>scalar</strong> invariance (equal loadings and intercepts).</li>
+</ol></li>
+</ol>
+<p><strong>Answer:</strong> metric for (a), scalar for (b). Mean comparisons need the stronger assumption.</p>
+</div>
+<h2 id="invariance-across-language-groups-in-lavaan"><span class="secno">4.6.3</span> Invariance across language groups in lavaan<a class="hlink" href="#invariance-across-language-groups-in-lavaan" aria-label="Link to this section">#</a></h2>
+<p>We compare Spanish-dominant and English-dominant students (bilingual students are set aside for this comparison).</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>m4 <span class="ot">&lt;-</span> <span class="st">&#39;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="st">  REC  =~ rec1 + rec2 + rec3</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="st">  HELP =~ help1 + help2 + help3 + help4</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="st">  STIG =~ stig1 + stig2 + stig3 + stig4</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="st">  CULT =~ cult1 + cult2 + cult3 + cult4&#39;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>conf <span class="ot">&lt;-</span> <span class="fu">cfa</span>(m4, sub, <span class="at">group =</span> <span class="st">&quot;language&quot;</span>, <span class="at">estimator =</span> <span class="st">&quot;MLR&quot;</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>met  <span class="ot">&lt;-</span> <span class="fu">cfa</span>(m4, sub, <span class="at">group =</span> <span class="st">&quot;language&quot;</span>, <span class="at">estimator =</span> <span class="st">&quot;MLR&quot;</span>, <span class="at">group.equal =</span> <span class="st">&quot;loadings&quot;</span>)</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>sca  <span class="ot">&lt;-</span> <span class="fu">cfa</span>(m4, sub, <span class="at">group =</span> <span class="st">&quot;language&quot;</span>, <span class="at">estimator =</span> <span class="st">&quot;MLR&quot;</span>, <span class="at">group.equal =</span> <span class="fu">c</span>(<span class="st">&quot;loadings&quot;</span>, <span class="st">&quot;intercepts&quot;</span>))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>fits <span class="ot">&lt;-</span> <span class="fu">sapply</span>(<span class="fu">list</span>(<span class="at">configural =</span> conf, <span class="at">metric =</span> met, <span class="at">scalar =</span> sca), fitMeasures, <span class="fu">c</span>(<span class="st">&quot;chisq.scaled&quot;</span>, <span class="st">&quot;df&quot;</span>, <span class="st">&quot;cfi.robust&quot;</span>, <span class="st">&quot;rmsea.robust&quot;</span>, <span class="st">&quot;srmr&quot;</span>))</span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(fits, <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>             configural  metric  scalar
+chisq.scaled    153.637 166.196 239.736
+df              168.000 179.000 190.000
+cfi.robust        1.000   1.000   0.954
+rmsea.robust      0.000   0.000   0.040
+srmr              0.046   0.052   0.063</code></pre>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lavTestLRT</span>(conf, met, sca)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>
+Scaled Chi-Squared Difference Test (method = &quot;satorra.bentler.2001&quot;)
+
+lavaan NOTE:
+    The &quot;Chisq&quot; column contains standard test statistics, not the
+    robust test that should be reported per model. A robust difference
+    test is a function of two standard (not robust) statistics.
+ 
+      Df   AIC   BIC  Chisq Chisq diff Df diff Pr(&gt;Chisq)
+conf 168 13655 14039 152.08                              
+met  179 13646 13988 164.51     12.559      11     0.3231
+sca  190 13696 13997 237.22     73.932      11  2.171e-11
+        
+conf    
+met     
+sca  ***
+---
+Signif. codes:  
+0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p>Configural and metric invariance hold: same structure, same loadings. Scalar invariance fails: CFI drops by 0.046, far beyond the common .010 guideline (Chen, 2007). Which constraint is to blame?</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>st <span class="ot">&lt;-</span> <span class="fu">lavTestScore</span>(sca)<span class="sc">$</span>uni</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>pt <span class="ot">&lt;-</span> <span class="fu">parTable</span>(sca)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>st<span class="sc">$</span>label <span class="ot">&lt;-</span> <span class="fu">sapply</span>(st<span class="sc">$</span>lhs, <span class="cf">function</span>(l) { r <span class="ot">&lt;-</span> pt[pt<span class="sc">$</span>plabel <span class="sc">==</span> l, ]; <span class="fu">paste</span>(r<span class="sc">$</span>lhs, r<span class="sc">$</span>op, r<span class="sc">$</span>rhs) })</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(st[<span class="fu">order</span>(<span class="sc">-</span>st<span class="sc">$</span>X2), <span class="fu">c</span>(<span class="st">&quot;label&quot;</span>, <span class="st">&quot;X2&quot;</span>, <span class="st">&quot;p.value&quot;</span>)], <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>       label     X2 p.value
+17 help3 ~1  58.207   0.000
+15 help1 ~1   8.974   0.003
+22 stig4 ~1   5.964   0.015</code></pre>
+<p>The score test points to one constraint: the help3 intercept. Freeing it restores fit:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>psca <span class="ot">&lt;-</span> <span class="fu">cfa</span>(m4, sub, <span class="at">group =</span> <span class="st">&quot;language&quot;</span>, <span class="at">estimator =</span> <span class="st">&quot;MLR&quot;</span>, <span class="at">group.equal =</span> <span class="fu">c</span>(<span class="st">&quot;loadings&quot;</span>, <span class="st">&quot;intercepts&quot;</span>), <span class="at">group.partial =</span> <span class="st">&quot;help3 ~ 1&quot;</span>)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">fitMeasures</span>(psca, <span class="fu">c</span>(<span class="st">&quot;chisq.scaled&quot;</span>, <span class="st">&quot;df&quot;</span>, <span class="st">&quot;cfi.robust&quot;</span>, <span class="st">&quot;rmsea.robust&quot;</span>)), <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>chisq.scaled           df   cfi.robust rmsea.robust 
+      175.45       189.00         1.00         0.00 </code></pre>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>lm <span class="ot">&lt;-</span> <span class="fu">parameterEstimates</span>(psca)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>lm[lm<span class="sc">$</span>op <span class="sc">==</span> <span class="st">&quot;~1&quot;</span> <span class="sc">&amp;</span> lm<span class="sc">$</span>lhs <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;REC&quot;</span>, <span class="st">&quot;HELP&quot;</span>, <span class="st">&quot;STIG&quot;</span>, <span class="st">&quot;CULT&quot;</span>) <span class="sc">&amp;</span> lm<span class="sc">$</span>group <span class="sc">==</span> <span class="dv">2</span>, <span class="fu">c</span>(<span class="st">&quot;lhs&quot;</span>, <span class="st">&quot;est&quot;</span>, <span class="st">&quot;se&quot;</span>, <span class="st">&quot;pvalue&quot;</span>)]</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>     lhs    est    se pvalue
+115  REC -0.050 0.107  0.641
+116 HELP -0.131 0.110  0.232
+117 STIG  0.050 0.108  0.639
+118 CULT  0.056 0.104  0.590</code></pre>
+<p>Under partial scalar invariance, the latent means in the second group (relative to the first, fixed at 0) are small and non-significant: <strong>no real difference</strong> in knowing how to get help. The observed gap on help3 is item-specific.</p>
+<div class="box worked">
+<p><strong>Problem.</strong> Metric model: CFI = .998, RMSEA = .010. Scalar model: CFI = .955, RMSEA = .040. Using Chen’s (2007) guideline (ΔCFI ≤ −.010 or ΔRMSEA ≥ .015 signals non-invariance), does scalar invariance hold?</p>
+<ol type="1">
+<li>ΔCFI <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.955</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.998</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">−</span><span class="mord">0.043</span></span></span></span>, beyond −.010.</li>
+<li>ΔRMSEA <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0.040</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.010</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">0.030</span></span></span></span>, beyond .015.</li>
+</ol>
+<p><strong>Answer:</strong> No. Scalar invariance fails, so observed mean comparisons between the groups aren’t trustworthy until the offending intercept is found.</p>
+</div>
+<h2 id="dif-item-by-item"><span class="secno">4.6.4</span> DIF item by item<a class="hlink" href="#dif-item-by-item" aria-label="Link to this section">#</a></h2>
+<p><strong>Logistic regression</strong> (Swaminathan &amp; Rogers, 1990) fits three nested models for each item: the item on the matching score; + group (uniform DIF); + group × score (non-uniform DIF). For 5-point items, use <strong>ordinal</strong> logistic regression:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(MASS)</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>sub<span class="sc">$</span>sp <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(sub<span class="sc">$</span>language <span class="sc">==</span> <span class="st">&quot;Spanish&quot;</span>)</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>lrdif <span class="ot">&lt;-</span> <span class="cf">function</span>(item) {</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  sub<span class="sc">$</span>rest <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(sub[<span class="fu">setdiff</span>(items, item)])                 <span class="co"># match on the other items</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> <span class="fu">factor</span>(sub[[item]], <span class="at">ordered =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>  m1 <span class="ot">&lt;-</span> <span class="fu">polr</span>(y <span class="sc">~</span> rest, sub); m2 <span class="ot">&lt;-</span> <span class="fu">polr</span>(y <span class="sc">~</span> rest <span class="sc">+</span> sp, sub); m3 <span class="ot">&lt;-</span> <span class="fu">polr</span>(y <span class="sc">~</span> rest <span class="sc">*</span> sp, sub)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">uniform_LR =</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="fu">logLik</span>(m2) <span class="sc">-</span> <span class="fu">logLik</span>(m1))[<span class="dv">1</span>], <span class="at">nonuniform_LR =</span> <span class="dv">2</span> <span class="sc">*</span> (<span class="fu">logLik</span>(m3) <span class="sc">-</span> <span class="fu">logLik</span>(m2))[<span class="dv">1</span>],</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">OR_spanish =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(m2)[<span class="st">&quot;sp&quot;</span>]))</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">paste0</span>(<span class="st">&quot;help&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>), lrdif)), <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>      uniform_LR nonuniform_LR OR_spanish.sp
+help1       2.96          0.33          1.42
+help2       2.51          1.59          1.38
+help3      46.15          0.18          0.24
+help4       1.96          0.38          1.33</code></pre>
+<p>At the same level on the other 14 items, Spanish-dominant students have about a quarter of the odds of agreeing with help3. The DIF is <strong>uniform</strong>. Cognitive interviews (Chapter 4.2) explain why: the portal was English-only and most Spanish-speaking families booked appointments by phone or in person. The item measures portal access, not literacy: that makes it <strong>bias</strong>.</p>
+<div class="box worked">
+<p><strong>Problem.</strong> For help3, the uniform-DIF likelihood ratio is about 46 (1 df) and the odds ratio for Spanish-dominant students is about 0.24. Interpret both.</p>
+<ol type="1">
+<li>A χ² of 46 with 1 df has <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">p</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&lt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">.001</span></span></span></span>: group still predicts the item after matching.</li>
+<li>OR = 0.24: at the same literacy level, Spanish-dominant students’ odds of giving a higher response are about one quarter of English-dominant students’.</li>
+<li>Non-uniform LR near 0: the gap is the same at all literacy levels.</li>
+</ol>
+<p><strong>Answer:</strong> Large, uniform DIF against Spanish-dominant students.</p>
+</div>
+<h2 id="mantelhaenszel-dif-for-test-items"><span class="secno">4.6.5</span> Mantel–Haenszel DIF for test items<a class="hlink" href="#mantelhaenszel-dif-for-test-items" aria-label="Link to this section">#</a></h2>
+<p><strong>Mantel–Haenszel</strong> is the classic test for 0/1 items: within each total-score band, compare the odds of a correct answer between groups, then pool across bands.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>test <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;raices_test.csv&quot;</span>); key <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;raices_test_key.csv&quot;</span>)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>key<span class="sc">$</span>key[key<span class="sc">$</span>item <span class="sc">==</span> <span class="st">&quot;q07&quot;</span>] <span class="ot">&lt;-</span> <span class="st">&quot;D&quot;</span>                                   <span class="co"># corrected key (Chapter 2.2)</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>scored <span class="ot">&lt;-</span> <span class="fu">sapply</span>(key<span class="sc">$</span>item, <span class="cf">function</span>(q) <span class="fu">as.integer</span>(test[[q]] <span class="sc">==</span> key<span class="sc">$</span>key[key<span class="sc">$</span>item <span class="sc">==</span> q]))</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>tsub <span class="ot">&lt;-</span> test<span class="sc">$</span>language <span class="sc">!=</span> <span class="st">&quot;Both&quot;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>grp <span class="ot">&lt;-</span> <span class="fu">factor</span>(test<span class="sc">$</span>language[tsub]); total <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(scored[tsub, ])</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>band <span class="ot">&lt;-</span> <span class="fu">cut</span>(total, <span class="fu">quantile</span>(total, <span class="dv">0</span><span class="sc">:</span><span class="dv">4</span> <span class="sc">/</span> <span class="dv">4</span>), <span class="at">include.lowest =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>mh <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(key<span class="sc">$</span>item, <span class="cf">function</span>(q) {</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>  r <span class="ot">&lt;-</span> <span class="fu">mantelhaen.test</span>(<span class="fu">table</span>(grp, <span class="fu">factor</span>(scored[tsub, q], <span class="at">levels =</span> <span class="dv">0</span><span class="sc">:</span><span class="dv">1</span>), band))</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="at">MH_chisq =</span> <span class="fu">unname</span>(r<span class="sc">$</span>statistic), <span class="at">OR =</span> <span class="fu">unname</span>(r<span class="sc">$</span>estimate), <span class="at">p =</span> r<span class="sc">$</span>p.value) }))</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(mh, <span class="dv">3</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>    MH_chisq    OR     p
+q01    5.131 0.000 0.023
+q02    0.006 0.976 0.938
+q03    0.000 0.996 0.990
+q04    1.089 1.347 0.297
+q05    0.273 0.841 0.601
+q06    0.395 1.196 0.530
+q07    1.215 1.400 0.270
+q08    0.053 1.104 0.819
+q09    0.012 1.036 0.912
+q10    0.306 1.201 0.580
+q11    8.483 0.405 0.004
+q12    0.137 1.165 0.712</code></pre>
+<p>Most items show nothing. Two need judgment. <strong>q01</strong> is answered correctly by about 98% of students, so most bands have no wrong answers at all and its statistic (OR = 0) is unstable: not interpretable. <strong>q11</strong> is flagged (OR ≈ 0.4). But these simulated data were generated with <strong>no</strong> DIF on the knowledge test, so this flag is a false positive: with 12 tests, a hard item and a short, unreliable matching score, spurious flags happen. In real work you can’t know that, which is exactly why a flag triggers content review and replication, never automatic removal.</p>
+<div class="box worked">
+<p><strong>Problem.</strong> In one score band, 40 of 50 English-dominant and 30 of 50 Spanish-dominant students answer an item correctly. Compute the odds ratio for that band.</p>
+<ol type="1">
+<li>English odds: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">40/10</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4.0</span></span></span></span>. Spanish odds: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">30/20</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.5</span></span></span></span>.</li>
+<li>OR (English vs Spanish) <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.3669em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">4.0/1.5</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2.67</span></span></span></span>.</li>
+</ol>
+<p><strong>Answer:</strong> Within this band, English-dominant students have 2.67 times the odds of a correct answer. Mantel–Haenszel pools such band-level odds ratios across all bands.</p>
+</div>
+<h2 id="what-to-do-with-a-dif-item"><span class="secno">4.6.6</span> What to do with a DIF item<a class="hlink" href="#what-to-do-with-a-dif-item" aria-label="Link to this section">#</a></h2>
+<p>Options, roughly in order of preference:</p>
+<ol type="1">
+<li><strong>Revise</strong> the item to remove the construct-irrelevant feature (“I know how to make an appointment with a school counselor”).</li>
+<li><strong>Remove</strong> it if it can’t be fixed and the facet remains well represented.</li>
+<li><strong>Keep it with partial invariance</strong>, estimating latent means with its intercept freed, when the content is construct-relevant.</li>
+</ol>
+<p>Several small DIF items favoring different groups can cancel at the test level (differential test functioning), so look at the effect on total scores as well. Use a purified matching score (remove flagged items and re-run), control for multiple tests, report effect sizes, and be wary of small groups. Invariance across broad groups can hide intersectional differences (Spanish-dominant girls in 9th grade, for example), and invariance doesn’t guarantee fair <strong>use</strong> (Chapter 5.5).</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>help_total <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(sub[<span class="fu">paste0</span>(<span class="st">&quot;help&quot;</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)]); help_no3 <span class="ot">&lt;-</span> <span class="fu">rowSums</span>(sub[<span class="fu">c</span>(<span class="st">&quot;help1&quot;</span>, <span class="st">&quot;help2&quot;</span>, <span class="st">&quot;help4&quot;</span>)])</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">rbind</span>(<span class="at">with_help3 =</span> <span class="fu">tapply</span>(help_total, sub<span class="sc">$</span>language, mean), <span class="at">without_help3 =</span> <span class="fu">tapply</span>(help_no3, sub<span class="sc">$</span>language, mean) <span class="sc">*</span> <span class="dv">4</span> <span class="sc">/</span> <span class="dv">3</span>), <span class="dv">2</span>)</span></code></pre></div>
+<pre class="output" aria-label="R output"><code>              English Spanish
+with_help3      11.99   11.53
+without_help3   11.93   12.40</code></pre>
+<div class="box worked">
+<p><strong>Problem.</strong> From the output: with help3, English-dominant students score about 0.5 points higher on the HELP subscale (11.99 vs 11.53). Without help3 (rescaled to the same 4–20 range), Spanish-dominant students score about 0.5 higher (12.40 vs 11.93). What does that show?</p>
+<ol type="1">
+<li>The difference <strong>reverses</strong> when the biased item is removed: help3 alone pushed Spanish-dominant students’ totals down by about a point.</li>
+<li>Comparing groups on the 4-item total would have suggested Spanish-dominant students know less about getting help, which the other three items don’t support.</li>
+</ol>
+<p><strong>Answer:</strong> One biased item can create (or hide, or reverse) a group difference at the scale level, which is why DIF matters for any group comparison.</p>
+</div>
+<h2 id="summary"><span class="secno">4.6.7</span> Summary<a class="hlink" href="#summary" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Fairness</strong> is a validity issue: scores must mean the same thing for all groups.</li>
+<li><strong>Impact ≠ DIF ≠ bias</strong>; DIF compares people at the <strong>same</strong> trait level.</li>
+<li>Invariance testing: <strong>configural → metric</strong> (loadings) <strong>→ scalar</strong> (intercepts) <strong>→ strict</strong> (residuals). Mean comparisons need scalar invariance.</li>
+<li>For Raíces, loadings are invariant across language groups but the <strong>help3 intercept</strong> is not; freeing it shows no real latent mean difference.</li>
+<li>DIF flags require judgment: content review, response processes, effect sizes and replication.</li>
+<li>Companion reading: Bikos, <em>ReCentering Psych Stats: Psychometrics</em>, Chapter 12, “Invariance Testing” (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).</li>
+</ul>
+<h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "DIF is present when", "o": ["Equal-ability members of different groups differ in their probability of a response", "Groups differ in mean score", "Reliability differs"], "a": 0, "w": "The conditional definition."}, {"q": "Uniform DIF corresponds most closely to non-invariance of", "o": ["Intercepts/thresholds", "Loadings", "Factor correlations"], "a": 0, "w": "A constant shift at every level."}, {"q": "Mantel\u2013Haenszel matches examinees on", "o": ["Total score strata", "Age", "Item difficulty"], "a": 0, "w": "Usually the total test score."}, {"q": "Partial invariance means", "o": ["Most parameters are equal; a few are freed", "Half the groups are invariant", "Only loadings are tested"], "a": 0, "w": "Byrne, Shavelson, & Muth\u00e9n (1989)."}, {"q": "Metric invariance holds but scalar doesn't. You can validly compare", "o": ["Correlations across groups, but not means", "Means but not correlations", "Nothing"], "a": 0, "w": "Scalar invariance is needed for mean comparisons."}, {"q": "An item's curves for two groups cross. This is", "o": ["Non-uniform DIF", "Uniform DIF", "No DIF"], "a": 0, "w": "Discrimination differs."}, {"q": "\u0394CFI from metric to scalar = \u2212.004. By Chen's guideline", "o": ["Scalar invariance is supported", "Scalar invariance fails", "Metric invariance fails"], "a": 0, "w": "A drop smaller than .010 is acceptable."}, {"q": "One item is flagged for DIF. The best next step is", "o": ["Expert and response-process review of why", "Delete it immediately", "Ignore it"], "a": 0, "w": "DIF is a flag; bias requires an explanation."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Item means by group", "task": "<p>Compare the four help items' means for English- and Spanish-dominant students.<\/p>", "starter": "raices <- read.csv(\"raices_scale.csv\")\nsub <- subset(raices, language != \"Both\")\naggregate(sub[paste0(\"help\", 1:4)], list(language = sub$___), mean)\n", "solution": "raices <- read.csv(\"raices_scale.csv\")\nsub <- subset(raices, language != \"Both\")\naggregate(sub[paste0(\"help\", 1:4)], list(language = sub$language), mean)\n", "check": "TRUE", "hint": "Group by <code>language<\/code>.", "win": "Only help3 shows a big gap: a sign that one item, not the construct, differs."}, {"title": "An odds ratio for DIF", "task": "<p>In a score band, 45 of 60 group A and 30 of 60 group B answered correctly. Compute the odds ratio (A vs B).<\/p>", "data": false, "starter": "odds_a <- 45 / (60 - 45)\nodds_b <- 30 / (60 - 30)\nor <- odds_a / ___\nor\n", "solution": "odds_a <- 45 / (60 - 45)\nodds_b <- 30 / (60 - 30)\nor <- odds_a / odds_b\nor\n", "check": "if (!exists(\"or\") || abs(or - 3) > 1e-8) \"Divide group A's odds by group B's.\" else TRUE", "hint": "Divide by <code>odds_b<\/code>.", "win": "OR = 3: within this band, group A has three times the odds of success."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/4-5-relations.html"><span class="chev">‹</span><span><small>previous</small>4.5. Relations to other variables</span></a><span></span></nav>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#group-differences-are-not-bias">4.6.1 Group differences are not bias</a></li><li><a href="#fairness-invariance-and-dif">4.6.2 Fairness, invariance and DIF</a></li><li><a href="#invariance-across-language-groups-in-lavaan">4.6.3 Invariance across language groups in lavaan</a></li><li><a href="#dif-item-by-item">4.6.4 DIF item by item</a></li><li><a href="#mantelhaenszel-dif-for-test-items">4.6.5 Mantel–Haenszel DIF for test items</a></li><li><a href="#what-to-do-with-a-dif-item">4.6.6 What to do with a DIF item</a></li><li><a href="#summary">4.6.7 Summary</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="../assets/book.js" defer></script>
+</body></html>

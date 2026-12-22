@@ -1,0 +1,164 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+Do Raíces scores relate to other measures the way the theory of mental health literacy predicts, and **not** to things they shouldn't?
+
+If Raíces measures mental health literacy, students with higher scores should say they're more willing to seek help, and more of them should actually see a counselor. Scores should **not** simply track who wants to look good on surveys, or who gets good grades.
+
+The pilot collected four other variables from the same 480 students: a help-seeking intention rating, a social desirability score, GPA, and whether the student had seen a school counselor by spring. Each is a test of a prediction. Together they form a small **nomological network** (Cronbach & Meehl, 1955).
+
+```{r prep}
+stig <- paste0("stig", 1:4); raices[stig] <- 6 - raices[stig]
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))
+raices$total <- rowSums(raices[items])
+```
+
+## A theory makes predictions
+
+The Raíces team wrote down predictions **before** analyzing:
+
+1. A moderate-to-large positive correlation with help-seeking intentions ($r$ ≈ .40–.60).
+2. A near-zero correlation with social desirability ($|r|$ < .15).
+3. A near-zero correlation with GPA, since literacy shouldn't reduce to academic skill.
+4. Higher scores in fall predict seeing a counselor by spring.
+
+Writing predictions first turns correlations into **tests** rather than after-the-fact stories.
+
+::: {.box .worked}
+**Problem.** Write a prediction for each variable a new study might collect: (a) a well-established mental health literacy scale; (b) a vocabulary test; (c) number of mental health classes taken.
+
+1. (a) Same construct, different instrument → **strong positive** ($r$ ≈ .50–.70): convergent.
+2. (b) Different construct (reading), a plausible confound → **weak** ($r$ < .20): discriminant.
+3. (c) Exposure to instruction should raise literacy → **positive**, moderate: a group-difference or concurrent prediction.
+
+**Answer:** Each prediction states a direction and a rough size, so the data can disagree with it.
+:::
+
+## Kinds of evidence from relations to other variables
+
+| Kind | Prediction | Raíces example |
+|---|---|---|
+| **Convergent** | Substantial relation with measures of the same or closely related constructs | Help-seeking intentions; an established literacy scale |
+| **Discriminant** | Weak relation with measures of different constructs, especially plausible confounds | Social desirability; GPA (reading ability) |
+| **Concurrent (criterion)** | Relation with a criterion measured at the same time | Counselor's rating of the student's knowledge |
+| **Predictive (criterion)** | Relation with a criterion measured later | Seeing a counselor by spring |
+| **Group differences** | Groups expected to differ do | Peer health educators vs other students |
+| **Incremental** | Predicts beyond existing measures | Predicts counseling use beyond grades and attitudes |
+
+Discriminant evidence is often neglected but matters most for ruling out rebuttals. A literacy scale that correlated .60 with social desirability would mean scores partly reflect wanting to look good: construct-irrelevant variance.
+
+## The Raíces evidence in R
+
+```{r cors}
+round(cor(raices[c("total", "help_intent", "social_desir", "gpa", "counselor_ref")]), 2)
+cor.test(raices$total, raices$help_intent)$conf.int
+cor.test(raices$total, raices$social_desir)$conf.int
+```
+
+```{r corfig, fig.height=3.2, fig.cap="Correlations of the Raíces total with four other variables, with 95% confidence intervals. The dashed lines mark ±.15. Convergent and predictive relations are clearly positive; discriminant relations sit inside the ±.15 band, as predicted."}
+vars <- c(help_intent = "Help-seeking intention", counselor_ref = "Saw a counselor by spring", gpa = "GPA", social_desir = "Social desirability")
+cc <- do.call(rbind, lapply(names(vars), function(v) { t <- cor.test(raices$total, raices[[v]]); data.frame(var = vars[v], r = t$estimate, lo = t$conf.int[1], hi = t$conf.int[2]) }))
+cc$var <- factor(cc$var, levels = rev(vars))
+ggplot(cc, aes(r, var)) + geom_vline(xintercept = c(-0.15, 0, 0.15), linetype = c(2, 1, 2), colour = grey) + geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0.2, colour = blue) +
+  geom_point(size = 3, colour = orange) + labs(x = "Correlation with Raíces total", y = NULL)
+```
+
+```{r predictive}
+fit <- glm(counselor_ref ~ scale(total), family = binomial, data = raices)
+exp(coef(fit))                     # odds ratio per SD of Raíces
+mean(raices$counselor_ref)         # base rate of counseling use
+p <- fitted(fit); y <- raices$counselor_ref
+mean(outer(p[y == 1], p[y == 0], ">") + 0.5 * outer(p[y == 1], p[y == 0], "=="))   # AUC
+```
+
+Every prediction held. Convergent: $r$ = `r f(cor(raices$total, raices$help_intent))`. Discriminant: essentially zero with social desirability and GPA. Predictive: each SD higher on Raíces in fall multiplies the odds of seeing a counselor by spring by `r f(exp(coef(fit))[2])`.
+
+::: {.box .worked}
+**Problem.** The 95% CI for the Raíces–social desirability correlation is about −.09 to .09. What does the CI let you claim that "r = .00, not significant" doesn't?
+
+1. "Not significant" only says we can't rule out zero; with a tiny sample, the true $r$ might still be .40.
+2. The CI says the true correlation is **at most** about ±.09, inside the predicted ±.15 band.
+
+**Answer:** The CI supports a positive claim: social desirability explains at most about $0.09^2 = 1\%$ of the variance in Raíces scores.
+:::
+
+## Why validity coefficients look small
+
+Two forces shrink observed correlations:
+
+- **Attenuation:** measurement error in either variable lowers correlations. The observed correlation is at most $\sqrt{\rho_{xx}\rho_{yy}}$ times the true correlation, so
+
+$$r_{\text{corrected}} = \frac{r_{xy}}{\sqrt{\rho_{xx}\rho_{yy}}}$$
+
+- **Restriction of range:** selecting on the predictor (or something related to it) reduces variance and the correlation.
+
+```{r restrict, fig.height=3.4, fig.width=8, fig.cap="Range restriction. Among all 480 students (left), the Raíces total correlates about .5 with help-seeking intentions. Among only the top quarter of scorers (right), the same relationship looks much weaker."}
+top <- raices$total >= quantile(raices$total, 0.75)
+c(all = cor(raices$total, raices$help_intent), top_quarter = cor(raices$total[top], raices$help_intent[top]))
+rr <- rbind(data.frame(raices[c("total", "help_intent")], panel = "All students"), data.frame(raices[top, c("total", "help_intent")], panel = "Top quarter only"))
+ggplot(rr, aes(total, help_intent)) + geom_jitter(width = 0.3, height = 0.2, alpha = 0.4, colour = blue) + geom_smooth(method = "lm", formula = y ~ x, se = FALSE, colour = orange) +
+  facet_wrap(~panel, scales = "free_x") + labs(x = "Raíces total", y = "Help-seeking intention")
+```
+
+::: {.box .worked}
+**Problem.** Raíces (reliability .81) correlates .51 with help-seeking intentions (a single item, reliability perhaps .60). Estimate the correlation between the true scores.
+
+1. $\sqrt{0.81 \times 0.60} = \sqrt{0.486} = 0.70$.
+2. $r_{\text{corrected}} = 0.51/0.70 = 0.73$.
+
+**Answer:** About .73 between the constructs. Use this for theory ("how related are literacy and intentions?"), but use the observed .51 for practical prediction.
+:::
+
+## Reading a multitrait–multimethod matrix
+
+Campbell and Fiske (1959) proposed measuring several traits with several methods. Suppose literacy and stigma are each measured by student self-report and by a counselor's rating (illustrative values; reliabilities on the diagonal):
+
+| | Lit-self | Stig-self | Lit-counselor | Stig-counselor |
+|---|---|---|---|---|
+| Lit-self | (.81) | | | |
+| Stig-self | .38 | (.72) | | |
+| Lit-counselor | **.45** | .15 | (.85) | |
+| Stig-counselor | .12 | **.40** | .30 | (.80) |
+
+The logic: **same trait, different method** correlations (bold) should be substantial (convergent). They should exceed **different trait, different method** correlations (.15, .12) and **different trait, same method** correlations (.38, .30). If same-method correlations dominated, scores would reflect method variance (for example, a general tendency to agree).
+
+::: {.box .worked}
+**Problem.** Check the three Campbell–Fiske criteria for the matrix above.
+
+1. Convergent: validity diagonal .45 and .40 are clearly above zero ✓.
+2. Each validity value beats the different-trait, different-method values in its row and column: .45 > .15 and .12; .40 > .15 and .12 ✓.
+3. Each validity value beats the different-trait, same-method values: .45 > .38 and .30; .40 > .38 and .30 ✓ (but .40 vs .38 is a close call).
+
+**Answer:** All three criteria are met, though the stigma self-report shares a fair amount of method variance with the literacy self-report.
+:::
+
+## Corrections, criteria and decisions
+
+- **Correct for attenuation carefully.** The corrected correlation estimates the relation with perfectly reliable measures: useful for theory, not for practice. Report both. With poorly estimated reliabilities, corrected values can exceed 1.
+- **Correct for range restriction** only when you know the unrestricted SD (Thorndike's Case II formula). It's standard in admissions research, where outcomes exist only for admitted students.
+- **The criterion problem.** A criterion is itself a measure, with its own validity. "Saw a counselor" depends on access, waitlists and family permission, not only literacy. **Criterion contamination** happens when the criterion is influenced by the predictor, for example, if counselors saw Raíces scores and reached out to low scorers.
+- **Validity generalization.** Coefficients vary across settings partly from sampling error, unreliability and range restriction. Meta-analysis can estimate how much true variation remains.
+
+::: {.box .worked}
+**Problem.** In School A (with a Spanish-speaking counselor) Raíces predicts counseling use with OR = 2.9. In School B (no Spanish-speaking counselor) the OR for Spanish-dominant students is 1.4. Is the scale less valid in School B?
+
+1. The **criterion** (seeing a counselor) depends on access. In School B, knowing where to get help doesn't translate into getting it if no counselor speaks your language.
+2. The weaker relation may reflect the criterion, not the scale.
+
+**Answer:** Not necessarily. This is the criterion problem, and it's itself an important finding about **consequences** and access.
+:::
+
+## Summary
+
+- Relations to other variables include **convergent, discriminant, criterion** (concurrent, predictive), **group-difference** and **incremental** evidence.
+- Write **predictions** before analyzing; discriminant predictions rule out key rebuttals.
+- **MTMM**: same-trait, different-method correlations should exceed different-trait correlations.
+- **Unreliability** and **range restriction** shrink validity coefficients; corrections serve theory, not decisions.
+- Raíces: $r$ ≈ .51 with intentions, ≈ .00 with social desirability, and higher fall scores predict counseling use by spring.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 4, "Psychometric Validity: Basic Concepts" (convergent, discriminant and criterion evidence) ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

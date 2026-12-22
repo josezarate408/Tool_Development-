@@ -1,0 +1,20 @@
+quiz_from:
+  - "4-6-fairness: all"
+practice_from:
+  - "4-6-fairness: all"
+challenges:
+  - title: "Item means by group"
+    task: "<p>Compare the four help items' means for English- and Spanish-dominant students.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nsub <- subset(raices, language != \"Both\")\naggregate(sub[paste0(\"help\", 1:4)], list(language = sub$___), mean)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nsub <- subset(raices, language != \"Both\")\naggregate(sub[paste0(\"help\", 1:4)], list(language = sub$language), mean)\n"
+    check: "TRUE"
+    hint: "Group by <code>language</code>."
+    win: "Only help3 shows a big gap: a sign that one item, not the construct, differs."
+  - title: "An odds ratio for DIF"
+    task: "<p>In a score band, 45 of 60 group A and 30 of 60 group B answered correctly. Compute the odds ratio (A vs B).</p>"
+    data: false
+    starter: "odds_a <- 45 / (60 - 45)\nodds_b <- 30 / (60 - 30)\nor <- odds_a / ___\nor\n"
+    solution: "odds_a <- 45 / (60 - 45)\nodds_b <- 30 / (60 - 30)\nor <- odds_a / odds_b\nor\n"
+    check: "if (!exists(\"or\") || abs(or - 3) > 1e-8) \"Divide group A's odds by group B's.\" else TRUE"
+    hint: "Divide by <code>odds_b</code>."
+    win: "OR = 3: within this band, group A has three times the odds of success."
