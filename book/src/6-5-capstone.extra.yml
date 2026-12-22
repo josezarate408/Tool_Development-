@@ -1,0 +1,12 @@
+quiz_from:
+  - "6-5-capstone: all"
+practice_from:
+  - "6-5-capstone: all"
+challenges:
+  - title: "Recompute the headline evidence"
+    task: "<p>Score the 15 retained items and compute alpha, the SEM, and the correlation with help-seeking intentions.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\nS <- var(raices[items]); k <- ncol(S)\nalpha <- k / (k - 1) * (1 - sum(diag(S)) / sum(S))\ntotal <- rowSums(raices[items])\nsem <- sd(total) * sqrt(1 - ___)\nround(c(alpha = alpha, SEM = sem, r_intent = cor(total, raices$help_intent)), 2)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4); raices[stig] <- 6 - raices[stig]\nitems <- c(paste0(\"rec\", 1:3), paste0(\"help\", 1:4), stig, paste0(\"cult\", 1:4))\nS <- var(raices[items]); k <- ncol(S)\nalpha <- k / (k - 1) * (1 - sum(diag(S)) / sum(S))\ntotal <- rowSums(raices[items])\nsem <- sd(total) * sqrt(1 - alpha)\nround(c(alpha = alpha, SEM = sem, r_intent = cor(total, raices$help_intent)), 2)\n"
+    check: "if (!exists(\"sem\") || abs(sem - sd(total) * sqrt(1 - alpha)) > 1e-8) \"Use alpha as the reliability in the SEM formula.\" else TRUE"
+    hint: "SEM = SD × sqrt(1 − reliability); here reliability is <code>alpha</code>."
+    win: "α ≈ .81, SEM ≈ 3.9, r ≈ .51: three links of the argument in one line."

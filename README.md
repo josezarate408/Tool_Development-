@@ -11,20 +11,20 @@ An interactive textbook in 30 chapters that takes you from first principles to a
 | 5. Interpreting standardized test results | 5.1–5.5 | Norms, derived scores, score reports, cut scores and screening, ethics and consequences |
 | 6. Modern measurement theory | 6.1–6.5 | Why IRT, Rasch/2PL/3PL, polytomous IRT, information, CAT, linking, IRT DIF, and a capstone validity argument |
 
-Each chapter reads like a book chapter: learning goals, an opening case, numbered sections marked *Foundations*, *Core* and *Going further*, simulations embedded where each idea is taught, real R output from the practice data, an exercise on the running **Raíces** project, a summary, key terms, a practice simulation, review questions, questions to think with, a write-to-learn prompt, and further reading. Every chapter points to the matching chapter of Lynette Bikos's free textbook, [*ReCentering Psych Stats: Psychometrics*](https://lhbikos.github.io/ReC_Psychometrics/).
-
-Simulations include an observed = true + error explorer, live item analysis for a multiple-choice test and a Likert scale, an α explorer, score bands around cut scores, a score converter on the normal curve, κ vs percent agreement, a G-study/D-study planner, content validity ratios, scree plots with parallel analysis, rival CFA models, attenuation and range restriction, a DIF explorer, a screening simulator (sensitivity, specificity, predictive values), IRT item characteristic and information curves, graded response model category curves, and a short-form builder from an item bank.
+Each chapter is laid out like the companion *Learning Statistics with R* book (a Jupyter Book–style interface): plain-English explanations, numbered sections, figures made with R, live R code with its real output, a **worked example in every section** (a problem with step-by-step solution), a summary, a quiz ("Test yourself") and "Code it yourself" challenges that run R in the browser. Every chapter points to the matching chapter of Lynette Bikos's free textbook, [*ReCentering Psych Stats: Psychometrics*](https://lhbikos.github.io/ReC_Psychometrics/).
 
 ## Files
 
-- Home page: `index.html`
-- Chapters: `lessons/` (each loads `assets/lesson.js`, `assets/lesson.css`, `assets/shell.js`)
+- Home page: `index.html`; chapters: `chapters/`; figures: `figures/`; search index: `search.json`
+- Chapter sources: `book/src/*.Rmd` (text, R code, worked examples) and `book/src/*.extra.yml` (quiz and code challenges)
+- Build: `python3 book/build.py` (all chapters) or `python3 book/build.py 3.3` (one chapter). Needs R with knitr, ggplot2, psych, GPArotation, lavaan, MASS, eRm, lme4 and patchwork, plus pandoc and Node (KaTeX in `book/node_modules`).
+- Older interactive lessons (with simulations) remain in `lessons/` for reference.
 - Case study: `case-study.html`; notebook: `notebook.html` (exports Markdown; backup/restore JSON)
 - Practice data: `data/` (simulated with `data/make_data.R`; run `Rscript data/make_data.R` from the repository root to regenerate)
 
-Progress is stored in the browser under keys starting with `pm-`, separate from the other two sites.
+Progress is stored in the browser under keys starting with `pb-`, separate from the other sites.
 
-All chapter text, the Raíces project and its data are original and invented for teaching. R output was produced with R 4.3 and the packages psych, GPArotation, lavaan, MASS and eRm; `mirt` code is shown for reference.
+All chapter text, the Raíces project and its data are original and invented for teaching. R output was produced with R 4.3 and the packages psych, GPArotation, lavaan, MASS, eRm and lme4; `mirt` code is shown for reference. 2PL and graded-response parameters are obtained from lavaan's categorical factor analysis, which is equivalent to normal-ogive IRT.
 
 ## Publish with GitHub Pages
 

@@ -1,0 +1,219 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+Once items are calibrated, how do you build better forms, test adaptively, keep scores comparable across years, and check items for DIF?
+
+The team piloted eight new knowledge items alongside the original twelve and calibrated all twenty on one $\theta$ scale. Next year's form can only have eight items (class time is short). The mastery decision sits at $\theta \approx 0.1$. Which eight items give the most precise decisions there?
+
+This is IRT's practical payoff. Because each item has known parameters on a common scale, you can assemble forms to a target, give different students different items and still compare them, link a new form to an old one, and test items for DIF by comparing their curves across groups.
+
+```{r prep, message=FALSE}
+suppressMessages(library(lavaan))
+tst <- read.csv("raices_test.csv"); key <- read.csv("raices_test_key.csv")
+key$key[key$item == "q07"] <- "D"
+sc <- sapply(key$item, function(i) as.numeric(tst[[i]] == key$key[key$item == i]))
+fit <- cfa(paste("K =~", paste(colnames(sc), collapse = " + ")), data = as.data.frame(sc), ordered = colnames(sc), std.lv = TRUE, estimator = "WLSMV")
+pe <- parameterEstimates(fit, standardized = TRUE)
+lam <- pe$std.all[pe$op == "=~"]; tau <- pe$est[pe$op == "|"]
+bank <- data.frame(item = colnames(sc), a = 1.702 * lam / sqrt(1 - lam^2), b = tau / lam)
+# eight new pilot items (illustrative parameters on the same scale)
+bank <- rbind(bank, data.frame(item = paste0("n", 1:8), a = c(1.6, 1.2, 1.9, 0.9, 1.4, 1.7, 1.1, 1.5), b = c(0.2, -0.4, 0.0, 1.0, 0.4, -0.1, 0.7, 0.1)))
+info <- function(a, b, th) a^2 * plogis(a * (th - b)) * (1 - plogis(a * (th - b)))
+```
+
+## Designing for a purpose
+
+In CTT, you can improve reliability by adding items, but you can't say **where** on the scale you're gaining precision. In IRT, you can. A screening test should be most precise near the screening cut; a growth measure should be precise across the whole range; a test for selecting the top 5% should be precise at the high end. The same item bank can produce all three forms.
+
+::: {.box .worked}
+**Problem.** For each purpose, where should test information be highest? (a) Identify students below a mastery cut at θ = 0.1. (b) Track growth from 9th to 12th grade. (c) Choose 10 students for a peer-educator program from 480.
+
+1. (a) Peak information **at θ ≈ 0.1**.
+2. (b) **Flat, broad** information across the whole expected range (say θ from −2 to +2).
+3. (c) Peak at the **high end**: the top 10 of 480 is about the top 2%, θ ≈ 2.
+
+**Answer:** Same bank, three different item selections.
+:::
+
+## Information is additive
+
+Because item information adds up, the **test information function** is the sum of the item information functions, and the conditional standard error is $SE(\theta) = 1/\sqrt{I(\theta)}$. This lets you design a test **backward** from the precision you need:
+
+1. Decide where precision matters (a cut, a range of θ for growth, or the whole distribution).
+2. Set a target information function (for example, $I \ge 4$ at the cut, so SE ≤ 0.5).
+3. Choose items whose information is concentrated where you need it, subject to the blueprint.
+
+```{r tif}
+cur <- bank[1:12, ]
+item_info_cut <- setNames(round(info(cur$a, cur$b, 0.1), 2), cur$item)
+item_info_cut
+c(test_info_at_cut = sum(item_info_cut), SE = 1 / sqrt(sum(item_info_cut)))
+```
+
+A rough translation to reliability: when θ is scaled with SD 1, a reliability-like value at θ is $1 - SE^2(\theta)$. SE = 0.5 corresponds to about .75; SE = 0.32 to about .90. Unlike α, this varies along the scale.
+
+::: {.box .worked}
+**Problem.** Three items have information 0.6, 0.4 and 0.1 at θ = 0.1. What are the test information and SE at that point? How many more items with information 0.5 would bring SE down to 0.5?
+
+1. Test information $= 0.6 + 0.4 + 0.1 = 1.1$; SE $= 1/\sqrt{1.1} = 0.95$.
+2. SE = 0.5 needs $I = 1/0.5^2 = 4$.
+3. Additional information needed: $4 - 1.1 = 2.9$, or $2.9/0.5 = 5.8$ → **6 more items**.
+
+**Answer:** SE ≈ 0.95 now; about 6 well-targeted items would get it to 0.5.
+:::
+
+## Assembling a targeted short form
+
+Pick the 8 items with the most information at the cut (a simple "greedy" assembly; real assembly also enforces blueprint coverage):
+
+```{r assemble}
+bank$info_cut <- info(bank$a, bank$b, 0.1)
+best8 <- bank[order(-bank$info_cut), ][1:8, ]
+best8$info_cut <- round(best8$info_cut, 2); best8[, c("a", "b")] <- round(best8[, c("a", "b")], 2)
+best8
+c(info_8 = sum(best8$info_cut), SE_8 = 1 / sqrt(sum(best8$info_cut)))
+```
+
+```{r tiffig, fig.height=3.6, fig.cap="Test information for the current 12 items (grey) and for the 8-item form chosen for the cut (blue). Despite having fewer items, the targeted form is more informative near θ = 0.1 (dashed line), and less informative far from it."}
+th <- seq(-3, 3, 0.05)
+tif <- rbind(data.frame(th, I = rowSums(sapply(1:12, function(j) info(cur$a[j], cur$b[j], th))), form = "Current 12 items"),
+             data.frame(th, I = rowSums(sapply(1:8, function(j) info(best8$a[j], best8$b[j], th))), form = "Targeted 8 items"))
+ggplot(tif, aes(th, I, colour = form)) + geom_vline(xintercept = 0.1, linetype = 2, colour = grey) + geom_line(linewidth = 1.3) + scale_colour_manual(values = c(grey, blue), name = NULL) +
+  labs(x = expression(theta), y = "Test information") + theme(legend.position = "bottom")
+```
+
+::: {.box .worked}
+**Problem.** Why does q01 ($b \approx -3.3$) contribute almost nothing at the cut, even though it discriminates reasonably?
+
+1. 2PL information peaks at $\theta = b$ and falls off with distance.
+2. At θ = 0.1, q01 is more than 3 units above its location: $P \approx$ `r f(plogis(bank$a[1] * (0.1 - bank$b[1])), 3)`, so $P(1 - P)$ is tiny.
+3. Its information there is `r f(info(bank$a[1], bank$b[1], 0.1), 3)`.
+
+**Answer:** Nearly everyone near the cut gets q01 right, so it can't help separate students there.
+:::
+
+## Computerized adaptive testing
+
+**CAT** takes targeting to its limit: every examinee gets the items most informative at **their own** θ (Wainer, 2000; Weiss, 1982).
+
+1. Start with a provisional θ (often 0).
+2. Choose the unused item with maximum information at the current θ (subject to content balancing and exposure control).
+3. Score the response and update θ (usually EAP).
+4. Stop when SE(θ) falls below a target or a maximum length is reached.
+
+```{r cat}
+set.seed(64)
+eap2 <- function(resp, a, b, q = seq(-4, 4, length.out = 81)) {
+  like <- sapply(q, function(t) prod(ifelse(resp == 1, plogis(a * (t - b)), 1 - plogis(a * (t - b)))))
+  post <- like * dnorm(q); post <- post / sum(post); m <- sum(q * post)
+  c(theta = m, se = sqrt(sum((q - m)^2 * post)))
+}
+run_cat <- function(true_theta, max_items = 10, se_stop = 0.45) {
+  used <- integer(0); resp <- integer(0); est <- c(theta = 0, se = 1)
+  while (length(used) < max_items && est["se"] > se_stop) {
+    avail <- setdiff(seq_len(nrow(bank)), used)
+    j <- avail[which.max(info(bank$a[avail], bank$b[avail], est["theta"]))]
+    used <- c(used, j); resp <- c(resp, rbinom(1, 1, plogis(bank$a[j] * (true_theta - bank$b[j]))))
+    est <- eap2(resp, bank$a[used], bank$b[used])
+  }
+  c(true = true_theta, est, items = length(used))
+}
+round(t(sapply(c(-1.5, 0, 1.5), run_cat)), 2)
+```
+
+Each simulated student got at most 10 of the 20 items. Estimates for students far from the middle are rough and pulled toward 0, because this small bank has few very easy or very hard items and EAP shrinks toward the prior mean; a real CAT bank has hundreds of items spread across the range. Because each item is chosen to be informative, CATs typically reach a given precision with about half the items of a fixed form. Requirements: a large, well-calibrated bank; content balancing; **exposure control** so popular items aren't overused and leaked; and evidence that items behave the same in adaptive and paper contexts. In R, the `catR` and `mirtCAT` packages simulate and deliver CATs.
+
+::: {.box .worked}
+**Problem.** A CAT's current estimate is θ = 0.8. Three unused items have ($a$, $b$) = (1.5, 0.7), (2.0, −1.0) and (1.0, 0.9). Which does it pick next?
+
+1. Information at 0.8: item 1: $P = \text{logistic}(1.5 \times 0.1) = 0.537$; $I = 2.25 \times 0.537 \times 0.463 = 0.56$.
+2. Item 2: $P = \text{logistic}(2.0 \times 1.8) = 0.973$; $I = 4 \times 0.973 \times 0.027 = 0.10$.
+3. Item 3: $P = \text{logistic}(-0.1) = 0.475$; $I = 1 \times 0.475 \times 0.525 = 0.25$.
+
+```{r}
+round(c(info(1.5, 0.7, 0.8), info(2.0, -1.0, 0.8), info(1.0, 0.9, 0.8)), 2)
+```
+
+**Answer:** Item 1. It's well targeted and discriminating; item 2's high $a$ is wasted because it's far too easy for this student.
+:::
+
+## Linking and equating
+
+Next year's knowledge test will have new items. To compare years, both forms' scores must be on one scale. Common designs (Kolen & Brennan, 2014):
+
+| Design | How | Assumption |
+|---|---|---|
+| Single group | Same students take both forms | No order or fatigue effects (counterbalance) |
+| Random groups | Randomly equivalent groups each take one form | Groups are equivalent in ability |
+| **Common-item nonequivalent groups** | Different cohorts; both forms share **anchor** items | Anchors behave the same in both administrations and represent the test's content |
+
+With anchor items, you can calibrate both forms together (concurrent calibration) or calibrate separately and find the linear transformation $\theta^* = A\theta + B$ that puts one scale on the other. The **mean–sigma** method uses the means and SDs of the anchors' $b$ parameters:
+
+$$A = \frac{SD(b_{\text{old}})}{SD(b_{\text{new}})}, \qquad B = \bar{b}_{\text{old}} - A\,\bar{b}_{\text{new}}$$
+
+Anchors should be at least 20% of the test, cover the blueprint, keep the same position and wording, and be checked for **drift**: an anchor whose parameters change (because it was taught to, or leaked) is removed from the link.
+
+```{r link}
+b_old <- c(-1.27, -0.59, 0.10, 0.62, 1.27)          # anchors on last year's scale
+b_new <- c(-1.55, -0.85, -0.20, 0.30, 0.95)         # the same anchors, calibrated this year
+A <- sd(b_old) / sd(b_new); B <- mean(b_old) - A * mean(b_new)
+c(A = A, B = B)
+round(A * b_new + B, 2)                             # new-year anchors on the old scale
+```
+
+::: {.box .worked}
+**Problem.** For the anchors above: last year mean 0.03, SD 1.00; this year mean −0.27, SD 0.97. A new item has $b = 0.50$ on this year's scale. Put it on last year's scale.
+
+1. $A = 1.00/0.97 = 1.02$ (1.022 before rounding).
+2. $B = 0.03 - 1.02 \times (-0.27) = 0.03 + 0.28 = 0.30$.
+3. $b^* = 1.02 \times 0.50 + 0.30 = 0.81$.
+
+**Answer:** The item is at about 0.81 on last year's scale. This year's group was more knowledgeable, so items looked about 0.3 easier on this year's scale.
+:::
+
+Two forms are **equated** only if they measure the same construct with equal reliability, and it shouldn't matter to the examinee which form they take. Weaker forms of linking (concordance, projection) relate scores on different tests but don't make them interchangeable.
+
+## DIF with IRT
+
+IRT gives a direct definition of DIF: an item's parameters differ across groups once the groups are placed on a common θ scale. Approaches:
+
+- **Likelihood-ratio DIF** (Thissen, Steinberg, & Wainer): fit a multi-group model with the item's parameters constrained equal, then freed; a significant χ² flags DIF. In mirt, `multipleGroup()` followed by `DIF()`.
+- **Lord's χ²**: compares the item's parameters across groups using their standard errors.
+- **Area measures** (Raju): the area between the groups' ICCs, signed (uniform DIF) or unsigned (both kinds).
+- **Ordinal logistic regression with IRT θ** as the matching variable (`lordif`).
+
+```{r area}
+th <- seq(-4, 4, 0.01)
+icc <- function(a, b) plogis(a * (th - b))
+ref <- icc(1.5, 0.0); foc_uniform <- icc(1.5, 0.6); foc_nonuni <- icc(0.8, 0.0)
+w <- dnorm(th); w <- w / sum(w)                                   # weight by where students are
+round(c(uniform_signed = sum((ref - foc_uniform) * w), nonuniform_signed = sum((ref - foc_nonuni) * w),
+        nonuniform_unsigned = sum(abs(ref - foc_nonuni) * w)), 3)
+```
+
+Effect sizes matter: with large samples, trivial DIF is significant. Report differences in **expected** item and test scores between groups at the same θ, and ask whether DIF changes any decisions.
+
+::: {.box .worked}
+**Problem.** For one item, the reference group has $b = 0$ and the focal group $b = 0.6$ (same $a = 1.5$). At θ = 0, what's each group's probability of success? What kind of DIF is this?
+
+1. Reference: $P = \text{logistic}(0) = 0.50$.
+2. Focal: $P = \text{logistic}(1.5 \times (0 - 0.6)) = \text{logistic}(-0.9) = 0.29$.
+3. Same slope, shifted location → **uniform** DIF against the focal group.
+
+**Answer:** .50 vs .29 at the same θ: a 21-point gap. This is the IRT picture of the help3 result in Chapter 4.6.
+:::
+
+## Summary
+
+- Test information is the **sum** of item information; $SE(\theta) = 1/\sqrt{I(\theta)}$.
+- Target information where decisions are made; very easy or very hard items add little at a central cut.
+- **CAT** picks the most informative item at each provisional θ; it needs a large calibrated bank, content balancing and exposure control.
+- **Linking** puts forms on one scale; common-item designs need representative, stable anchors (mean–sigma, Stocking–Lord).
+- **IRT DIF** compares item parameters across groups on a common θ scale; report effect sizes.
+- Companion reading: Bikos's book covers the CTT and factor-analytic groundwork; for IRT applications, see the free mirt and mirtCAT documentation (Chalmers, 2012, 2016), and Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 12, "Invariance Testing," for the factor-analytic view of DIF ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

@@ -1,0 +1,154 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+After construction, item analysis, reliability, validity, interpretation and IRT, what can you honestly claim about Raíces scores, and what can't you?
+
+The district's assessment director asks for a two-page summary she can bring to the school board: "Can we use this scale, and for what?" Every chapter of this book has produced a piece of evidence. Some pieces support the intended use; some point to problems; some show where evidence is still missing.
+
+This chapter assembles them into a **validity argument** (Kane, 2013): the chain of inferences from students' answers to decisions, each backed by evidence or flagged as weak. It's also a review of the whole book, and a template for the technical report you'd write for your own measure.
+
+## From pieces to an argument
+
+A list of statistics isn't a validity argument. An argument states a **claim**, the **inferences** the claim depends on, the **evidence** for each, and the plausible **alternatives** that the evidence does or doesn't rule out. A reader should be able to see at a glance what the scores can be used for, and why.
+
+::: {.box .worked}
+**Problem.** Place each finding under the inference it bears on (scoring, generalization, extrapolation, group comparison, decision): (a) the q07 key was wrong and has been fixed; (b) ω total = .86; (c) Raíces correlates .51 with help-seeking intentions; (d) the help3 intercept differs by language; (e) teachers will receive class-level reports only.
+
+1. (a) **Scoring**.
+2. (b) **Generalization**.
+3. (c) **Extrapolation** (relations to other variables).
+4. (d) **Group comparison** (fairness/invariance).
+5. (e) **Decision/implication**.
+
+**Answer:** scoring, generalization, extrapolation, group comparison, decision.
+:::
+
+## The evidence, recomputed
+
+Here are the key numbers from across the book, computed in one place from the pilot data:
+
+```{r evidence, message=FALSE}
+suppressMessages(library(lavaan))
+stig <- paste0("stig", 1:4); raices[stig] <- 6 - raices[stig]
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))
+raices$total <- rowSums(raices[items])
+om <- suppressWarnings(omega(raices[items], nfactors = 4, plot = FALSE))
+retest <- read.csv("raices_retest.csv"); retest[stig] <- 6 - retest[stig]; retest$total2 <- rowSums(retest[items])
+both <- merge(raices[c("id", "total")], retest[c("id", "total2")], by = "id")
+m4 <- 'REC =~ rec1 + rec2 + rec3
+       HELP =~ help1 + help2 + help3 + help4
+       STIG =~ stig1 + stig2 + stig3 + stig4
+       CULT =~ cult1 + cult2 + cult3 + cult4'
+fit4 <- cfa(m4, data = raices, estimator = "MLR")
+evidence <- c(alpha = om$alpha, omega_total = om$omega.tot, omega_h = om$omega_h,
+              retest_r = cor(both$total, both$total2), SEM = sd(raices$total) * sqrt(1 - om$alpha),
+              CFI = unname(fitMeasures(fit4, "cfi.robust")), RMSEA = unname(fitMeasures(fit4, "rmsea.robust")),
+              r_intentions = cor(raices$total, raices$help_intent), r_social_desirability = cor(raices$total, raices$social_desir))
+round(evidence, 2)
+```
+
+## The Raíces validity argument
+
+**Intended interpretation:** higher Raíces scores indicate greater culturally relevant mental health literacy among 9th–12th graders in the district. **Intended use:** compare class, school and district means before and after the literacy unit to evaluate and improve it.
+
+| Inference | Evidence for | Rebuttals and gaps | Status |
+|---|---|---|---|
+| **Scoring** | Key audit (q07 fixed); reverse-scoring checked; bilingual forms keyed identically | None outstanding | Supported |
+| **Generalization** | α ≈ .81, ω total ≈ .86; retest ≈ .84; SEM ≈ 3.9 raw points; class means far more precise than individual scores | Facet reliability (.72–.75) modest; one district and one season | Supported for totals and group means; limited for individual facets |
+| **Extrapolation** | Content review and blueprint alignment; four-factor and second-order CFA; $r$ ≈ .51 with intentions, ≈ .00 with social desirability; predicts later counseling use | Facet thinned after rec4 removed; midpoint interpretation issues; stigma factor confounded with negative wording | Supported, with item revisions planned |
+| **Group comparison** | Configural and metric invariance across language groups; no latent mean differences under partial invariance | help3 intercept non-invariant (bias traced to portal access) | Supported once help3 is revised or freed |
+| **Decision / implication** | Class-level reports; responsible-use statement; consequences review planned | No evidence for individual referral; risk of unintended tracking; consequences not yet observed | Supported for program evaluation only |
+
+```{r chainfig, echo=FALSE, fig.width=9, fig.height=2.6, fig.cap="The Raíces argument as a chain, coloured by status: green = supported, orange = supported with a fix or gap. The weakest links are the group comparison (help3) and the decision inference (no consequence data yet)."}
+ch <- data.frame(x = 1:5, lab = c("Scoring", "Generalization", "Extrapolation", "Group\ncomparison", "Decision /\nimplication"), st = c("ok", "ok", "ok", "fix", "fix"))
+ggplot(ch) + geom_segment(aes(x = 1, xend = 5, y = 1, yend = 1), colour = grey, linewidth = 2) + geom_label(aes(x, 1, label = lab, fill = st), colour = "white", size = 4, label.size = 0, label.padding = unit(0.5, "lines")) +
+  scale_fill_manual(values = c(ok = green, fix = orange), guide = "none") + coord_cartesian(xlim = c(0.5, 5.5)) + theme_void()
+```
+
+The argument is only as strong as its **weakest link**. For the intended use, the weakest links are help3 (fixable) and the absence of consequence data (collect after year one). For any individual-level use, the argument fails at the decision inference.
+
+::: {.box .worked}
+**Problem.** A board member asks: "Can we use Raíces to decide which individual students get counseling referrals?" Which inference fails, and what numbers show it?
+
+1. Generalization for individuals: facet reliabilities ≈ .73; the total's SEM ≈ `r f(evidence["SEM"], 1)` points, so a 95% band is about ±`r f(1.96 * evidence["SEM"], 1)` on a scale where most students fall within about 38–56.
+2. Decision/implication: no evidence that referring by Raíces scores helps students; the predictive AUC was only about .76 (Chapter 4.5).
+3. Fairness: help3's bias would push Spanish-dominant students' scores down.
+
+**Answer:** The decision inference (and individual-level generalization) fails. The answer is "no, not for individual referral," with the reasons.
+:::
+
+## What the whole book adds up to
+
+| Part | What it established for Raíces |
+|---|---|
+| 1. Construction | Construct map with four facets including family and community help; blueprint; items reviewed by experts and community members; cognitive interviews |
+| 2. Item statistics | Miskeyed q07 found and fixed; q06 flagged as non-discriminating; rec4 dropped; 15 items retained |
+| 3. Reliability | α ≈ .81, ω total ≈ .86, $\omega_h$ ≈ .61; SEM ≈ 3.9 points; reliable change needs about 11 points |
+| 4. Validity | Four-factor structure; second-order model; convergent and discriminant evidence; help3 DIF by language |
+| 5. Interpretation | Local norms (M ≈ 47, SD ≈ 8.8); derived scores; facet profiles too imprecise for individuals |
+| 6. Modern theory | Knowledge test calibrated (2PL/Rasch); q06 misfits; targeted short form and linking plan for next year; Help items' categories function well (GRM) |
+
+::: {.box .worked}
+**Problem.** Rank these planned improvements by how much they'd strengthen the argument **for the intended use**: (a) rewrite help3; (b) add a fourth recognition item; (c) collect consequence data after year one; (d) build a CAT version.
+
+1. (a) Fixes the known bias in group comparisons → **high**.
+2. (c) Fills the empty decision/implication link → **high**.
+3. (b) Restores blueprint balance; modest gain in facet reliability → **medium**.
+4. (d) Useful for individual precision, which isn't the intended use → **low** for now.
+
+**Answer:** (a) and (c) first, then (b); (d) only if the intended use changes.
+:::
+
+## Writing the summary for the board
+
+A good board summary leads with the answer, states the evidence briefly, names the limits, and says what happens next:
+
+> **Can we use the Raíces scale?** Yes, for evaluating the mental health literacy unit at the class, school and district level. Students' answers are consistent (reliability about .81–.86), the scale's structure matches its four planned areas, and scores relate to students' willingness to seek help as expected, but not to wanting to look good on surveys.
+>
+> **What we fixed and are fixing.** One answer key error on the knowledge test was corrected. One item about the online counseling portal was harder for Spanish-speaking students for reasons unrelated to literacy; it is being rewritten.
+>
+> **What the scale should not be used for.** Decisions about individual students (referrals, grades or placement). Individual scores are too imprecise, and the scale wasn't designed for that purpose.
+>
+> **Next steps.** Revise two items, re-pilot, and review how results are used after the first year.
+
+::: {.box .worked}
+**Problem.** Rewrite this sentence for the board: "The scale demonstrated adequate internal consistency (α = .81) and configural and metric invariance, with partial scalar invariance across language groups."
+
+1. Replace jargon with meaning: "internal consistency" → "students answer the items consistently"; invariance → "the scale works the same way for English- and Spanish-dominant students."
+2. Keep the important exception: one item didn't.
+
+**Answer:** "Students answered the items consistently, and the scale works the same way for English- and Spanish-dominant students except for one item, which is being rewritten."
+:::
+
+## Validation never ends
+
+The argument must be revisited when anything changes: a new population (another district, middle schoolers), a new form (revised help3, new items), a new language, a new mode (online vs paper), or a new use. Each change raises specific rebuttals. A new use, such as screening, requires a new interpretation/use argument from the start.
+
+Two broader lessons. First, psychometric evidence is never value-free: choices about the construct, the comparison groups, which differences count as bias, and which consequences matter reflect values, and they're better made openly and with the communities affected (Chapter 4.1; Randall, 2021). Second, the best evidence often came from the least technical methods: a misprinted key, a student explaining what "3" meant, a parent pointing out that the portal is English-only. **Statistics flag; people explain.**
+
+::: {.box .worked}
+**Problem.** A neighboring district wants to use Raíces with 7th and 8th graders. List three inferences that need new evidence and one study for each.
+
+1. **Generalization**: reliability may differ in younger students → compute ω and retest stability in a 7th–8th grade pilot.
+2. **Extrapolation**: reading level and content fit may differ → cognitive interviews with younger students; check the factor structure (CFA).
+3. **Group comparison**: invariance between middle and high school students → multi-group CFA by school level before comparing means.
+
+**Answer:** New population, new evidence. The existing argument doesn't transfer automatically.
+:::
+
+Where to go next: Bikos's *ReCentering Psych Stats: Psychometrics* works through EFA, CFA, invariance and hybrid models with full R code and homework examples; Brown (2015) for CFA; de Ayala (2022) and the mirt documentation for IRT; and the *Standards* (2014) as the reference you'll return to most.
+
+## Summary
+
+- A **validity argument** links evidence to each inference from responses to decisions.
+- Raíces is supported for **group-level program evaluation** in this district, with help3 to fix.
+- It is **not** supported for individual decisions; that would need a new argument and new evidence.
+- **Validation is ongoing**: new populations, forms, languages or uses require new evidence.
+- Values and community voices are part of measurement, not outside it.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 14, "Additional Simulations," for practice problems that rehearse the whole workflow on new scales ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).
