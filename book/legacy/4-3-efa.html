@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Internal structure I: exploratory factor analysis</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'4.3', level:3, title:'Internal structure I: exploratory factor analysis',
+question:`Do the 15 Raíces items group together the way the blueprint says they should?`,
+intro:`<p>The blueprint promised four facets: recognizing concerns, knowing how to get help, stigma resistance, and culture and family. Ms. Ortega wants to report four subscale scores. Before she can, someone has to check whether students' answers actually cluster into four groups, or whether everything is really one general "literacy" factor, or whether the stigma items (all worded negatively) form a separate "negative wording" factor.</p>
+<p>Exploratory factor analysis (EFA) asks the data how many dimensions underlie the correlations among items, and which items go with which. It's evidence based on <b>internal structure</b>.</p>`,
+goals:[`Explain the common factor model and how it differs from principal components analysis`,`Check factorability (KMO, Bartlett) and choose an extraction method`,`Decide how many factors to retain using parallel analysis rather than the Kaiser rule`,`Choose an oblique or orthogonal rotation and interpret a pattern matrix`,`Run and report an EFA of the Raíces scale in R`],
+predict:{q:`the "eigenvalue greater than 1" rule is the most accurate way to decide how many factors to keep.`, options:[`True, it's the standard`,`False, it often keeps too many`], answer:1,
+ go:`Change loading size, factor correlation and sample size. Each time, decide how many factors you'd retain, then compare with parallel analysis.`,
+ reveal:`The Kaiser rule is the default in some software but routinely overextracts, especially with many items and small samples. Parallel analysis keeps only factors whose eigenvalues beat those from random data of the same size. Strongly correlated factors and small samples are where every rule struggles.`},
+lab:{type:'factor', title:'How many factors?', factors:2, p:10, intro:`Ten items are generated from two factors (items 1–5 and 6–10). You control the loadings, how strongly the factors correlate, and sample size.`},
+ideaTitle:`The common factor model`,
+idea:`<p>The common factor model says each item's score is partly due to one or more <b>common factors</b> shared with other items and partly due to a <b>unique</b> part (specific variance plus error):</p>
+<div class="math-box">x<sub>j</sub> = λ<sub>j1</sub>F<sub>1</sub> + λ<sub>j2</sub>F<sub>2</sub> + … + u<sub>j</sub>, &nbsp;&nbsp; so &nbsp; <b>Σ = ΛΦΛ′ + Ψ</b></div>
+<details class="decode"><summary>Decode the formula</summary><dl><div><dt>λ</dt><dd>loading: how strongly an item reflects a factor</dd></div><div><dt>Λ</dt><dd>the matrix of all loadings (items × factors)</dd></div><div><dt>Φ</dt><dd>correlations among factors (identity if orthogonal)</dd></div><div><dt>Ψ</dt><dd>unique variances (diagonal)</dd></div><div><dt>Σ</dt><dd>the item covariance (correlation) matrix the model reproduces</dd></div></dl></details>
+<p>The item's <b>communality</b> (h²) is the share of its variance explained by the common factors; 1 − h² is its uniqueness. EFA estimates Λ, Φ and Ψ from the correlations, without telling the software which item belongs where. That freedom is what makes it exploratory.</p>
+<p><b>Principal components analysis (PCA)</b> is different: it summarizes all variance (including error) into weighted composites. It's a data-reduction tool, not a model of latent constructs. For scale development, where the goal is to understand latent traits, common factor methods (principal axis factoring, maximum likelihood) are preferred (Fabrigar et al., 1999).</p>`,
+terms:[[`Common factor`,`A latent variable that accounts for shared variance among items.`],[`Loading (λ)`,`The relation between an item and a factor; in an oblique solution, the pattern coefficient.`],[`Communality (h²)`,`Proportion of an item's variance explained by the common factors.`],[`Eigenvalue`,`Variance accounted for by a factor or component; the basis of scree plots.`],[`Parallel analysis`,`Retain factors whose eigenvalues exceed those from random data of the same size.`],[`Oblique rotation`,`Rotation that allows factors to correlate (oblimin, promax).`],[`Pattern vs structure matrix`,`Pattern: unique contribution of a factor to an item; structure: item–factor correlations.`]],
+book:[
+ {h:`When EFA, when CFA?`, level:'basic', html:`<p>Use EFA when you don't yet have a firm hypothesis about structure, or when you want the data to challenge your blueprint. Use confirmatory factor analysis (Chapter 4.4) when you specify the structure in advance and test it. In practice, scale developers often run EFA in one sample (or half of the pilot) and CFA in another. Running both on the same data and calling the CFA a "confirmation" is circular.</p>
+<p>Before running EFA, check that factoring makes sense. The <b>Kaiser–Meyer–Olkin (KMO)</b> measure of sampling adequacy compares correlations with partial correlations; above .80 is good, below .60 poor. <b>Bartlett's test</b> checks that the correlation matrix isn't an identity matrix (it almost always rejects with real samples, so it's a minimal check). Sample size: more is better, and what counts is communalities and items per factor: with communalities around .40–.70 and 3–4 items per factor, a few hundred cases is usually adequate (MacCallum et al., 1999).</p>`},
+ {h:`Decide how many factors`, level:'basic', html:`<p>Generate data, look at the scree plot, decide, and compare with parallel analysis. Try at least two situations, including one with strongly correlated factors or a small sample.</p>`, sim:'main', simTitle:`How many factors?`},
+ {idea:true},
+ {h:`The decisions in an EFA`, level:'core', html:`<table class="cmp"><tr><th>Decision</th><th>Recommended default</th><th>Why</th></tr>
+<tr><td>Extraction</td><td>Principal axis factoring (robust to non-normality) or maximum likelihood (gives fit indices)</td><td>Models common variance, unlike PCA</td></tr>
+<tr><td>Correlations</td><td>Pearson for 5+ point items that are roughly symmetric; polychoric for 2–4 categories or strong skew</td><td>Pearson correlations of coarse ordinal items are attenuated</td></tr>
+<tr><td>Number of factors</td><td>Parallel analysis, checked against the scree plot, MAP, and interpretability</td><td>Kaiser rule overextracts</td></tr>
+<tr><td>Rotation</td><td>Oblique (oblimin, promax)</td><td>Psychological constructs usually correlate; if they don't, oblique returns near-zero correlations anyway</td></tr>
+<tr><td>Interpretation</td><td>Pattern loadings ≥ .30–.40; cross-loadings within about .15 of the primary are problematic</td><td>Simple structure makes subscale scores meaningful</td></tr></table>
+<p>Rotation doesn't change how well the factors explain the data; it changes how the explained variance is divided, to make the solution interpretable. Orthogonal rotation (varimax) forces uncorrelated factors, which for the Raíces facets would be implausible.</p>`},
+ {h:`EFA of the Raíces scale in R`, level:'core', html:`<p>Real output from the pilot (n = 480; stigma items reverse-scored; rec4 already removed):</p>
+<pre class="r"><code>library(psych)
+scale &lt;- read.csv("data/raices_scale.csv")
+stig  &lt;- paste0("stig", 1:4)
+scale[stig] &lt;- 6 - scale[stig]                      <span class="cm"># reverse-score</span>
+items &lt;- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))
+
+round(KMO(scale[items])$MSA, 2)
+cortest.bartlett(cor(scale[items]), n = nrow(scale))[c("chisq", "df")]</code></pre>
+<pre class="out">[1] 0.84
+$chisq  1689.705     $df  105</pre>
+<p class="rcap">KMO = .84 ("meritorious"); Bartlett's χ²(105) = 1689.7, p &lt; .001.</p>
+<pre class="r"><code>set.seed(1)
+pa &lt;- fa.parallel(scale[items], fm = "pa", fa = "fa", n.iter = 50)
+round(eigen(cor(scale[items]))$values[1:6], 2)    <span class="cm"># eigenvalues of R (Kaiser rule)</span></code></pre>
+<pre class="out">Parallel analysis suggests that the number of factors =  4
+[1] 4.10 1.73 1.54 1.31 0.78 0.66
+factor eigenvalues (data):   3.33 0.94 0.76 0.54 -0.02 -0.10
+factor eigenvalues (random): 0.38 0.26 0.20 0.16  0.12  0.08</pre>
+<p class="rcap">Four factor eigenvalues exceed their random counterparts; the fifth (−.02) doesn't. Here the Kaiser rule happens to agree.</p>
+<pre class="r"><code>f4 &lt;- fa(scale[items], nfactors = 4, fm = "pa", rotate = "oblimin")
+print(f4$loadings, cutoff = .30, sort = TRUE)
+round(f4$Phi, 2)</code></pre>
+<pre class="out">      PA2    PA1    PA3    PA4
+cult1  0.712
+cult2  0.667
+cult3  0.602
+cult4  0.598
+help1         0.679
+help2         0.594
+help3         0.655
+help4         0.623
+stig1                0.601
+stig2                0.675
+stig3                0.615
+stig4                0.603
+rec1                        0.692
+rec2                        0.665
+rec3                        0.699
+Cumulative Var 0.112 0.222 0.326 0.422
+
+     PA2  PA1  PA3  PA4
+PA2 1.00 0.47 0.33 0.30
+PA1 0.47 1.00 0.36 0.43
+PA3 0.33 0.36 1.00 0.39
+PA4 0.30 0.43 0.39 1.00</pre>
+<p>Read it this way: every item loads .59–.71 on its intended facet and below .30 on the others (clean simple structure). The factors correlate .30–.47, so oblique rotation was right, and a general literacy factor is plausible (Chapter 4.4 tests that). Together the four factors explain 42% of item variance; the rest is unique variance, which is typical for single Likert items.</p>
+<p>The software names factors PA1–PA4 in order of variance explained; you name them from content (PA2 = culture and family, PA1 = help, PA3 = stigma, PA4 = recognition). A one-factor solution, by contrast, gives loadings of only .36–.58: one factor is not enough.</p>`},
+ {h:`Writing up an EFA`, level:'core', html:`<p>Report enough that someone could reproduce your decisions: software and package; sample size; how items were scored; correlation type; factorability (KMO, Bartlett); extraction method; retention criteria and results; rotation; the full pattern matrix (not only loadings above the cutoff, in an appendix if needed), communalities, factor correlations, variance explained; and any items removed and why. Example: "Principal axis factoring with oblimin rotation was conducted on the 15 retained items (KMO = .84; Bartlett's χ²(105) = 1689.7, p &lt; .001). Parallel analysis (50 iterations) supported four factors, consistent with the blueprint. All items loaded .59–.71 on their intended factor with no cross-loadings above .30; factor correlations ranged from .30 to .47."</p>`},
+ {h:`Hazards and judgment calls`, level:'advanced', html:`<p><b>Method factors.</b> When all items on one facet are worded in the same direction (the stigma items here), a "factor" can partly reflect wording, not content. Here the stigma factor matches a planned facet, so the two explanations are confounded; mixing positively and negatively worded items within facets in the next version would help separate them.</p>
+<p><b>Ordinal data.</b> With 5-point items and roughly symmetric distributions, Pearson-based EFA is usually fine. With 2–4 categories or floor/ceiling effects, use polychoric correlations (<code>fa(..., cor = "poly")</code>), or move to item factor analysis (Chapter 6.3).</p>
+<p><b>Capitalizing on chance.</b> Each decision (dropping an item, choosing a rotation, picking 3 versus 4 factors) is made after looking at the data. Report all solutions you seriously considered, and confirm in new data. Bikos's chapters on PCA and PAF walk through the same choices with a second worked example.</p>`},
+ {h:`Plan your EFA`, level:'core', doit:true}
+],
+doit:{title:`Your EFA plan and write-up`,
+ fields:[
+ {key:'efa_plan', label:'Extraction, correlation type, retention criteria and rotation, with a reason for each', rows:4},
+ {key:'efa_result', label:'Write the results paragraph (use the Raíces output or your own)', rows:5}],
+ template:`<b>Plan.</b> {{efa_plan}}<br><b>Results.</b> {{efa_result}}`,
+ model:`<b>Plan:</b> principal axis factoring (no normality assumption; models common variance) on Pearson correlations (5-point items, skew within ±1); retention by parallel analysis checked against the scree plot and interpretability; oblimin rotation because facets are theorized to correlate. <b>Results:</b> see the model paragraph in section 4.3.5.`},
+summary:[`EFA models item correlations as due to common factors plus unique variance; PCA summarizes total variance and isn't a latent-variable model.`,`Check factorability (KMO, Bartlett) and use an adequate sample.`,`Retain factors by parallel analysis, checked against scree and interpretability; the Kaiser rule overextracts.`,`Use oblique rotation unless you have strong reason to believe factors are uncorrelated; interpret the pattern matrix.`,`The Raíces items show four clean, correlated factors matching the blueprint.`],
+practice:[
+ {q:`Factor eigenvalues from data: 2.9, 0.8, 0.5; from random data: 0.4, 0.3, 0.25. Parallel analysis suggests`, o:[`3 factors`,`1 factor`,`2 factors`], a:0, w:`All three exceed random data. Check interpretability before accepting a third factor.`},
+ {q:`Two factors correlate .65 after oblimin rotation. Varimax would`, o:[`Force them to be uncorrelated, distorting loadings`,`Give the same result`,`Increase variance explained`], a:0, w:`Orthogonal rotation imposes zero correlation.`},
+ {q:`An item loads .41 on F1 and .38 on F2. It is`, o:[`A cross-loading item: problematic for subscale scoring`,`A strong marker of F1`,`Unrelated to both`], a:0, w:`Primary and secondary loadings are within .15.`},
+ {q:`KMO = .52 suggests`, o:[`The correlations are too weak or diffuse for factoring`,`Excellent factorability`,`Four factors`], a:0, w:`Below .60 is poor.`}],
+quiz:[
+ {q:`Communality is`, o:[`The proportion of an item's variance explained by common factors`,`The correlation between factors`,`The number of factors`], a:0, w:`h² = sum of squared loadings (orthogonal case).`},
+ {q:`The main conceptual difference between PCA and common factor analysis is that PCA`, o:[`Analyzes total variance, including error`,`Is always oblique`,`Requires CFA first`], a:0, w:`Factor analysis analyzes common variance only.`},
+ {q:`In an oblique solution, the pattern matrix gives`, o:[`Each factor's unique contribution to an item`,`Item–factor correlations`,`Factor correlations`], a:0, w:`The structure matrix gives correlations.`},
+ {q:`Running EFA and CFA on the same sample is a problem because`, o:[`The CFA isn't an independent test of the structure`,`CFA needs fewer cases`,`EFA can't be rotated`], a:0, w:`Use separate samples or a holdout.`}],
+defend:[
+ {q:`A colleague used PCA with varimax and the eigenvalue > 1 rule because "that's what SPSS does." Explain what you would do instead and why it matters for the Raíces scale.`, a:`I would use principal axis factoring (or ML), parallel analysis and oblimin. PCA mixes error into components and inflates loadings; varimax forces facets that theory says correlate (help and culture, r ≈ .47) to be uncorrelated, which distorts loadings and hides the possibility of a general factor; the Kaiser rule tends to overextract with many items. With the Raíces data these choices happen to agree on four factors, but that's luck, not justification, and they can disagree in a new sample.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 8, "Principal Components Analysis," and Chapter 9, "Principal Axis Factoring" (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Fabrigar, L. R., Wegener, D. T., MacCallum, R. C., & Strahan, E. J. (1999). Evaluating the use of exploratory factor analysis in psychological research. <i>Psychological Methods, 4</i>(3), 272–299.`,`Horn, J. L. (1965). A rationale and test for the number of factors in factor analysis. <i>Psychometrika, 30</i>(2), 179–185.`,`MacCallum, R. C., Widaman, K. F., Zhang, S., & Hong, S. (1999). Sample size in factor analysis. <i>Psychological Methods, 4</i>(1), 84–99.`,`Watkins, M. W. (2018). Exploratory factor analysis: A guide to best practice. <i>Journal of Black Psychology, 44</i>(3), 219–246.`]},
+next:['4.4 Internal structure II: confirmatory factor analysis','4-4-cfa.html']
+});
+</script>
+</body></html>

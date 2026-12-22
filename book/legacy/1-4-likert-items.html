@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Writing questionnaire and Likert-type items</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'1.4', level:0, title:'Writing questionnaire and Likert-type items',
+question:`How do you write a statement that every student reads the same way, and answers honestly?`,
+intro:`<p>A draft item for the Raíces scale read: <i>"I would talk to a counselor or my parents if I felt depressed and anxious."</i></p>
+<p>A student who would talk to a counselor but never to her parents can't answer it. A student who has felt anxious but not depressed doesn't know which part to respond to. One sentence, two questions: a <b>double-barreled</b> item. This chapter is about writing items that ask one clear thing, in words your respondents use.</p>`,
+goals:[`Apply guidelines for clear, single-idea questionnaire items`,`Choose response formats and anchors (Likert, frequency, semantic differential)`,`Explain response styles and the trade-offs of reverse-keyed items`,`Plan translation and cultural adaptation`],
+predict:{q:`does adding negatively worded (reverse-keyed) items always improve a scale?`, options:[`Yes, they prevent acquiescence`,`Not always: they can confuse readers and create method factors`], answer:1,
+ go:`Diagnose each draft item for the Raíces scale.`,
+ reveal:`Reverse-keyed items can reduce acquiescence bias, but they are harder to read, are often misread by younger respondents and English learners, and tend to form their own "method" factor (Chapter 4.4). Many developers now keep them few, simple, and never as double negatives.`},
+lab:{type:'scenarios', title:'Diagnose the item', items:[
+ {q:`"I know the signs of depression and anxiety."`, o:['Double-barreled','Leading','Too abstract'], a:0, w:[`Yes. A student may know one and not the other. Split into two items.`,`Not leading.`,`Fairly concrete.`]},
+ {q:`"Don't you agree that therapy helps people?"`, o:['Leading','Double negative','Too long'], a:0, w:[`Yes. The wording pushes toward agreement. Use a neutral statement.`,`No negatives here besides "don't," which here signals leading.`,`Length is fine.`]},
+ {q:`"It is not uncommon for me to not tell anyone when I feel bad."`, o:['Double negative','Double-barreled','Jargon'], a:0, w:[`Yes. "Not uncommon ... not tell" forces readers to untangle logic. Write: "When I feel bad, I usually keep it to myself."`,`One idea, poorly expressed.`,`No jargon.`]},
+ {q:`"I can identify symptoms of generalized anxiety disorder per DSM-5 criteria."`, o:['Jargon / reading level','Leading','Double-barreled'], a:0, w:[`Yes. Use language a 9th grader uses: "I can tell when worry is becoming a problem."`,`Not leading.`,`One idea.`]},
+ {q:`"Mental health is important."`, o:['Ceiling: almost everyone agrees','Double negative','Double-barreled'], a:0, w:[`Yes. An item nearly everyone endorses has little variance and cannot separate students. Aim at beliefs that vary.`,`No.`,`No.`]},
+ {q:`"In the last year, how often did you go to a counselor?" Options: Never / Sometimes / Often`, o:['Vague frequency anchors','Leading','Double negative'], a:0, w:[`Yes. "Sometimes" means different counts to different students. Use numbers (0, 1–2, 3–5, 6 or more) when frequency is the point.`,`No.`,`No.`]}]},
+ideaTitle:`Item and response-format guidelines`,
+idea:`<p>Clark and Watson (1995, 2019) and DeVellis and Thorpe (2022) give consistent advice for typical-performance items:</p>
+<ul><li><b>One idea per item.</b> No "and," "or," or "because" joining two claims.</li>
+<li><b>Simple, familiar language</b> at or below the population's reading level; short sentences; no jargon or idioms that won't translate.</li>
+<li><b>No double negatives</b>, and few negatives at all.</li>
+<li><b>Avoid universal endorsement.</b> Items should target levels of the construct where people differ.</li>
+<li><b>Match item and anchors.</b> Agreement anchors for beliefs, frequency anchors for behaviors, with concrete time frames.</li></ul>
+<table class="cmp"><tr><th>Format</th><th>Example anchors</th><th>Good for</th></tr>
+<tr><td>Likert agreement</td><td>Strongly disagree … Strongly agree</td><td>Beliefs, attitudes</td></tr>
+<tr><td>Frequency</td><td>Never, 1–2 times, 3–5 times, 6+ times in the past month</td><td>Behaviors</td></tr>
+<tr><td>Semantic differential</td><td>Unhelpful 1 2 3 4 5 6 7 Helpful</td><td>Evaluations</td></tr>
+<tr><td>Self-efficacy</td><td>Not at all confident … Completely confident</td><td>Capability beliefs</td></tr></table>
+<p>Five to seven categories with every point labeled usually give good reliability; younger or less literate respondents often do better with fewer, fully labeled options.</p>`,
+terms:[[`Double-barreled item`,`An item that asks about two things at once.`],[`Acquiescence`,`A tendency to agree regardless of content.`],[`Extreme responding`,`A tendency to choose endpoints regardless of content.`],[`Social desirability`,`A tendency to answer in ways that look good to others.`],[`Reverse-keyed item`,`An item worded so that agreement indicates less of the construct; it is reverse-scored before summing.`],[`Cultural adaptation`,`Adapting items so they are equivalent in meaning, not only in words, for a new cultural or linguistic group.`]],
+book:[
+ {h:`Writing a single, clear idea`, level:'basic', html:`<p>Read every draft item aloud and ask: could two students who hold the same view answer differently because they read it differently? If so, the wording is adding error. The most common culprits are double-barreled items, vague quantifiers ("often," "a lot"), and terms that respondents interpret differently (does "counselor" include the attendance counselor?).</p>`},
+ {h:`Diagnose the drafts`, level:'basic', html:`<p>Each Raíces draft item has one main problem.</p>`, sim:'main', simTitle:`Diagnose questionnaire items`},
+ {idea:true},
+ {h:`Response styles and reverse keying`, level:'core', html:`<p>Some variance in questionnaire answers comes from how people answer, not what they believe. <b>Acquiescence</b> (yea-saying) inflates scores when all items are keyed in one direction. <b>Extreme</b> and <b>midpoint</b> responding differ across individuals and, on average, across cultural groups. <b>Social desirability</b> pushes answers toward what seems acceptable; for stigma items, students may underreport stigmatizing beliefs.</p>
+<p>Mixing positively and negatively keyed items lets acquiescence cancel out in the total. The cost: negative items are harder to process, and in factor analyses they often load on a separate method factor. A practical compromise for adolescents is a few simply worded reverse-keyed items (as in the Raíces stigma facet), never double negatives, and a check in Chapter 2.3 that every reverse-keyed item correlates positively with the total <i>after</i> reverse scoring.</p>`},
+ {h:`Translation and cultural adaptation`, level:'core', html:`<p>A Spanish version must be equivalent in meaning, not just in words. The International Test Commission (2017) guidelines and Beaton et al. (2000) describe a process: independent forward translations by bilingual translators, a synthesis, back-translation by translators blind to the original, review by a committee that includes community members, and cognitive interviews in both languages (Chapter 1.5). Words like <i>depresión</i> carry stronger clinical weight than "feeling down," and <i>consejero</i> may suggest a different role than "counselor." Later, measurement invariance tests (Chapter 4.6) check statistically whether the versions function the same way.</p>`},
+ {h:`Reading level and accessibility`, level:'core', html:`<p>Aim below the population's reading level (for high school students with many English learners, around grade 5 or 6). Keep items under about 15 words, use common words, and avoid conditionals stacked inside each other. Offer read-aloud administration if some students need it, and make sure the online form works on a phone, because many students will take it that way.</p>`},
+ {h:`Item wording and the construct`, level:'advanced', html:`<p>Item wording is not a neutral container for the construct. Asking "I would feel ashamed to see a counselor" measures <i>self-stigma</i>; "People at my school think students who see a counselor are weak" measures <i>perceived public stigma</i>. Correlations among such items are often modest, and treating them as interchangeable produces a scale that is internally inconsistent for substantive reasons. When item analysis (Chapter 2.3) shows weak items, reread their wording against the construct definition before deleting them: the "bad" item may be pointing to a facet you didn't define.</p>`},
+ {h:`Write Raíces scale items`, level:'core', doit:true}
+],
+doit:{title:`Draft items for two facets`,
+ fields:[
+ {key:'lk_items1', label:'Four items for one facet (positively keyed)', rows:4},
+ {key:'lk_items2', label:'Two reverse-keyed items for another facet (simple wording, no double negatives)', rows:3},
+ {key:'lk_format', label:'Response format and anchors (and why)', rows:2},
+ {key:'lk_adapt', label:'Words or ideas that may not translate or may mean something different to your population', rows:3}],
+ template:`<b>Items.</b> {{lk_items1}}<br><b>Reverse-keyed.</b> {{lk_items2}}<br><b>Format.</b> {{lk_format}}<br><b>Adaptation notes.</b> {{lk_adapt}}`,
+ model:`<b>HELP:</b> "I know how to make an appointment with a school counselor." "I could name a place outside school where teens can get help." "I know what happens when you talk to a counselor." "If a friend needed help, I would know who to tell." <b>STIG (reverse):</b> "Seeing a counselor means you are weak." "My friends would make fun of someone who sees a counselor." <b>Format:</b> 5-point agreement, every point labeled, because these are beliefs and students are 14–18. <b>Adaptation:</b> "counselor" vs. <i>consejero/a</i>; "weak" vs. <i>débil</i>; <i>nervios</i> has no English equivalent.`},
+summary:[`Write one clear idea per item, in familiar language below the population's reading level.`,`Match anchors to content: agreement for beliefs, concrete frequencies for behaviors. Label every point.`,`Response styles (acquiescence, extreme responding, social desirability) add construct-irrelevant variance.`,`Reverse-keyed items reduce acquiescence but can confuse and create method factors; keep them few and simple.`,`Translation needs a committee process and cognitive interviews; equivalence is checked later with invariance tests.`],
+practice:[
+ {q:`"I talk to my friends and family about stress." Problem?`, o:[`Double-barreled`,`Leading`,`None`], a:0, w:`Friends and family are two different help sources.`},
+ {q:`For a behavior like "skipping lunch," the best anchors are`, o:[`Concrete frequencies over a time frame`,`Strongly disagree to strongly agree`,`Good to bad`], a:0, w:`Behaviors call for frequencies with a time window.`},
+ {q:`Every student marks "strongly agree" on "Everyone deserves respect." The item`, o:[`Has too little variance to be useful`,`Is perfectly reliable`,`Is double-barreled`], a:0, w:`Universal endorsement means it cannot distinguish people.`}],
+quiz:[
+ {q:`Acquiescence is`, o:[`A tendency to agree regardless of content`,`Agreement between raters`,`A type of validity`], a:0, w:`Yea-saying; balanced keying can offset it.`},
+ {q:`Back-translation is used to`, o:[`Check that a translated item preserves meaning`,`Score reverse-keyed items`,`Estimate test–retest reliability`], a:0, w:`An independent translator renders the translation back to the source language for comparison.`},
+ {q:`Which item is best?`, o:[`"When I feel stressed, I talk to someone."`,`"I don't not seek help when stressed."`,`"I know about stress and anxiety and depression."`], a:0, w:`One idea, plain language, no negatives.`},
+ {q:`Negatively keyed items often`, o:[`Form a separate method factor in factor analysis`,`Increase reading ease`,`Remove social desirability`], a:0, w:`Shared wording effects can produce a method factor.`}],
+defend:[
+ {q:`Should the Raíces scale use a midpoint ("neither agree nor disagree")? Defend your choice.`, a:`Arguments for: forcing a choice can create random responses from people who truly have no opinion, and a midpoint is natural for many beliefs. Arguments against: some respondents use the midpoint to avoid committing, and midpoint use may vary by culture. A defensible choice is a 5-point labeled scale with a midpoint, plus a check of midpoint frequencies by group in the pilot, because the population is adolescents for whom ambivalence is real.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapters 2–3 on questionnaire construction and survey design (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Beaton, D. E., Bombardier, C., Guillemin, F., & Ferraz, M. B. (2000). Guidelines for the process of cross-cultural adaptation of self-report measures. <i>Spine, 25</i>(24), 3186–3191.`,`Clark, L. A., & Watson, D. (1995). Constructing validity: Basic issues in objective scale development. <i>Psychological Assessment, 7</i>(3), 309–319.`,`Clark, L. A., & Watson, D. (2019). Constructing validity: New developments in creating objective measuring instruments. <i>Psychological Assessment, 31</i>(12), 1412–1427.`,`International Test Commission. (2017). <i>The ITC guidelines for translating and adapting tests</i> (2nd ed.). www.InTestCom.org`]},
+next:['1.5 Expert review, cognitive interviews and piloting','1-5-review-pilot.html']
+});
+</script>
+</body></html>

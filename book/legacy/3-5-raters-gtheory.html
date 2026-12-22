@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Inter-rater reliability and generalizability theory</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'3.5', level:2, title:'Inter-rater reliability and generalizability theory',
+question:`When people score the answers, how much of a student's score depends on who scored it, and on which task they happened to get?`,
+intro:`<p>The Raíces unit ends with a performance task: students read a scenario about a friend in distress and write a plan. Two counselors score each plan with a rubric. They agree 92% of the time on whether a plan includes "telling a trusted adult." Impressive? Almost every plan includes it, so they would agree often even by flipping coins weighted the same way.</p>
+<p>This chapter covers chance-corrected agreement, intraclass correlations, and generalizability theory, which handles raters, tasks and occasions at once.</p>`,
+goals:[`Compute and interpret Cohen's kappa and explain why percent agreement can mislead`,`Choose the appropriate intraclass correlation for a rating design`,`Explain variance components in generalizability theory`,`Use a decision (D) study to plan how many raters and tasks you need`],
+predict:{q:`two raters agree on 94% of cases. Is their agreement necessarily strong?`, options:[`Yes, 94% is excellent`,`Not if one category is very common: chance agreement could be nearly as high`], answer:1,
+ go:`Try the presets, especially "Rare behavior." Compare percent agreement with kappa. You can also type your own counts.`,
+ reveal:`When 95% of plans are rated "No," two raters who agree only by chance still agree about 90% of the time. Kappa removes chance agreement: high raw agreement can coexist with modest kappa.`},
+lab:{type:'kappa', title:'Percent agreement vs kappa', yes:'Present', no:'Absent', intro:`Two counselors rated whether each student plan "names a culturally appropriate help source." Rows: rater 1; columns: rater 2.`},
+ideaTitle:`Chance-corrected agreement and the ICC`,
+idea:`<p><b>Cohen's kappa</b> for two raters and categorical ratings:</p>
+<div class="math-box">κ = (p<sub>o</sub> − p<sub>e</sub>) / (1 − p<sub>e</sub>)</div>
+<p>where p<sub>o</sub> is observed agreement and p<sub>e</sub> is agreement expected from each rater's marginal proportions. Landis and Koch's (1977) labels (.41–.60 moderate, .61–.80 substantial, above .80 almost perfect) are widely used but arbitrary. For ordered categories (rubric levels 0–3), <b>weighted kappa</b> gives partial credit for near-misses.</p>
+<p>For continuous or many-level ratings, use an <b>intraclass correlation</b>. Shrout and Fleiss (1979) and McGraw and Wong (1996) distinguish:</p>
+<table class="cmp"><tr><th>Choice</th><th>Options</th><th>Question</th></tr>
+<tr><td>Model</td><td>One-way random; two-way random; two-way mixed</td><td>Are raters a random sample you'd generalize over, or the only raters?</td></tr>
+<tr><td>Type</td><td>Consistency vs absolute agreement</td><td>Does a rater who is consistently 1 point harsh count as disagreement?</td></tr>
+<tr><td>Unit</td><td>Single rater vs mean of k raters</td><td>Will decisions use one rating or the average?</td></tr></table>
+<p>Report which ICC you used, e.g., "ICC(2,1), two-way random, absolute agreement, single rater" (Koo & Li, 2016).</p>`,
+terms:[[`Percent agreement`,`Proportion of cases on which raters give the same rating; ignores chance.`],[`Cohen's kappa`,`Agreement corrected for chance agreement expected from the raters' marginal distributions.`],[`Weighted kappa`,`Kappa for ordinal categories giving partial credit for close ratings.`],[`ICC`,`Intraclass correlation; ratio of between-target variance to total variance under a specified model.`],[`Generalizability theory`,`A framework that partitions score variance into components for persons and multiple facets of error.`],[`Facet`,`A source of measurement variation (raters, tasks, occasions) in G theory.`],[`D study`,`Decision study: projects dependability for different numbers of conditions of each facet.`]],
+book:[
+ {h:`Why percent agreement isn't enough`, level:'basic', html:`<p>If both raters mark "present" for 90% of plans, they'd agree on 82% of plans by chance alone (.9 × .9 + .1 × .1). Kappa asks how much better than that they did. The flip side is the "kappa paradox": with very skewed categories, kappa can be low even when raters rarely disagree (Feinstein & Cicchetti, 1990). Report both, along with the marginal proportions.</p>`},
+ {h:`Explore agreement`, level:'basic', html:`<p>Each preset is a different two-rater table.</p>`, sim:'main', simTitle:`Percent agreement vs kappa`},
+ {idea:true},
+ {h:`Generalizability theory`, level:'core', html:`<p>CTT lumps all error into E. <b>Generalizability (G) theory</b> (Cronbach, Gleser, Nanda, & Rajaratnam, 1972; Brennan, 2001) uses ANOVA-style variance components to split it. In a design where every student (p) completes several tasks (i), each scored by several raters (r), the observed-score variance divides into σ²<sub>p</sub> (true differences between students), σ²<sub>i</sub>, σ²<sub>r</sub>, and interactions σ²<sub>pi</sub>, σ²<sub>pr</sub>, σ²<sub>ir</sub>, and a residual σ²<sub>pir,e</sub>.</p>
+<p>A <b>G study</b> estimates these components. A <b>D study</b> then asks: if decisions use the average of n<sub>r</sub> raters and n<sub>i</sub> tasks, how dependable are scores?</p>
+<div class="math-box">Eρ² = σ²<sub>p</sub> / [σ²<sub>p</sub> + σ²<sub>pr</sub>/n<sub>r</sub> + σ²<sub>pi</sub>/n<sub>i</sub> + σ²<sub>pir,e</sub>/(n<sub>r</sub>n<sub>i</sub>)]</div>
+<p>The <b>G coefficient</b> (Eρ²) is for relative decisions (ranking students). The <b>dependability coefficient</b> Φ adds rater and task main effects to the error, for absolute decisions (comparing to a fixed standard).</p>`, sim:{type:'gstudy', title:'G study and D study', intro:`Performance-task scores for the Raíces unit. Adjust the variance components and the numbers of raters and tasks. Find a design with G ≥ .80 using as few total ratings as you can.`, done:`<b>Notice:</b> when the student × task interaction is large (students do well on some scenarios and poorly on others), adding tasks helps far more than adding raters. Many performance assessments find exactly this (Shavelson, Baxter, & Gao, 1993).`}},
+ {h:`ICCs in R`, level:'core', html:`<p><code>psych::ICC()</code> reports all six Shrout–Fleiss ICCs for a targets × raters data frame. Variance components for G studies can be estimated with <code>lme4::lmer()</code> (random effects for person, rater, task) or the <code>gtheory</code> package.</p>
+<pre class="r"><code>library(psych)
+<span class="cm"># ratings: one row per student plan, one column per rater (0-3 rubric score)</span>
+ICC(ratings, lmer = FALSE)
+cohen.kappa(ratings[, c("rater1", "rater2")])   <span class="cm"># unweighted and weighted kappa</span>
+
+library(lme4)   <span class="cm"># G study: long data with columns score, student, rater, task</span>
+g &lt;- lmer(score ~ 1 + (1 | student) + (1 | rater) + (1 | task) +
+          (1 | student:rater) + (1 | student:task) + (1 | rater:task), data = long)
+VarCorr(g)</code></pre>`},
+ {h:`Rater training and drift`, level:'advanced', html:`<p>Rater error is not fixed. Training with anchor papers, calibration rounds until agreement meets a standard, and periodic "check" papers during scoring all reduce rater variance. Raters also <b>drift</b> over a long scoring session. Many-facet Rasch measurement (Linacre, 1989; Eckes, 2015) models rater severity directly and can adjust scores for it, an IRT counterpart to G theory. For a culturally relevant rubric, rater background matters too: a rater unfamiliar with <i>respeto</i> as a value may misjudge a plan that involves an elder.</p>`},
+ {h:`Design your rating study`, level:'core', doit:true}
+],
+doit:{title:`Rating reliability plan`,
+ fields:[
+ {key:'rr_design', label:'Rating design: who rates, how many raters per response, how many tasks, what training', rows:4},
+ {key:'rr_index', label:'Which agreement index (kappa, weighted kappa, which ICC) and why', rows:3}],
+ template:`<b>Design.</b> {{rr_design}}<br><b>Index.</b> {{rr_index}}`,
+ model:`<b>Design:</b> 3 scenario tasks per student; two trained raters (school counselor and bilingual family liaison) score all plans for a 20% subsample and one rater for the rest; training with 12 anchor papers until weighted κ ≥ .70; recalibrate every 50 papers. <b>Index:</b> weighted kappa for each 0–3 rubric dimension; ICC(2,1) absolute agreement for the total, because decisions compare students to a fixed proficiency standard; G study to decide whether a fourth task is worth adding.`},
+summary:[`Percent agreement ignores chance; kappa corrects for it but can be low when categories are very unbalanced.`,`Choose ICC model, type (consistency vs absolute) and unit (single vs average) to match the design and the decision.`,`G theory partitions error into facets (raters, tasks, occasions) and their interactions.`,`D studies show how many raters and tasks are needed for a target G (relative) or Φ (absolute) coefficient.`,`In performance assessment, task sampling often contributes more error than raters.`],
+practice:[
+ {q:`p<sub>o</sub> = .80, p<sub>e</sub> = .50. κ =`, o:[`.60`,`.80`,`.30`], a:0, w:`(.8 − .5)/(.5) = .60.`},
+ {q:`A rater consistently scores 1 point lower than another. Which ICC penalizes this?`, o:[`Absolute agreement`,`Consistency`,`Neither`], a:0, w:`Consistency ignores constant offsets.`},
+ {q:`σ²<sub>pi</sub> is large, σ²<sub>pr</sub> small. To raise G, add more`, o:[`Tasks`,`Raters`,`Students`], a:0, w:`Divide the large interaction by more tasks.`}],
+quiz:[
+ {q:`Kappa corrects for`, o:[`Agreement expected by chance`,`Rater bias only`,`Sample size`], a:0, w:`Chance agreement from the marginals.`},
+ {q:`In G theory, a facet is`, o:[`A source of measurement variation like raters or tasks`,`A factor in factor analysis`,`A subscale`], a:0, w:`Facets define the universe of admissible observations.`},
+ {q:`The dependability coefficient Φ is used for`, o:[`Absolute decisions against a fixed standard`,`Ranking only`,`Test–retest`], a:0, w:`It includes facet main effects in error.`},
+ {q:`Landis and Koch would label κ = .70 as`, o:[`Substantial`,`Slight`,`Almost perfect`], a:0, w:`.61–.80.`}],
+defend:[
+ {q:`Why might the same performance task show high inter-rater reliability but low generalizability?`, a:`Raters can agree closely on how good a particular response is (low rater error), yet a student's score depends heavily on which scenario they happened to get (large person × task interaction). Inter-rater reliability only considers raters; G theory also counts task sampling as error. With one task, scores don't generalize to the domain of tasks even if scoring is consistent.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 5, "Reliability" (inter-rater sections) (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Brennan, R. L. (2001). <i>Generalizability theory</i>. Springer.`,`Cronbach, L. J., Gleser, G. C., Nanda, H., & Rajaratnam, N. (1972). <i>The dependability of behavioral measurements</i>. Wiley.`,`Landis, J. R., & Koch, G. G. (1977). The measurement of observer agreement for categorical data. <i>Biometrics, 33</i>(1), 159–174.`,`Shavelson, R. J., Baxter, G. P., & Gao, X. (1993). Sampling variability of performance assessments. <i>Journal of Educational Measurement, 30</i>(3), 215–232.`,`Shrout, P. E., & Fleiss, J. L. (1979). Intraclass correlations: Uses in assessing rater reliability. <i>Psychological Bulletin, 86</i>(2), 420–428.`]},
+next:['4.1 Validity as an argument','4-1-validity-argument.html']
+});
+</script>
+</body></html>

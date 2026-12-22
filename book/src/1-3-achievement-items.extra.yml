@@ -1,0 +1,19 @@
+quiz_from:
+  - "1-3-achievement-items: all"
+challenges:
+  - title: "Which option did students pick?"
+    task: "<p>Make a table of the proportion of students choosing each option on item <code>q07</code> of the knowledge test.</p>"
+    data: raices_test.csv
+    starter: "test <- read.csv(\"raices_test.csv\")\nround(prop.table(___(test$q07)), 2)\n"
+    solution: "test <- read.csv(\"raices_test.csv\")\nround(prop.table(table(test$q07)), 2)\n"
+    check: "if (!exists(\"test\")) \"Read the data first.\" else TRUE"
+    hint: "Count the options with <code>table()</code>."
+    win: "If one distractor is almost never chosen, it isn't doing any work."
+  - title: "Chance of a lucky guesser"
+    task: "<p>A student guesses on all 12 items, each with 4 options. What's the probability of getting 6 or more right?</p>"
+    data: false
+    starter: "p6 <- 1 - pbinom(___, size = 12, prob = 1/4)\np6\n"
+    solution: "p6 <- 1 - pbinom(5, size = 12, prob = 1/4)\np6\n"
+    check: "if (!exists(\"p6\") || abs(p6 - (1 - pbinom(5, 12, 0.25))) > 1e-8) \"6 or more = 1 minus the chance of 5 or fewer.\" else TRUE"
+    hint: "<code>pbinom(5, ...)</code> gives the chance of 5 or fewer."
+    win: "About 5%: guessing alone rarely gets you to half marks."

@@ -1,149 +1,35 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Learn psychometrics by doing</title>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--soft:light-dark(#f3f4f7,#1b1e25);--ink:light-dark(#15171c,#eceef2);--mute:light-dark(#5b6070,#a2a8b6);--line:light-dark(#dfe2e8,#2c313b);--hero:light-dark(#15171c,#0b0c10)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Newsreader,Georgia,serif;font-weight:600;line-height:1.06;margin:0}
-a{color:inherit}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.hero{background:var(--hero);color:#fff;position:relative;overflow:hidden}
-.hero-in{max-width:980px;margin:0 auto;padding:40px 18px 30px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:820px){.hero-in{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:center;padding:56px 18px 44px}}
-.hero h1{font-size:clamp(42px,9vw,68px);letter-spacing:-.01em}
-.hero h1 em{font-style:italic;color:#f4a261}
-.hero p{color:#cfd3dc;font-size:17px;max-width:46ch;margin:14px 0 0}
-#anim{width:100%;height:250px;display:block}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.cta a{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:12px;font-weight:600;text-decoration:none}
-.cta .go{background:#f4a261;color:#15171c}.cta .alt{border:1.5px solid #4a505c;color:#fff}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:980px;margin:-1px auto 0;padding:0 18px}
-.stat{background:var(--soft);border-radius:16px;padding:14px 16px;margin-top:18px}
-.stat b{display:block;font:600 30px/1.1 Newsreader,serif}.stat span{font-size:13px;color:var(--mute)}
-main{max-width:980px;margin:0 auto;padding:12px 18px 80px}
-.level{margin-top:34px;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
-.lv-head{background:var(--c);color:#fff;padding:20px 20px 18px;display:flex;justify-content:space-between;gap:14px;align-items:flex-end}
-.lv-head h2{font-size:clamp(24px,4.6vw,32px)}
-.lv-head p{margin:0 0 4px;opacity:.9;font-size:14px}
-.ring{flex:none;width:58px;height:58px}
-.lv-body{display:grid;grid-template-columns:minmax(0,1fr)}
-@media(min-width:720px){.lv-body{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.lv-body .les{display:flex;gap:12px;align-items:center;padding:14px 18px;text-decoration:none;border-top:1px solid var(--line);min-height:64px}
-.lv-body .les:hover{background:color-mix(in srgb,var(--c) 8%,transparent)}
-.dot{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;border:2px solid var(--c);color:var(--c)}
-.dot.full{background:var(--c);color:#fff}
-.lv-body .les b{display:block;font-weight:600;font-size:15px;line-height:1.3}
-.lv-body .les small{color:var(--mute);font-size:13px}
-.study{margin-top:30px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr);background:var(--soft);border-radius:20px;padding:22px}
-@media(min-width:720px){.study{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center}}
-.study h2{font-size:30px;margin-bottom:8px}
-.study p{margin:0 0 10px}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.facts div{background:var(--bg);border-radius:14px;padding:12px}
-.facts b{display:block;font:600 26px/1 Newsreader,serif}
-.facts span{font-size:13px;color:var(--mute)}
-.proc{margin-top:30px;border:1px solid var(--line);border-radius:20px;padding:22px}
-.proc h2{font-size:30px;margin-bottom:6px}
-.proc>p{margin:0 0 14px;color:var(--mute)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;counter-reset:st}
-.step{background:var(--soft);border-radius:14px;padding:12px 14px;position:relative;border-top:4px solid var(--sc)}
-.step b{display:block;font:600 18px/1.2 Newsreader,serif;margin-bottom:4px}
-.step b::before{counter-increment:st;content:counter(st) ". ";color:var(--sc)}
-.step p{margin:0 0 6px;font-size:13.5px;color:var(--mute)}
-.step a{display:inline-block;font-size:12.5px;margin:2px 6px 0 0;padding:2px 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);text-decoration:none}
-.comp{margin-top:30px;border-radius:20px;padding:22px;border:1.5px dashed var(--line)}
-.comp h2{font-size:26px;margin-bottom:8px}.comp p{margin:0 0 8px}
-footer{margin-top:40px;font-size:14px;color:var(--mute)}
-</style>
-</head>
-<body>
-<header class="hero">
-<div class="hero-in">
-<div>
-<h1>Learn psychometrics <em>by doing.</em></h1>
-<p>An interactive textbook in 30 chapters: building tests and scales, item and test statistics, reliability, validity, interpreting standardized scores, and classical and modern measurement theory. Every chapter has simulations, real R output, and an exercise on one running project.</p>
-<div class="cta"><a class="go" id="continue" href="lessons/1-1-measurement.html">Start reading: chapter 1.1 →</a><a class="alt" href="case-study.html">Meet the project</a><a class="alt" href="notebook.html">My notebook</a></div>
-</div>
-<svg id="anim" role="img" aria-label="Animated item characteristic curves: as a dot moves along the trait scale, its probability of answering each item rises along S-shaped curves"></svg>
-</div>
-</header>
-<div class="stats" aria-live="polite">
-<div class="stat"><b id="s-done">0</b><span>chapters complete</span></div>
-<div class="stat"><b id="s-streak">0</b><span>day streak</span></div>
-<div class="stat"><b id="s-days">0</b><span>days studied</span></div>
-</div>
-<main>
-<section class="study">
-<div><h2>One instrument, start to finish</h2><p>Every chapter's exercise works on the same invented project: building and evaluating the <b>Raíces Mental Health Literacy Scale</b>, a culturally relevant measure for high school students, and a 12-item knowledge test that goes with it. You'll write the construct definition, catch a miskeyed item, estimate reliability, test for bias across language groups, and end with a validity argument. Or use your own measure. Everything you write is saved in your notebook.</p><p><a href="case-study.html"><b>About the Raíces project →</b></a></p></div>
-<div class="facts"><div><b>30</b><span>chapters</span></div><div><b>6</b><span>parts</span></div><div><b>21</b><span>kinds of simulation</span></div><div><b>480</b><span>students in the practice data</span></div></div>
-</section>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome — Learn Psychometrics by Doing</title>
+<link rel="stylesheet" href="assets/katex/katex.min.css"><link rel="stylesheet" href="assets/book.css">
+<script>try{var t=localStorage.getItem('pb-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
+</head><body data-rel="">
+<a class="skip" href="#main">Skip to main content</a>
+<div class="bd-container">
+<nav id="sidebar" class="bd-sidebar-primary" aria-label="Book contents">
+<a class="navbar-brand" href="index.html"><svg viewBox="0 0 120 80" width="150" aria-hidden="true"><path d="M6 72 C40 72 46 70 60 40 C74 10 80 8 114 8" fill="none" stroke="#459db9" stroke-width="5" stroke-linecap="round"/><path d="M6 74 C50 74 58 72 74 46 C88 22 96 18 114 18" fill="none" stroke="#ee9040" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 7"/><line x1="4" y1="76" x2="116" y2="76" stroke="#323232" stroke-width="3"/><circle cx="60" cy="40" r="5" fill="#323232"/></svg><span>Learn Psychometrics by Doing</span></a>
+<button class="sb-search" id="sbsearch"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><span>Search this book...</span><kbd>Ctrl</kbd><kbd>K</kbd></button>
+<div class="bd-toc-item"><a class="sb-home on" href="index.html">Welcome: how to use this book</a><p class="sb-part">Part 1: Foundations and test construction</p><ul><li><a href="chapters/1-1-measurement.html"><span class="cn">1.1.</span> What psychological measurement is</a></li><li><a href="chapters/1-2-blueprint.html"><span class="cn">1.2.</span> Defining the construct and building a blueprint</a></li><li><a href="chapters/1-3-achievement-items.html"><span class="cn">1.3.</span> Writing achievement test items</a></li><li><a href="chapters/1-4-likert-items.html"><span class="cn">1.4.</span> Writing questionnaire and Likert-type items</a></li><li><a href="chapters/1-5-review-pilot.html"><span class="cn">1.5.</span> Expert review, cognitive interviews and piloting</a></li></ul><p class="sb-part">Part 2: Item and test statistics</p><ul><li class="soon"><a href="lessons/2-1-test-scores.html" title="Being rewritten; opens the older lesson"><span class="cn">2.1.</span> Test scores as data <em>soon</em></a></li><li class="soon"><a href="lessons/2-2-item-analysis-tests.html" title="Being rewritten; opens the older lesson"><span class="cn">2.2.</span> Item analysis for achievement tests <em>soon</em></a></li><li class="soon"><a href="lessons/2-3-item-analysis-scales.html" title="Being rewritten; opens the older lesson"><span class="cn">2.3.</span> Item analysis for Likert-type scales <em>soon</em></a></li><li class="soon"><a href="lessons/2-4-revising.html" title="Being rewritten; opens the older lesson"><span class="cn">2.4.</span> From item statistics to a revised test <em>soon</em></a></li></ul><p class="sb-part">Part 3: Reliability</p><ul><li class="soon"><a href="lessons/3-1-ctt.html" title="Being rewritten; opens the older lesson"><span class="cn">3.1.</span> Classical test theory <em>soon</em></a></li><li class="soon"><a href="lessons/3-2-reliability-designs.html" title="Being rewritten; opens the older lesson"><span class="cn">3.2.</span> Test–retest, alternate forms and split-half <em>soon</em></a></li><li class="soon"><a href="lessons/3-3-alpha-omega.html" title="Being rewritten; opens the older lesson"><span class="cn">3.3.</span> Internal consistency: alpha, KR-20 and omega <em>soon</em></a></li><li class="soon"><a href="lessons/3-4-sem.html" title="Being rewritten; opens the older lesson"><span class="cn">3.4.</span> SEM, score bands and difference scores <em>soon</em></a></li><li class="soon"><a href="lessons/3-5-raters-gtheory.html" title="Being rewritten; opens the older lesson"><span class="cn">3.5.</span> Inter-rater reliability and generalizability theory <em>soon</em></a></li></ul><p class="sb-part">Part 4: Validity</p><ul><li class="soon"><a href="lessons/4-1-validity-argument.html" title="Being rewritten; opens the older lesson"><span class="cn">4.1.</span> Validity as an argument <em>soon</em></a></li><li class="soon"><a href="lessons/4-2-content-response.html" title="Being rewritten; opens the older lesson"><span class="cn">4.2.</span> Evidence from content and response processes <em>soon</em></a></li><li class="soon"><a href="lessons/4-3-efa.html" title="Being rewritten; opens the older lesson"><span class="cn">4.3.</span> Internal structure I: exploratory factor analysis <em>soon</em></a></li><li class="soon"><a href="lessons/4-4-cfa.html" title="Being rewritten; opens the older lesson"><span class="cn">4.4.</span> Internal structure II: confirmatory factor analysis <em>soon</em></a></li><li class="soon"><a href="lessons/4-5-relations.html" title="Being rewritten; opens the older lesson"><span class="cn">4.5.</span> Relations to other variables <em>soon</em></a></li><li class="soon"><a href="lessons/4-6-fairness.html" title="Being rewritten; opens the older lesson"><span class="cn">4.6.</span> Fairness, measurement invariance and DIF <em>soon</em></a></li></ul><p class="sb-part">Part 5: Interpreting standardized test results</p><ul><li class="soon"><a href="lessons/5-1-norms.html" title="Being rewritten; opens the older lesson"><span class="cn">5.1.</span> Norms and reference groups <em>soon</em></a></li><li class="soon"><a href="lessons/5-2-derived-scores.html" title="Being rewritten; opens the older lesson"><span class="cn">5.2.</span> Derived scores <em>soon</em></a></li><li class="soon"><a href="lessons/5-3-score-reports.html" title="Being rewritten; opens the older lesson"><span class="cn">5.3.</span> Reading a score report <em>soon</em></a></li><li class="soon"><a href="lessons/5-4-cut-scores.html" title="Being rewritten; opens the older lesson"><span class="cn">5.4.</span> Cut scores, screening and decisions <em>soon</em></a></li><li class="soon"><a href="lessons/5-5-uses-ethics.html" title="Being rewritten; opens the older lesson"><span class="cn">5.5.</span> Using tests well: ethics and consequences <em>soon</em></a></li></ul><p class="sb-part">Part 6: Modern measurement theory</p><ul><li class="soon"><a href="lessons/6-1-why-irt.html" title="Being rewritten; opens the older lesson"><span class="cn">6.1.</span> Why move beyond classical test theory? <em>soon</em></a></li><li class="soon"><a href="lessons/6-2-irt-models.html" title="Being rewritten; opens the older lesson"><span class="cn">6.2.</span> Dichotomous IRT: Rasch, 2PL and 3PL <em>soon</em></a></li><li class="soon"><a href="lessons/6-3-polytomous.html" title="Being rewritten; opens the older lesson"><span class="cn">6.3.</span> Polytomous IRT for rating scales <em>soon</em></a></li><li class="soon"><a href="lessons/6-4-irt-applications.html" title="Being rewritten; opens the older lesson"><span class="cn">6.4.</span> IRT in practice: information, CAT, linking and DIF <em>soon</em></a></li><li class="soon"><a href="lessons/6-5-capstone.html" title="Being rewritten; opens the older lesson"><span class="cn">6.5.</span> Putting it together: a validity argument <em>soon</em></a></li></ul></div></nav>
+<div class="bd-main">
+<header class="bd-header-article"><button class="hb" id="navbtn" aria-label="Toggle primary sidebar" aria-expanded="true" title="Toggle primary sidebar"><svg viewBox="0 0 448 512" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M0 96c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zm0 160c0-17.7 14.3-32 32-32h384c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zm448 160c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32h384c17.7 0 32 14.3 32 32z"/></svg></button>
+<div class="hb-right"><a class="hb" href="https://github.com/josezarate408/Tool_Development-" aria-label="Source repository" title="Source repository"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+<button class="hb" id="fullbtn" aria-label="Fullscreen mode" title="Fullscreen mode"><svg viewBox="0 0 448 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M32 32C14.3 32 0 46.3 0 64v96c0 17.7 14.3 32 32 32s32-14.3 32-32V96h64c17.7 0 32-14.3 32-32s-14.3-32-32-32H32zm32 320c0-17.7-14.3-32-32-32S0 334.3 0 352v96c0 17.7 14.3 32 32 32h96c17.7 0 32-14.3 32-32s-14.3-32-32-32H64v-64zM320 32c-17.7 0-32 14.3-32 32s14.3 32 32 32h64v64c0 17.7 14.3 32 32 32s32-14.3 32-32V64c0-17.7-14.3-32-32-32h-96zm128 320c0-17.7-14.3-32-32-32s-32 14.3-32 32v64h-64c-17.7 0-32 14.3-32 32s14.3 32 32 32h96c17.7 0 32-14.3 32-32v-96z"/></svg></button>
+<button class="hb" id="themebtn" aria-label="Color mode" title="Light/Dark"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M448 256c0-106-86-192-192-192v384c106 0 192-86 192-192zm64 0c0 141.4-114.6 256-256 256S0 397.4 0 256 114.6 0 256 0s256 114.6 256 256z"/></svg></button>
+<button class="hb" id="searchbtn" aria-label="Search" title="Search"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></button>
+</div></header>
+<div class="bd-content"><main id="main" class="bd-article"><article class="page"><h1>Learn Psychometrics by Doing</h1><p class="lead">Building, testing and interpreting psychological measures, from first principles to item response theory, with R</p>
+<p>This book teaches you how psychological and educational tests are built, checked and interpreted, from writing a single good item to item response theory. You need only basic statistics (means, standard deviations, correlations); the companion <a href="https://josezarate408.github.io/Learn_Statistics/">Learning Statistics with R</a> book covers those. Every idea is explained in plain English first, then with a small worked example you could do on paper, then with the formula, and finally with R code you can copy and run.</p>
+<h2 id="how-to-use">How to use this book</h2>
+<ul class="howto"><li><b>Read a section, then work through its <span class="chip check">Worked example</span>.</b> Cover the steps and try the problem yourself first.</li>
+<li><b>Look for the boxes.</b> <span class="chip plain">In plain English</span> boxes translate formulas into words, <span class="chip mistake">Watch out</span> boxes flag common mistakes, and <span class="chip remember">Remember</span> boxes hold the one idea to keep.</li>
+<li><b>Run the code.</b> Every code cell shows its real output underneath. Copy it into RStudio and change something to see what happens.</li>
+<li><b>Finish each chapter with the quiz and Code it yourself.</b></li></ul>
+<p>Throughout the book you'll build and evaluate one instrument: the <b>Raíces</b> scale of culturally relevant mental health literacy, piloted with 480 (invented) high school students, plus a 12-item Raíces knowledge test. See the <a href="case-study.html">case study</a> for the data, which you can download and use in RStudio. Each chapter points to the matching chapter of Lynette Bikos's free textbook, <a href="https://lhbikos.github.io/ReC_Psychometrics/"><i>ReCentering Psych Stats: Psychometrics</i></a>.</p>
+<h2 id="contents">Contents</h2><h3>Part 1: Foundations and test construction</h3><ul class="toclist"><li><a href="chapters/1-1-measurement.html"><span class="cn">1.1.</span> What psychological measurement is</a><span class="prog" data-ch="1.1"></span></li><li><a href="chapters/1-2-blueprint.html"><span class="cn">1.2.</span> Defining the construct and building a blueprint</a><span class="prog" data-ch="1.2"></span></li><li><a href="chapters/1-3-achievement-items.html"><span class="cn">1.3.</span> Writing achievement test items</a><span class="prog" data-ch="1.3"></span></li><li><a href="chapters/1-4-likert-items.html"><span class="cn">1.4.</span> Writing questionnaire and Likert-type items</a><span class="prog" data-ch="1.4"></span></li><li><a href="chapters/1-5-review-pilot.html"><span class="cn">1.5.</span> Expert review, cognitive interviews and piloting</a><span class="prog" data-ch="1.5"></span></li></ul><h3>Part 2: Item and test statistics</h3><ul class="toclist"><li class="soon"><a href="lessons/2-1-test-scores.html"><span class="cn">2.1.</span> Test scores as data <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/2-2-item-analysis-tests.html"><span class="cn">2.2.</span> Item analysis for achievement tests <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/2-3-item-analysis-scales.html"><span class="cn">2.3.</span> Item analysis for Likert-type scales <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/2-4-revising.html"><span class="cn">2.4.</span> From item statistics to a revised test <em>being rewritten, opens the older lesson</em></a></li></ul><h3>Part 3: Reliability</h3><ul class="toclist"><li class="soon"><a href="lessons/3-1-ctt.html"><span class="cn">3.1.</span> Classical test theory <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/3-2-reliability-designs.html"><span class="cn">3.2.</span> Test–retest, alternate forms and split-half <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/3-3-alpha-omega.html"><span class="cn">3.3.</span> Internal consistency: alpha, KR-20 and omega <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/3-4-sem.html"><span class="cn">3.4.</span> SEM, score bands and difference scores <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/3-5-raters-gtheory.html"><span class="cn">3.5.</span> Inter-rater reliability and generalizability theory <em>being rewritten, opens the older lesson</em></a></li></ul><h3>Part 4: Validity</h3><ul class="toclist"><li class="soon"><a href="lessons/4-1-validity-argument.html"><span class="cn">4.1.</span> Validity as an argument <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/4-2-content-response.html"><span class="cn">4.2.</span> Evidence from content and response processes <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/4-3-efa.html"><span class="cn">4.3.</span> Internal structure I: exploratory factor analysis <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/4-4-cfa.html"><span class="cn">4.4.</span> Internal structure II: confirmatory factor analysis <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/4-5-relations.html"><span class="cn">4.5.</span> Relations to other variables <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/4-6-fairness.html"><span class="cn">4.6.</span> Fairness, measurement invariance and DIF <em>being rewritten, opens the older lesson</em></a></li></ul><h3>Part 5: Interpreting standardized test results</h3><ul class="toclist"><li class="soon"><a href="lessons/5-1-norms.html"><span class="cn">5.1.</span> Norms and reference groups <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/5-2-derived-scores.html"><span class="cn">5.2.</span> Derived scores <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/5-3-score-reports.html"><span class="cn">5.3.</span> Reading a score report <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/5-4-cut-scores.html"><span class="cn">5.4.</span> Cut scores, screening and decisions <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/5-5-uses-ethics.html"><span class="cn">5.5.</span> Using tests well: ethics and consequences <em>being rewritten, opens the older lesson</em></a></li></ul><h3>Part 6: Modern measurement theory</h3><ul class="toclist"><li class="soon"><a href="lessons/6-1-why-irt.html"><span class="cn">6.1.</span> Why move beyond classical test theory? <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/6-2-irt-models.html"><span class="cn">6.2.</span> Dichotomous IRT: Rasch, 2PL and 3PL <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/6-3-polytomous.html"><span class="cn">6.3.</span> Polytomous IRT for rating scales <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/6-4-irt-applications.html"><span class="cn">6.4.</span> IRT in practice: information, CAT, linking and DIF <em>being rewritten, opens the older lesson</em></a></li><li class="soon"><a href="lessons/6-5-capstone.html"><span class="cn">6.5.</span> Putting it together: a validity argument <em>being rewritten, opens the older lesson</em></a></li></ul></article>
+<footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
 
-<section class="proc"><h2>The measurement process</h2><p>Each stage supplies evidence for the next, and all of it feeds the validity argument. Tap a chapter to study that stage.</p>
-<div class="steps">
-<div class="step" style="--sc:#0f8f7e"><b>Define and build</b><p>Construct, purpose, blueprint, items, review.</p><a href="lessons/1-1-measurement.html">1.1</a><a href="lessons/1-2-blueprint.html">1.2</a><a href="lessons/1-3-achievement-items.html">1.3</a><a href="lessons/1-4-likert-items.html">1.4</a><a href="lessons/1-5-review-pilot.html">1.5</a></div>
-<div class="step" style="--sc:#e8643c"><b>Analyze items</b><p>Difficulty, discrimination, distractors, item-total statistics.</p><a href="lessons/2-1-test-scores.html">2.1</a><a href="lessons/2-2-item-analysis-tests.html">2.2</a><a href="lessons/2-3-item-analysis-scales.html">2.3</a><a href="lessons/2-4-revising.html">2.4</a></div>
-<div class="step" style="--sc:#7a5af0"><b>Estimate reliability</b><p>CTT, retest, α, ω, SEM, raters, G theory.</p><a href="lessons/3-1-ctt.html">3.1</a><a href="lessons/3-2-reliability-designs.html">3.2</a><a href="lessons/3-3-alpha-omega.html">3.3</a><a href="lessons/3-4-sem.html">3.4</a><a href="lessons/3-5-raters-gtheory.html">3.5</a></div>
-<div class="step" style="--sc:#2f6fe0"><b>Gather validity evidence</b><p>Content, processes, EFA, CFA, relations, fairness.</p><a href="lessons/4-1-validity-argument.html">4.1</a><a href="lessons/4-2-content-response.html">4.2</a><a href="lessons/4-3-efa.html">4.3</a><a href="lessons/4-4-cfa.html">4.4</a><a href="lessons/4-5-relations.html">4.5</a><a href="lessons/4-6-fairness.html">4.6</a></div>
-<div class="step" style="--sc:#c2185b"><b>Interpret and use</b><p>Norms, derived scores, reports, cut scores, ethics.</p><a href="lessons/5-1-norms.html">5.1</a><a href="lessons/5-2-derived-scores.html">5.2</a><a href="lessons/5-3-score-reports.html">5.3</a><a href="lessons/5-4-cut-scores.html">5.4</a><a href="lessons/5-5-uses-ethics.html">5.5</a></div>
-<div class="step" style="--sc:#b7791f"><b>Model with IRT</b><p>Rasch, 2PL/3PL, GRM, information, CAT, linking.</p><a href="lessons/6-1-why-irt.html">6.1</a><a href="lessons/6-2-irt-models.html">6.2</a><a href="lessons/6-3-polytomous.html">6.3</a><a href="lessons/6-4-irt-applications.html">6.4</a><a href="lessons/6-5-capstone.html">6.5</a></div>
-</div></section>
-
-<section class="comp"><h2>Free companion book</h2><p>Each chapter ends with a pointer to the matching chapter of Lynette Bikos's open textbook, <a href="https://lhbikos.github.io/ReC_Psychometrics/"><i>ReCentering Psych Stats: Psychometrics</i></a>, which works through questionnaire construction, reliability, item analysis, EFA, CFA, invariance and hybrid models in R with socially and culturally responsive examples.</p></section>
-
-<div id="levels"></div>
-<footer>Chapter text, the Raíces project, its people and its data are original to this site and invented for teaching. R output was produced from the simulated data in <code>data/</code> (see <code>data/make_data.R</code>). Your progress is saved in this browser only; back it up from your notebook.</footer>
-</main>
-
-<script>
-{
-const L=(window.TOC_HOME=[
-['Part 1','Foundations and test construction','#0f8f7e','Measurement, blueprints, writing items, review and piloting'],
-['Part 2','Item and test statistics','#e8643c','Scores as data and classical item analysis'],
-['Part 3','Reliability','#7a5af0','Classical test theory and reliability estimation'],
-['Part 4','Validity','#2f6fe0','The argument-based approach and its five sources of evidence'],
-['Part 5','Interpreting standardized test results','#c2185b','Norms, derived scores, reports, decisions and ethics'],
-['Part 6','Modern measurement theory','#b7791f','Item response theory and its applications']]);
-const draw=()=>{
-const T=window.TOC||[];
-const get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
-const prog=id=>{const s=get('pm-lesson-'+id);if(!s||!s.ans)return 0;return((s.pick!==null&&s.pick!==undefined)+(!!s.lab)+s.ans.filter(a=>a!==null).length)/(2+s.ans.length)};
-let done=0;
-const ring=p=>{const r=24,C=2*Math.PI*r;return`<svg class="ring" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="${r}" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="6"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 29 29)"/><text x="29" y="34" text-anchor="middle" font-size="14" font-weight="600" fill="#fff" font-family="Inter,sans-serif">${Math.round(p*100)}%</text></svg>`};
-document.getElementById('levels').innerHTML=T.map(([lv,name,col,ms],i)=>{const ps=ms.map(m=>prog(m[0]));ps.forEach(p=>{if(p>=1)done++});const avg=ps.reduce((a,b)=>a+b,0)/ps.length;
- return`<section class="level" style="--c:${col}"><div class="lv-head"><div><p>${lv} · ${(L[i]||[])[3]||''}</p><h2>${name}</h2></div>${ring(avg)}</div><div class="lv-body">${ms.map(([id,t,f],j)=>{const p=ps[j];return`<a class="les" href="lessons/${f}.html"><span class="dot ${p>=1?'full':''}">${p>=1?'✓':id}</span><span><b>${t}</b><small>${p>=1?'Complete':p>0?Math.round(p*100)+'% done':'Not started'}</small></span></a>`}).join('')}</div></section>`}).join('');
-document.getElementById('s-done').textContent=done+' / '+T.reduce((a,l)=>a+l[3].length,0);
-const days=get('pm-days')||[];document.getElementById('s-days').textContent=days.length;
-const key=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;let streak=0,d=new Date();if(!days.includes(key(d)))d.setDate(d.getDate()-1);while(days.includes(key(d))){streak++;d.setDate(d.getDate()-1)}
-document.getElementById('s-streak').textContent=streak;
-const last=get('pm-last');if(last&&last.href){const c=document.getElementById('continue');c.href='lessons/'+last.href;c.textContent=`Continue: ${last.id} ${last.title} →`}
-};
-window.__drawHome=draw;
-
-// Hero animation: item characteristic curves; a person moves along θ and each item's probability lights up
-const svg=document.getElementById('anim'),NS='http://www.w3.org/2000/svg',reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const items=[[1.4,-1.6,'#2a9d8f'],[1.9,-0.4,'#8ab4f8'],[1.1,0.5,'#f4a261'],[2.2,1.5,'#e76f51']];
-let W=400,H=250,dots=[],marker,lab;
-const X=t=>30+(t+3.5)/7*(W-50),Y=p=>H-34-p*(H-60);
-const setup=()=>{W=svg.clientWidth||400;svg.innerHTML='';dots=[];
- const ax=document.createElementNS(NS,'path');ax.setAttribute('d',`M30 ${H-34} H${W-20} M30 ${H-34} V20`);ax.setAttribute('stroke','#4a505c');ax.setAttribute('fill','none');svg.appendChild(ax);
- const t1=document.createElementNS(NS,'text');t1.setAttribute('x',(W+10)/2);t1.setAttribute('y',H-10);t1.setAttribute('fill','#9aa1ad');t1.setAttribute('font-size','12');t1.setAttribute('text-anchor','middle');t1.setAttribute('font-family','Inter,sans-serif');t1.textContent='latent trait θ →';svg.appendChild(t1);
- items.forEach(([a,b,c])=>{let d='';for(let i=0;i<=120;i++){const t=-3.5+i*7/120,p=1/(1+Math.exp(-a*(t-b)));d+=(i?'L':'M')+X(t).toFixed(1)+' '+Y(p).toFixed(1)}
-  const pa=document.createElementNS(NS,'path');pa.setAttribute('d',d);pa.setAttribute('stroke',c);pa.setAttribute('stroke-width','2.5');pa.setAttribute('fill','none');pa.setAttribute('opacity','.85');svg.appendChild(pa);
-  const ci=document.createElementNS(NS,'circle');ci.setAttribute('r','6');ci.setAttribute('fill',c);svg.appendChild(ci);dots.push([ci,a,b])});
- marker=document.createElementNS(NS,'line');marker.setAttribute('stroke','#fff');marker.setAttribute('stroke-dasharray','4 4');marker.setAttribute('opacity','.6');svg.appendChild(marker);
- lab=document.createElementNS(NS,'text');lab.setAttribute('fill','#fff');lab.setAttribute('font-size','12');lab.setAttribute('font-family','Inter,sans-serif');svg.appendChild(lab)};
-const at=t=>{marker.setAttribute('x1',X(t));marker.setAttribute('x2',X(t));marker.setAttribute('y1',20);marker.setAttribute('y2',H-34);lab.setAttribute('x',Math.min(W-70,X(t)+6));lab.setAttribute('y',30);lab.textContent=`θ = ${t.toFixed(1)}`;
- dots.forEach(([ci,a,b])=>{const p=1/(1+Math.exp(-a*(t-b)));ci.setAttribute('cx',X(t));ci.setAttribute('cy',Y(p))})};
-setup();
-if(reduce)at(0.3);else{const tick=ms=>{at(Math.sin(ms/2600)*3);requestAnimationFrame(tick)};requestAnimationFrame(tick)}
-new ResizeObserver(()=>{if(Math.abs((svg.clientWidth||400)-W)>20)setup()}).observe(svg);
-}
-</script>
-<script src="assets/shell.js"></script><script>Shell({prefix:"",current:"home",pager:false,title:"Learn psychometrics by doing"});window.__drawHome()</script>
-</body>
-</html>
+</div></div></div>
+<div id="scrim" hidden></div>
+<div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>
+<script src="assets/book.js" defer></script>
+</body></html>

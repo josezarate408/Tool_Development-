@@ -1,0 +1,19 @@
+quiz_from:
+  - "1-4-likert-items: all"
+practice_from:
+  - "1-4-likert-items: all"
+challenges:
+  - title: "Is any item too easy to agree with?"
+    task: "<p>Find the share of students who answered 4 or 5 on each help item.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nhelp <- c(\"help1\", \"help2\", \"help3\", \"help4\")\nround(colMeans(raices[help] ___ 4), 2)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nhelp <- c(\"help1\", \"help2\", \"help3\", \"help4\")\nround(colMeans(raices[help] >= 4), 2)\n"
+    check: "TRUE"
+    hint: "\"4 or 5\" means greater than or equal to 4: <code>&gt;=</code>."
+    win: "None of the items is near 100%, so each one still separates students."
+  - title: "Reverse-score the stigma items"
+    task: "<p>Reverse-score <code>stig1</code> to <code>stig4</code> on the 1–5 scale, then check that <code>stig1</code> now correlates positively with <code>help1</code>.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4)\nraices[stig] <- ___ - raices[stig]\ncor(raices$help1, raices$stig1)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nstig <- paste0(\"stig\", 1:4)\nraices[stig] <- 6 - raices[stig]\ncor(raices$help1, raices$stig1)\n"
+    check: "if (!exists(\"raices\") || cor(raices$help1, raices$stig1) <= 0) \"Use 6 minus the item (1 becomes 5, 5 becomes 1).\" else TRUE"
+    hint: "For a 1–5 scale, reversed = 6 − original."
+    win: "After reverse-scoring, higher always means more literacy (less stigma)."

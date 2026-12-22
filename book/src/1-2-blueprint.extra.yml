@@ -1,0 +1,20 @@
+quiz_from:
+  - "1-2-blueprint: all"
+practice_from:
+  - "1-2-blueprint: all"
+challenges:
+  - title: "Build a blueprint in R"
+    task: "<p>A 10-item test weights recognizing 40%, getting help 40% and stigma 20%. Compute the items per area.</p>"
+    data: false
+    starter: "weights <- c(rec = 0.4, help = 0.4, stig = 0.2)\nitems <- weights * ___\nitems\n"
+    solution: "weights <- c(rec = 0.4, help = 0.4, stig = 0.2)\nitems <- weights * 10\nitems\n"
+    check: "if (!exists(\"items\") || !isTRUE(all.equal(unname(items), c(4, 4, 2)))) \"Multiply the weights by the test length, 10.\" else TRUE"
+    hint: "Multiply by the total number of items."
+    win: "4, 4 and 2 items."
+  - title: "Check keying direction"
+    task: "<p>Stigma items are worded so that agreeing means more stigma. Correlate <code>help1</code> with <code>stig1</code>: the sign should be negative.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nr <- ___(raices$help1, raices$stig1)\nr\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nr <- cor(raices$help1, raices$stig1)\nr\n"
+    check: "if (!exists(\"r\") || abs(r - cor(raices$help1, raices$stig1)) > 1e-8) \"Use cor().\" else TRUE"
+    hint: "The function is <code>cor</code>."
+    win: "A negative correlation shows the stigma items run the opposite way, so they'll be reverse-scored."

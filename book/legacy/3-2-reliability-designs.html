@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Test–retest, alternate forms and split-half</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'3.2', level:2, title:'Test–retest, alternate forms and split-half',
+question:`Since you can't give a parallel test, what can you give instead, and what does each design treat as error?`,
+intro:`<p>Ms. Ortega retested 120 students two weeks after the pilot. Their totals correlated .84. Her colleague split the 15 items into odd and even halves: those halves correlated .73. Which is "the" reliability?</p>
+<p>Both are reliability estimates, but of different things. The retest treats changes across days as error; the split-half treats differences between items as error. Neither is wrong. Each answers a different question.</p>`,
+goals:[`Choose a reliability design that matches the source of error relevant to the intended use`,`Compute and interpret test–retest correlations and intraclass correlations`,`Apply the Spearman–Brown formula to split-half correlations and to test lengthening`,`Recognize threats to each design: carryover, true change, non-equivalent halves`],
+predict:{q:`odd and even halves of the Raíces scale correlate .73. Is the reliability of the full scale .73?`, options:[`Yes`,`No, it's higher: each half is only half as long`], answer:1,
+ go:`For each situation, choose the reliability design that best fits.`,
+ reveal:`The half-test correlation estimates the reliability of a test half as long. Spearman–Brown steps it up: 2(.73)/(1 + .73) = .84 for the full scale.`},
+lab:{type:'sort', title:'Match the design to the question', buckets:['Test–retest','Alternate forms','Split-half / internal consistency','Inter-rater'],
+ items:[
+ {t:`Will students' literacy scores be stable enough to measure change from fall to spring?`, b:'Test–retest', why:`Stability over occasions is the concern.`},
+ {t:`The district wants Form A in fall and Form B in spring so students don't remember items.`, b:'Alternate forms', why:`Equivalence of two different sets of items.`},
+ {t:`You gave the knowledge test once and need a reliability estimate for this semester's report.`, b:'Split-half / internal consistency', why:`One administration: consistency across items.`},
+ {t:`Two counselors score students' written plans for helping a friend with a rubric.`, b:'Inter-rater', why:`Consistency across scorers (Chapter 3.5).`},
+ {t:`A mood measure meant to change day to day.`, b:'Split-half / internal consistency', why:`Test–retest would treat real mood change as error; internal consistency fits a state measure.`},
+ {t:`Are scores on the English and Spanish versions interchangeable for bilingual students?`, b:'Alternate forms', why:`The two language versions act as alternate forms (and need invariance testing, Chapter 4.6).`}]},
+ideaTitle:`Designs and the Spearman–Brown formula`,
+idea:`<table class="cmp"><tr><th>Design</th><th>Procedure</th><th>Error it captures</th><th>Main threats</th></tr>
+<tr><td><b>Test–retest</b> (coefficient of stability)</td><td>Same test twice; correlate</td><td>Occasion</td><td>Memory and practice (too short), real change (too long)</td></tr>
+<tr><td><b>Alternate forms</b> (coefficient of equivalence)</td><td>Two forms built to the same blueprint</td><td>Item sampling (and occasion if delayed)</td><td>Forms not truly equivalent</td></tr>
+<tr><td><b>Split-half</b></td><td>Correlate two halves, step up</td><td>Item sampling</td><td>Arbitrary split; speeded tests</td></tr>
+<tr><td><b>Internal consistency</b> (α, ω)</td><td>All item covariances</td><td>Item sampling</td><td>Multidimensionality (Chapter 3.3)</td></tr></table>
+<p>The <b>Spearman–Brown prophecy formula</b> predicts reliability when test length changes by a factor n:</p>
+<div class="math-box">ρ<sub>new</sub> = n ρ / [1 + (n − 1) ρ]</div>
+<p>For a split-half, n = 2. It assumes the added (or removed) items are parallel to the existing ones.</p>`,
+terms:[[`Coefficient of stability`,`Test–retest correlation.`],[`Coefficient of equivalence`,`Correlation between alternate forms given at about the same time.`],[`Spearman–Brown formula`,`Predicts reliability of a test lengthened or shortened by a factor n.`],[`Intraclass correlation (ICC)`,`Reliability index for agreement or consistency, sensitive to mean differences when "absolute agreement" is chosen.`],[`Carryover effect`,`Memory or practice from the first testing that inflates or distorts the retest.`]],
+book:[
+ {h:`Test–retest: stability over time`, level:'basic', html:`<p>The interval matters. Too short, and students remember their answers (inflating r). Too long, and real change (from instruction, development, life events) counts as error (deflating r). For a literacy measure that the unit is designed to change, the retest must happen <i>without</i> instruction in between: two weeks before the unit begins, for example. Report the interval with the coefficient.</p>`},
+ {h:`Match design to question`, level:'basic', html:`<p>Classify each situation.</p>`, sim:'main', simTitle:`Choose the design`},
+ {idea:true},
+ {h:`Stability in the Raíces retest (R)`, level:'core', html:`<p>Real output: 120 students retested after two weeks, using the 15 retained items.</p>
+<pre class="r"><code>library(psych)
+retest &lt;- read.csv("https://raw.githubusercontent.com/josezarate408/Tool_Development-/main/data/raices_retest.csv")
+<span class="cm"># reverse-score stig items in both files and compute totals as in Chapter 2.3, then:</span>
+both &lt;- merge(scale[c("id", "total")], retest[c("id", "total2")], by = "id")
+cor(both$total, both$total2)
+colMeans(both[c("total", "total2")])
+ICC(both[c("total", "total2")], lmer = FALSE)$results[1:2, c("type", "ICC")]</code></pre>
+<pre class="out">[1] 0.8381019
+ total total2
+ 47.60  47.42
+                       type       ICC
+Single_raters_absolute ICC1 0.8381953
+Single_random_raters   ICC2 0.8381039</pre>
+<p>Pearson r ignores mean shifts: if every student scored 5 points higher on retest, r would be unchanged. An <b>ICC for absolute agreement</b> penalizes mean shifts, which matters when you'll compare individual scores across time. Here the means barely differ (47.60 vs 47.42), so r and ICC agree.</p>`},
+ {h:`Split-half and Spearman–Brown (R)`, level:'core', html:`<pre class="r"><code>odd  &lt;- rowSums(scale[items[c(TRUE, FALSE)]])
+even &lt;- rowSums(scale[items[c(FALSE, TRUE)]])
+r_half &lt;- cor(odd, even); r_half
+2 * r_half / (1 + r_half)                  <span class="cm"># Spearman-Brown, n = 2</span>
+sh &lt;- splitHalf(scale[items])               <span class="cm"># all possible splits</span>
+round(c(min = sh$minrb, mean = sh$meanr, max = sh$maxrb), 2)</code></pre>
+<pre class="out">[1] 0.7303181
+[1] 0.8441432
+ min mean  max
+0.58 0.80 0.88</pre>
+<p>The odd–even split gives .84 after correction, but other splits give anything from .58 to .88. The split is arbitrary. The average of all possible split-half reliabilities is .80, which equals coefficient α for this scale: α can be understood as the mean of all split-halves (Cronbach, 1951). That's why internal consistency replaced split-half in practice.</p>`},
+ {h:`Lengthening and shortening`, level:'core', html:`<p>Spearman–Brown also answers design questions. If a 6-item subscale has reliability .70, how many items for .80? Solve n = ρ<sub>new</sub>(1 − ρ) / [ρ(1 − ρ<sub>new</sub>)] = .80(.30)/(.70 × .20) = 1.71, so about 10 items. If a 15-item scale with α = .80 is cut to 5 items (n = 1/3), predicted reliability is (1/3)(.80)/[1 + (−2/3)(.80)] = .57. These predictions assume new items are as good as the old ones, which is optimistic.</p>`},
+ {h:`Practice effects and true change`, level:'advanced', html:`<p>Test–retest correlations reflect rank-order stability, not absence of change. If all students gain equally, r can be 1.0 while every score changed. Conversely, if the construct genuinely changes at different rates for different students (as literacy might during adolescence), low r reflects real change, not unreliability. Separating state from trait variance needs designs with three or more occasions, such as latent state–trait models (Steyer, Schmitt, & Eid, 1999).</p>`},
+ {h:`Plan your reliability studies`, level:'core', doit:true}
+],
+doit:{title:`Reliability design plan`,
+ fields:[
+ {key:'rd_designs', label:'Which designs will you use, with what interval or forms, and why?', rows:4},
+ {key:'rd_sb', label:'Use Spearman–Brown: your shortest subscale has reliability .65. How many times longer for .80?', rows:2}],
+ template:`<b>Designs.</b> {{rd_designs}}<br><b>Spearman–Brown.</b> {{rd_sb}}`,
+ model:`<b>Designs:</b> internal consistency (α and ω) in every sample; two-week test–retest with ~120 students before the unit begins (no instruction in between), reported as r and ICC(2,1) absolute agreement; English and Spanish versions treated as alternate forms for bilingual students, plus invariance testing. <b>Spearman–Brown:</b> n = .80(.35)/(.65 × .20) = 2.15, so about twice as many items (8 instead of 4).`},
+summary:[`Each design captures a different source of error: occasions (retest), item sampling (forms, split-half, internal consistency), raters (inter-rater).`,`Choose the design by asking which inconsistency would undermine your intended use.`,`Spearman–Brown: ρnew = nρ/[1 + (n − 1)ρ]; use it to step up split-halves and plan test length.`,`Split-half estimates depend on the split; α is the mean of all split-halves.`,`Use an absolute-agreement ICC when mean shifts matter.`],
+practice:[
+ {q:`Split-half r = .60. Spearman–Brown full-test reliability =`, o:[`.75`,`.60`,`.36`], a:0, w:`2(.6)/1.6 = .75.`},
+ {q:`A 10-item test has ρ = .80. Predicted ρ at 20 items:`, o:[`.89`,`.90`,`.96`], a:0, w:`2(.8)/1.8 = .889.`},
+ {q:`Retest after 2 days of a 10-item knowledge quiz. Main threat?`, o:[`Memory inflates the correlation`,`Real development deflates it`,`None`], a:0, w:`Short intervals allow carryover.`}],
+quiz:[
+ {q:`The coefficient of stability is`, o:[`A test–retest correlation`,`An alternate-forms correlation`,`Coefficient alpha`], a:0, w:`Stability over occasions.`},
+ {q:`Spearman–Brown assumes the added items are`, o:[`Parallel to the existing items`,`Harder`,`Uncorrelated`], a:0, w:`Otherwise the prediction is off.`},
+ {q:`Pearson r between test and retest is insensitive to`, o:[`A constant shift in everyone's scores`,`Changes in rank order`,`Sample size`], a:0, w:`Use an absolute-agreement ICC if mean shifts matter.`},
+ {q:`For a state measure designed to change daily, prefer`, o:[`Internal consistency`,`Test–retest over a month`,`Alternate forms a year apart`], a:0, w:`Retest would count real change as error.`}],
+defend:[
+ {q:`Your scale has α = .88 but two-week test–retest r = .55. Interpret.`, a:`Items hang together on one occasion, so item sampling error is small, but rank order changes substantially across two weeks. Either the construct is not trait-like over that period (state variance), something happened between testings (instruction, an event at school), or administration conditions differed. For a measure intended to detect pre–post change in individuals, low stability is a serious concern; I would investigate the interval, conditions, and whether some items are more state-dependent.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 5, "Reliability" (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Brown, W. (1910). Some experimental results in the correlation of mental abilities. <i>British Journal of Psychology, 3</i>(3), 296–322.`,`Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. <i>Psychometrika, 16</i>(3), 297–334.`,`Koo, T. K., & Li, M. Y. (2016). A guideline of selecting and reporting intraclass correlation coefficients for reliability research. <i>Journal of Chiropractic Medicine, 15</i>(2), 155–163.`,`Spearman, C. (1910). Correlation calculated from faulty data. <i>British Journal of Psychology, 3</i>(3), 271–295.`]},
+next:['3.3 Internal consistency: alpha, KR-20 and omega','3-3-alpha-omega.html']
+});
+</script>
+</body></html>

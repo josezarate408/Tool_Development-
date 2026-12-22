@@ -1,0 +1,19 @@
+quiz_from:
+  - "1-1-measurement: all"
+practice_from:
+  - "1-1-measurement: all"
+challenges:
+  - title: "Levels of measurement in R"
+    task: "<p>Count how many students chose each home language (a nominal variable), then find the median of one Likert item (an ordinal variable).</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\n___(raices$language)\nmedian(raices$___)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\ntable(raices$language)\nmedian(raices$help1)\n"
+    check: "if (!exists(\"raices\")) \"Read the data first.\" else TRUE"
+    hint: "Counts of categories come from <code>table()</code>. Pick any item, such as <code>help1</code>."
+    win: "Nominal variables get counts; a single Likert item gets a median rather than a mean."
+  - title: "Score a short scale"
+    task: "<p>Add up the four help-seeking items for every student to make <code>help_total</code>, then find its mean and range.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nraices$help_total <- ___(raices[c(\"help1\", \"help2\", \"help3\", \"help4\")])\nmean(raices$help_total)\nrange(raices$help_total)\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nraices$help_total <- rowSums(raices[c(\"help1\", \"help2\", \"help3\", \"help4\")])\nmean(raices$help_total)\nrange(raices$help_total)\n"
+    check: "if (!exists(\"raices\") || is.null(raices$help_total) || abs(mean(raices$help_total) - mean(rowSums(raices[c('help1','help2','help3','help4')]))) > 1e-8) \"Use rowSums() on the four help items.\" else TRUE"
+    hint: "<code>rowSums()</code> adds across columns for every row."
+    win: "Four 1–5 items give a total from 4 to 20; the sum is what we usually treat as an interval-level score."

@@ -1,0 +1,202 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+Before writing a single item, how do you decide what a test should cover, and how much?
+
+Ms. Ortega's first draft of the knowledge test had 12 questions. Nine of them asked students to recall the names of disorders. None asked what they would **do** if a friend seemed depressed, even though the unit spent two weeks on exactly that.
+
+The draft wasn't badly written. It was badly **planned**. A **test blueprint** makes the plan explicit, so the test samples the construct in the proportions the construct (and the teaching) deserves.
+
+::: {.box .analogy}
+A blueprint is like a recipe's ingredient list. You can be a brilliant cook, but if the recipe says "mostly flour" and you use mostly salt, the result isn't bread. Good items in the wrong proportions still give a misleading test.
+:::
+
+## From definition to dimensions
+
+Begin with the construct definition (Chapter 1.1), then break it into **facets** (dimensions). For the Raíces scale, the research on mental health literacy (Jorm, 2000) and on culturally responsive school mental health suggests four:
+
+1. **Recognizing** concerns (REC)
+2. Knowing how to get **help** (HELP)
+3. Resisting **stigma** (STIG)
+4. Connecting mental health to **culture** and family (CULT)
+
+For each facet, list **indicators**: observable things a person with more of the attribute would say or do. Write the indicators **before** the items. "Can name at least two school-based places to get help" is an indicator. "I know where to get help at school" is an item that tries to capture it.
+
+```{r facets, echo=FALSE, fig.width=8, fig.height=3.4, fig.cap="From a definition to facets to indicators. Each indicator is something you could observe; items come only after this step."}
+nd <- data.frame(x = c(1, 3, 3, 3, 3, 5.6, 5.6), y = c(2.5, 4, 3, 2, 1, 4.3, 3.7),
+  lab = c("Mental health\nliteracy", "Recognizing (REC)", "Getting help (HELP)", "Resisting stigma (STIG)", "Culture & family (CULT)",
+          "Names 2 school places to get help", "Knows how to book an appointment"), k = c("a", "b", "b", "b", "b", "c", "c"))
+nd$y[nd$k == "c"] <- c(3.3, 2.7)
+ed <- data.frame(x = 1.7, y = 2.5, xend = 2.05, yend = c(4, 3, 2, 1))
+ed2 <- data.frame(x = 3.95, y = 3, xend = 4.35, yend = c(3.3, 2.7))
+ggplot() + geom_segment(data = ed, aes(x, y, xend = xend, yend = yend), colour = grey) + geom_segment(data = ed2, aes(x, y, xend = xend, yend = yend), colour = grey) +
+  geom_label(data = nd, aes(x, y, label = lab, fill = k), colour = "white", size = 3.6, label.size = 0) +
+  scale_fill_manual(values = c(a = blue, b = "#22577a", c = orange), guide = "none") + coord_cartesian(xlim = c(0.3, 7), ylim = c(0.6, 4.4)) + theme_void()
+```
+
+::: {.box .worked}
+**Problem.** Write two observable indicators for the facet "resisting stigma," then turn one into an item.
+
+1. Indicator 1: rejects the idea that people with depression are weak.
+2. Indicator 2: would not hide seeing a counselor from friends.
+3. Item from indicator 1 (stigma-worded, so agreement = more stigma): "People with depression could snap out of it if they tried."
+
+**Answer:** Indicators describe behavior; the item is one way to observe it. Since agreeing means **more** stigma, the item will need reverse-scoring (Chapter 2.3).
+:::
+
+## Cognitive levels in an achievement test
+
+Achievement tests should sample not only **what** was taught but **how deeply** students should know it. A simple three-level version of Bloom's taxonomy works well:
+
+| Level | Students must… | Example item stem |
+|---|---|---|
+| **Remember** | recall a fact | "Which of these is a symptom of depression?" |
+| **Understand** | explain or classify | "Why might a student with anxiety avoid class presentations?" |
+| **Apply / analyze** | use knowledge in a new situation | "Your friend has stopped eating lunch and says nothing matters. What should you do first?" |
+
+::: {.box .worked}
+**Problem.** Classify these items by cognitive level: (a) "What does 'confidential' mean when you talk to a counselor?" (b) "Name the school counselor's office location." (c) "A classmate posts that she wants to disappear. Which response is most helpful?"
+
+1. (a) Explaining a concept in your own understanding → **understand**.
+2. (b) Pure recall of a fact → **remember**.
+3. (c) Using knowledge in a new situation → **apply**.
+
+**Answer:** understand, remember, apply. Ms. Ortega's first draft had 9 "remember" items and 0 "apply" items.
+:::
+
+## The table of specifications
+
+A **table of specifications** (test blueprint) crosses the **content areas** of the construct with the **cognitive processes** students should show, and assigns a number of items to each cell. The weights should reflect the construct's definition and, for achievement tests, the emphasis of instruction.
+
+```{r blueprint}
+blueprint <- matrix(c(1, 1, 2,
+                      1, 1, 2,
+                      0, 1, 1,
+                      0, 1, 1), ncol = 3, byrow = TRUE,
+  dimnames = list(c("Recognizing (30%)", "Getting help (30%)", "Stigma (20%)", "Culture (20%)"),
+                  c("Remember", "Understand", "Apply")))
+addmargins(blueprint)
+```
+
+```{r bpfig, echo=FALSE, fig.width=7, fig.height=3.4, fig.cap="The Raíces knowledge-test blueprint as a heat map. Darker cells get more items; half of the test (6 of 12) asks students to apply what they learned."}
+bp <- as.data.frame(as.table(blueprint)); names(bp) <- c("content", "level", "items")
+ggplot(bp, aes(level, content, fill = items)) + geom_tile(colour = "white", linewidth = 1.5) + geom_text(aes(label = items), size = 6, colour = "white") +
+  scale_fill_gradient(low = grey, high = "#22577a", guide = "none") + labs(x = NULL, y = NULL) + theme(axis.text = element_text(size = 13))
+```
+
+A blueprint guards against two threats (Messick, 1995):
+
+- **Construct underrepresentation**: the test leaves out important parts of the construct (Ms. Ortega's draft had no application items).
+- **Construct-irrelevant variance**: scores are influenced by something other than the construct, such as reading level, test-wiseness or unfamiliar cultural references.
+
+::: {.box .worked}
+**Problem.** A 20-item test should weight four content areas 30%, 30%, 20% and 20%, and within each area put 25% of items at "remember," 25% at "understand" and 50% at "apply." How many items go in each cell?
+
+1. Items per area: $0.30 \times 20 = 6$, $6$, $0.20 \times 20 = 4$, $4$.
+2. A 6-item area: remember $0.25 \times 6 = 1.5$, understand 1.5, apply 3. Round to 1, 2, 3 (or 2, 1, 3), keeping the total at 6.
+3. A 4-item area: remember 1, understand 1, apply 2.
+
+```{r}
+area <- c(REC = 6, HELP = 6, STIG = 4, CULT = 4)
+round(outer(area, c(remember = 0.25, understand = 0.25, apply = 0.5)), 1)
+```
+
+**Answer:** Apply gets 10 items (half the test). Rounding needs a judgment call; note what you decided in the test manual.
+:::
+
+::: {.box .worked}
+**Problem.** Ms. Ortega's draft: 9 remember, 2 understand, 1 apply. The blueprint calls for 2, 4 and 6. Which threat does the draft show, and how big is the mismatch?
+
+1. Draft shares: $9/12 = 75\%$ remember, $1/12 = 8\%$ apply.
+2. Blueprint shares: $2/12 = 17\%$ remember, $6/12 = 50\%$ apply.
+3. Application is underweighted by $50 - 8 = 42$ percentage points.
+
+**Answer:** **Construct underrepresentation.** A student who can recall facts but can't apply them would still score well.
+:::
+
+## Blueprints for scales that have no right answers
+
+Typical-performance scales need blueprints too, but the second dimension changes. Instead of cognitive level, you might cross facets with **contexts** (school, home, peers) or with **keying direction** (positively and negatively worded items). The Raíces scale plans four items per facet, with all four stigma items worded in the stigmatizing direction so that agreement means **more** stigma.
+
+| Facet | Items | Keying | Contexts sampled |
+|---|---|---|---|
+| Recognizing concerns (REC) | 4 | + | self, friends, family |
+| Getting help (HELP) | 4 | + | school, community, online |
+| Stigma (STIG) | 4 | − (reverse-scored) | peers, family, self |
+| Culture and family (CULT) | 4 | + | home, community |
+
+Writing more items than you need (often 1.5 to 2 times as many) is standard, because item analysis will remove some (DeVellis & Thorpe, 2022).
+
+```{r keying}
+raices <- read.csv("raices_scale.csv")
+round(cor(raices$help1, raices[c("help2", "stig1", "stig2")]), 2)
+```
+
+The negative correlations with `stig1` and `stig2` are what you expect from items keyed in the opposite direction: students who know more about help tend to **disagree** with stigmatizing statements.
+
+::: {.box .worked}
+**Problem.** You want a final scale of 16 items (4 per facet) and expect to drop about a third of items during piloting. How many should you write per facet?
+
+1. Final items per facet: 4.
+2. If a third get dropped, the kept share is $2/3$. Needed: $4 \div (2/3) = 6$ per facet.
+3. Total to write: $6 \times 4 = 24$ (1.5 times the final length).
+
+**Answer:** Write about 6 per facet, 24 in total.
+:::
+
+## Construct maps
+
+Wilson (2005) recommends a **construct map**: an ordered description of what people at different levels of the construct can do. For help-seeking knowledge:
+
+- **Low**: knows that help exists.
+- **Middle**: can name specific school resources.
+- **High**: can plan how to get help while managing family expectations and confidentiality.
+
+Construct maps connect test building to item response theory (Chapter 6), where items and people sit on the same continuum. Writing items for every level spreads precision across the range instead of piling it up in the middle.
+
+```{r cmap, echo=FALSE, fig.width=8, fig.height=2.8, fig.cap="A construct map for help-seeking knowledge. Students (left) and items (right) sit on the same line; an item measures best the students near its level."}
+lv <- data.frame(y = 1:3, stu = c("Knows help exists", "Names school resources", "Plans help around family & privacy"),
+  it = c("\"There are people at school who help\"", "\"I know how to book a counselor\"", "\"I could get help even if my family disagreed\""))
+ggplot(lv) + geom_segment(aes(x = 0, xend = 0, y = 0.6, yend = 3.4), arrow = arrow(length = unit(0.25, "cm")), colour = grey, linewidth = 1.2) +
+  geom_text(aes(x = -0.08, y = y, label = stu), hjust = 1, size = 4, colour = blue) + geom_text(aes(x = 0.08, y = y, label = it), hjust = 0, size = 3.6, colour = orange) +
+  geom_point(aes(x = 0, y = y), size = 3) + coord_cartesian(xlim = c(-1.4, 1.4)) + theme_void()
+```
+
+::: {.box .worked}
+**Problem.** Place these items on the low–middle–high construct map: (a) "I could explain to my parents why seeing a counselor is OK"; (b) "Counselors help students with stress"; (c) "I know the counselor's office hours."
+
+1. (b) Only requires knowing help exists → **low**.
+2. (c) Requires knowing a specific school resource → **middle**.
+3. (a) Requires planning help-seeking around family expectations → **high**.
+
+**Answer:** (b) low, (c) middle, (a) high. Most students would agree with (b), few with (a): the items differ in "difficulty."
+:::
+
+## Cultural and linguistic fit begins at the blueprint
+
+Cultural relevance is not added after the items are written. It's part of the construct definition and the blueprint: which contexts are sampled, whose ways of describing distress are recognized (for example, *nervios*), which help sources count (a *curandera*, a pastor, a tía), and which languages the measure will be used in. Deciding this early prevents a scale that is "valid" only for students whose families match the developers' assumptions.
+
+::: {.box .worked}
+**Problem.** A draft HELP facet lists only "school counselor," "therapist" and "doctor" as help sources. Where's the risk, and what would you add to the blueprint?
+
+1. Risk: students who rely on family, faith leaders or community healers score low even if they know exactly where to get help, which is **construct-irrelevant variance** linked to culture.
+2. Add a "community and family sources" context to the HELP facet, with at least one item about trusted adults outside school.
+
+**Answer:** Widen the definition of "help" in the blueprint so it fits the students the scale is for.
+:::
+
+## Summary
+
+- Plan before you write: **definition → facets → indicators → items**.
+- A **table of specifications** assigns items to content × process cells in proportion to the construct's emphasis.
+- Blueprints protect against **construct underrepresentation** and **construct-irrelevant variance**.
+- Scale blueprints may cross facets with **keying direction** or contexts. Write 1.5–2 times as many items as you need.
+- **Construct maps** describe what people at each level can do and prepare you for IRT.
+- Cultural and linguistic fit is a blueprint decision, not an afterthought.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 2, "Questionnaire Construction: The Fundamentals" ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

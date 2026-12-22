@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Expert review, cognitive interviews and piloting</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'1.5', level:0, title:'Expert review, cognitive interviews and piloting',
+question:`How do you find out what's wrong with your items before 500 students answer them?`,
+intro:`<p>Ms. Ortega now has 24 draft items. She sends them to eight reviewers: two school psychologists, a bilingual family liaison, two health teachers, a community promotora, and two former students. She also sits down with six current students and asks them to think aloud while they answer.</p>
+<p>One student reads "I know where to get help" and says, "Like, for homework? Or for, you know, feelings?" Nobody on the development team had noticed. This chapter covers the three checks that come before the big pilot: expert review, cognitive interviews, and a small field test.</p>`,
+goals:[`Compute and interpret Lawshe's content validity ratio (CVR) and the content validity index (CVI)`,`Plan cognitive interviews using think-aloud and verbal probing`,`Design a pilot study with an adequate sample for item analysis and factor analysis`,`Decide which items to keep, revise or drop from review evidence`],
+predict:{q:`if 6 of 8 experts rate an item "essential," is that enough agreement to keep it?`, options:[`Yes, 75% is a clear majority`,`No, with 8 experts you need 7 for the agreement to exceed chance`], answer:1,
+ go:`Use the expert ratings to decide on each item.`,
+ reveal:`Lawshe's CVR = (n<sub>e</sub> − N/2)/(N/2). With 8 experts, 6 "essential" gives CVR = .50, below the critical value of .75 from the exact binomial test (Ayre & Scally, 2014). Seven of eight are needed.`},
+lab:{type:'cvr', title:'Content validity ratio', experts:8, intro:`Eight reviewers rated each draft item "essential / useful but not essential / not necessary" (for CVR) and rated relevance 1–4 (I-CVI = proportion rating 3 or 4). Decide what to do with each item.`, items:[
+ {t:`I can tell when a friend's sadness is more than a bad day.`, ess:8, rel:8, dec:'Keep', why:`Unanimous: CVR = 1.00 and I-CVI = 1.00.`},
+ {t:`I know where to get help.`, ess:7, rel:7, dec:'Revise', why:`Statistics are fine (CVR = .75, I-CVI = .88), but cognitive interviews showed students read "help" as homework help. Keep the content; fix the wording ("help for stress or feelings").`},
+ {t:`I know the DSM-5 criteria for major depression.`, ess:2, rel:3, dec:'Drop', why:`CVR = −.50, I-CVI = .38. Clinical criteria are not what adolescents need to know for help-seeking.`},
+ {t:`Talking about mental health is disrespectful to my family.`, ess:7, rel:8, dec:'Keep', why:`CVR = .75 meets the critical value with 8 experts; I-CVI = 1.00. Reviewers noted it taps a culturally specific stigma belief central to the construct.`},
+ {t:`I eat healthy food most days.`, ess:1, rel:2, dec:'Drop', why:`Health behavior, not literacy. CVR = −.75.`},
+ {t:`I know how to talk to a curandera, pastor or elder about stress.`, ess:6, rel:7, dec:'Revise', why:`CVR = .50 is below .75, but I-CVI = .88. Reviewers split on whether these help sources belong to the construct. Revise toward "a trusted adult in my community" or define the facet more clearly, then re-review.`}]},
+ideaTitle:`Quantifying expert judgment`,
+idea:`<p><b>Lawshe's content validity ratio</b> for each item:</p>
+<div class="math-box">CVR = (n<sub>e</sub> − N/2) / (N/2)</div>
+<p>where n<sub>e</sub> is the number of experts rating the item "essential" and N is the number of experts. CVR ranges from −1 to +1 and is 0 when exactly half say essential. Ayre and Scally (2014) recomputed Lawshe's critical values with the exact binomial distribution; with 8 experts, CVR must reach .75 (7 of 8).</p>
+<p>The <b>item-level content validity index</b> (I-CVI) is the proportion of experts rating the item 3 or 4 on a 4-point relevance scale. Polit and Beck (2006) recommend I-CVI ≥ .78 with six or more experts, and a <b>scale-level</b> S-CVI/Ave (average of I-CVIs) of .90 or higher.</p>
+<p>Numbers summarize agreement; they don't explain it. Always read the reviewers' comments, especially when experts from the community disagree with academic experts. A low CVR can mean the item is irrelevant, or that your construct definition is unclear.</p>`,
+terms:[[`Content validity ratio (CVR)`,`Lawshe's index of expert agreement that an item is essential.`],[`I-CVI / S-CVI`,`Item- and scale-level content validity indices based on relevance ratings.`],[`Cognitive interview`,`An interview in which respondents think aloud or answer probes while completing items, revealing how they understand them.`],[`Think-aloud`,`Respondents verbalize their thoughts while answering.`],[`Verbal probing`,`Interviewer asks targeted follow-up questions ("What does 'help' mean to you here?").`],[`Pilot study`,`A field test of the draft measure with a sample like the target population, used for item analysis.`]],
+book:[
+ {h:`Who counts as an expert?`, level:'basic', html:`<p>Content experts know the construct; <b>lived-experience experts</b> know the population. For a culturally relevant measure both matter. Ms. Ortega's panel included researchers and practitioners alongside a family liaison, a promotora and former students. Give reviewers the construct definition, the facet definitions and the blueprint, then ask them to rate each item's relevance to its facet, its clarity, and whether anything important is missing.</p>`},
+ {h:`Expert ratings in numbers`, level:'basic', html:`<p>Use CVR and I-CVI to summarize the panel's ratings, then decide.</p>`, sim:'main', simTitle:`Review the draft items`},
+ {idea:true},
+ {h:`Cognitive interviewing`, level:'core', html:`<p>Cognitive interviews uncover how respondents <b>comprehend</b> the item, <b>retrieve</b> relevant information, <b>judge</b> their answer and <b>map</b> it onto the response options (Tourangeau's four-stage model, discussed in Willis, 2005). Recruit 5–15 people similar to the target population, including those likely to struggle (English learners, younger students). Use concurrent think-aloud ("Tell me what you're thinking as you answer") plus scripted probes:</p>
+<ul><li><b>Comprehension:</b> "What does 'counselor' mean to you in this question?"</li><li><b>Paraphrase:</b> "Can you say this question in your own words?"</li><li><b>Confidence/judgment:</b> "How sure are you of your answer?"</li><li><b>Response mapping:</b> "Why 'agree' and not 'strongly agree'?"</li></ul>
+<p>Record problems by item and type. Revise, then interview a new round. This is evidence based on <b>response processes</b> (Chapter 4.2).</p>`},
+ {h:`Planning the pilot`, level:'core', html:`<p>The pilot gives the data for item analysis (Part 2), reliability (Part 3) and internal structure (Chapters 4.3–4.4). Rules of thumb for factor analysis range from 5–10 respondents per item to absolute minimums of 200–300; what matters more is strong loadings and several items per factor (MacCallum et al., 1999). The Raíces pilot used 480 students from two schools, so analyses could also be split by home language. Include the other measures you'll need for validity evidence (Chapter 4.5) and a retest subsample for stability (Chapter 3.2).</p>
+<table class="cmp"><tr><th>Pilot element</th><th>Raíces decision</th></tr><tr><td>Sample</td><td>480 students in grades 9–12, two schools; English and Spanish forms</td></tr><tr><td>Items</td><td>16 retained after review (4 per facet) plus the 12-item knowledge test</td></tr><tr><td>Other measures</td><td>Help-seeking intentions, social desirability, GPA, counseling use by spring</td></tr><tr><td>Retest</td><td>120 students re-tested after two weeks</td></tr></table>`},
+ {h:`Ethics of piloting with minors`, level:'advanced', html:`<p>Mental health questionnaires with adolescents raise specific obligations: parental permission and student assent (with real freedom to decline), a plan for students who disclose distress (the Raíces scale measures literacy, not symptoms, partly to reduce this risk), confidentiality limits explained in plain language, and data security. Translation of consent forms needs the same care as translation of items. These are not only IRB requirements; they are part of the <i>consequences</i> of testing that Messick (1989) included in validity.</p>`},
+ {h:`Plan your review and pilot`, level:'core', doit:true}
+],
+doit:{title:`Review and pilot plan`,
+ fields:[
+ {key:'rv_panel', label:'Your expert panel: who, how many, and why each perspective matters', rows:3},
+ {key:'rv_probe', label:'Three cognitive-interview probes for your hardest item', rows:3},
+ {key:'rv_pilot', label:'Pilot plan: sample size, sites, other measures, retest', rows:4}],
+ template:`<b>Panel.</b> {{rv_panel}}<br><b>Probes.</b> {{rv_probe}}<br><b>Pilot.</b> {{rv_pilot}}`,
+ model:`<b>Panel (8):</b> 2 school psychologists (construct), 2 health teachers (curriculum), bilingual family liaison and promotora (family and community meaning), 2 recent graduates (student language). <b>Probes for "Talking about mental health is disrespectful to my family":</b> "What would 'disrespectful' look like in your family?" "Is this about your family or families in general?" "Would your answer change if it said 'private' instead of 'disrespectful'?" <b>Pilot:</b> N = 480 across two schools, both languages; add help-seeking intentions, a short social desirability scale, GPA and spring counseling use; 120-student two-week retest.`},
+summary:[`Expert review provides content evidence; include lived-experience experts for culturally relevant measures.`,`CVR = (n<sub>e</sub> − N/2)/(N/2); critical values depend on panel size (with 8 experts, .75).`,`I-CVI ≥ .78 and S-CVI/Ave ≥ .90 are common benchmarks.`,`Cognitive interviews reveal comprehension, retrieval, judgment and response-mapping problems that statistics miss.`,`Plan the pilot to support item analysis, reliability, factor analysis and validity studies at once.`],
+practice:[
+ {q:`With 10 experts, 9 rate an item essential. CVR =`, o:[`.80`,`.90`,`.45`], a:0, w:`(9 − 5)/5 = .80.`},
+ {q:`A student says "I thought 'counselor' meant the college counselor." This is a problem of`, o:[`Comprehension`,`Retrieval`,`Response mapping`], a:0, w:`The student understood the term differently than intended.`},
+ {q:`I-CVI of .63 with 8 experts suggests`, o:[`Revise or drop the item`,`Keep without change`,`Translate it`], a:0, w:`Below the .78 benchmark.`}],
+quiz:[
+ {q:`CVR equals zero when`, o:[`Exactly half the experts rate the item essential`,`No experts rate it essential`,`All experts agree`], a:0, w:`(N/2 − N/2)/(N/2) = 0.`},
+ {q:`Cognitive interviews provide validity evidence based on`, o:[`Response processes`,`Relations to other variables`,`Internal structure`], a:0, w:`They show how respondents interpret and answer items.`},
+ {q:`Why include former students on a review panel?`, o:[`They know how the population understands the language and content`,`They are required by law`,`To increase CVR`], a:0, w:`Lived experience reveals meaning problems content experts miss.`},
+ {q:`Which matters most for factor analysis sample adequacy?`, o:[`Strong loadings and several items per factor, along with N`,`Exactly 10 people per item`,`The number of schools`], a:0, w:`MacCallum et al. (1999) showed adequacy depends on communalities and overdetermination, not one ratio.`}],
+defend:[
+ {q:`Academic experts rate an item low, but community reviewers rate it essential. What do you do?`, a:`Treat the disagreement as information about the construct definition. Talk with both groups to understand why. If community members see the item as tapping a core part of how the population understands help-seeking, the definition may be too narrow, and revising the definition (and re-reviewing) is more defensible than dropping the item on the basis of the majority's ratings. Document the decision for the validity argument.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapters 3–4 on survey design and validity basics (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Ayre, C., & Scally, A. J. (2014). Critical values for Lawshe's content validity ratio. <i>Measurement and Evaluation in Counseling and Development, 47</i>(1), 79–86.`,`Lawshe, C. H. (1975). A quantitative approach to content validity. <i>Personnel Psychology, 28</i>(4), 563–575.`,`MacCallum, R. C., Widaman, K. F., Zhang, S., & Hong, S. (1999). Sample size in factor analysis. <i>Psychological Methods, 4</i>(1), 84–99.`,`Polit, D. F., & Beck, C. T. (2006). The content validity index: Are you sure you know what's being reported? <i>Research in Nursing & Health, 29</i>(5), 489–497.`,`Willis, G. B. (2005). <i>Cognitive interviewing: A tool for improving questionnaire design</i>. Sage.`]},
+next:['2.1 Test scores as data','2-1-test-scores.html']
+});
+</script>
+</body></html>

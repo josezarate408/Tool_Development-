@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>From item statistics to a revised test</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.4', level:1, title:'From item statistics to a revised test',
+question:`How do you combine numbers, content and judgment into decisions you can defend?`,
+intro:`<p>Ms. Ortega now has a spreadsheet: for every item, expert ratings, cognitive-interview notes, p or mean, discrimination, distractor tables, and α-if-deleted. Some signals agree. Some conflict: an item experts loved has weak statistics; an item with great statistics was misunderstood by two of six interviewees.</p>
+<p>Revising a measure is not running a filter. It is weighing several kinds of evidence against the blueprint and the intended use, and writing down why.</p>`,
+goals:[`Integrate content, response-process and statistical evidence for each item`,`Keep the blueprint balanced while removing weak items`,`Recognize capitalization on chance and the need for cross-validation`,`Document item decisions in an audit trail`],
+predict:{q:`after removing weak items, should you report reliability from the same pilot sample?`, options:[`Yes, it's the best estimate`,`It will be optimistic; confirm in a new sample`], answer:1,
+ go:`Weigh the evidence in each case and decide.`,
+ reveal:`Selecting items because they performed well in one sample capitalizes on chance: some of their good performance is sample-specific. Reliability and structure should be confirmed in a new sample (cross-validation), which is why many developers split the pilot or collect a second sample.`},
+lab:{type:'scenarios', title:'Weigh the evidence', items:[
+ {q:`An item about family values has corrected r = .26, but experts and community reviewers rated it essential and it's the only item on that blueprint cell.`, o:['Keep it (or revise wording) and monitor in the next sample','Drop it immediately','Duplicate it to raise α'], a:0, w:[`Yes. Content coverage matters, and .26 is weak but not broken. Try a clearer wording and re-test.`,`Dropping it leaves a blueprint cell empty: construct underrepresentation.`,`Duplicates create a bloated specific.`]},
+ {q:`An item has excellent statistics (r = .62), but 3 of 6 cognitive interviewees interpreted it as asking about grades.`, o:['Revise: statistics can be good for the wrong reason','Keep: statistics settle it','Drop the interviews'], a:0, w:[`Yes. It may correlate with the total because of general school engagement, not the construct.`,`High correlations don't show the intended meaning.`,`Response-process evidence is validity evidence.`]},
+ {q:`Two items have r = .84 with each other and nearly identical wording.`, o:['Keep the clearer one','Keep both','Drop both'], a:0, w:[`Yes. Redundancy adds length without coverage.`,`Inflates α and narrows the construct.`,`One of them is fine.`]},
+ {q:`Dropping 6 of 24 items, all from the culture facet, would raise α from .84 to .88.`, o:['Don\u2019t: it would gut a facet. Look at the facet\u2019s structure instead','Do it: higher α','Drop the whole facet'], a:0, w:[`Yes. A facet that hangs together less with the others may be a separate dimension, not bad items.`,`Higher α with less validity is a bad trade.`,`Only if theory and evidence say the facet doesn't belong.`]},
+ {q:`A test item has p = .93 and D = .12, but it covers the single most important safety fact in the unit.`, o:['Keep it for content reasons, knowing it adds little to discrimination','Drop it','Make it harder with tricky wording'], a:0, w:[`Yes, especially for a classroom mastery test. Note it in the documentation.`,`Validity for the intended use may require it.`,`Trickiness adds construct-irrelevant variance.`]}]},
+ideaTitle:`An evidence matrix for item decisions`,
+idea:`<p>Put every source of evidence for each item in one table and decide item by item:</p>
+<table class="cmp"><tr><th>Evidence</th><th>Source</th><th>Question it answers</th></tr>
+<tr><td>Blueprint cell</td><td>Chapter 1.2</td><td>What part of the construct would be lost?</td></tr>
+<tr><td>CVR / I-CVI, comments</td><td>Chapter 1.5</td><td>Do experts think it belongs and is clear?</td></tr>
+<tr><td>Cognitive interviews</td><td>Chapter 1.5</td><td>Do respondents read it as intended?</td></tr>
+<tr><td>p or mean, distribution</td><td>Chapters 2.2–2.3</td><td>Does it vary? Floor or ceiling?</td></tr>
+<tr><td>Discrimination, distractors</td><td>Chapters 2.2–2.3</td><td>Does it agree with the rest?</td></tr>
+<tr><td>Loadings, cross-loadings</td><td>Chapter 4.3</td><td>Which facet does it belong to?</td></tr>
+<tr><td>Group differences (DIF)</td><td>Chapter 4.6</td><td>Does it work the same for all groups?</td></tr></table>
+<p>Typical actions: <b>keep</b>, <b>revise</b> (and re-test), <b>move</b> to another facet, or <b>drop</b>. Record each decision and its reason: this audit trail becomes part of the validity argument and the methods section.</p>`,
+terms:[[`Capitalization on chance`,`Selecting items or models that fit sample-specific noise, so performance shrinks in new samples.`],[`Cross-validation`,`Checking results from one sample in an independent sample.`],[`Audit trail`,`A record of decisions and their justifications during development.`],[`Item bank`,`A collection of calibrated items from which test forms can be assembled.`]],
+book:[
+ {h:`No single statistic decides`, level:'basic', html:`<p>Each kind of evidence can mislead on its own. Expert ratings can miss how adolescents read an item. Item-total correlations reward items that share any common variance, including shared reading demands or response style. Distractor tables need large samples. Combining them, and putting the blueprint first, protects against all three.</p>`},
+ {h:`Practice weighing evidence`, level:'core', html:`<p>Decide what to do in each situation.</p>`, sim:'main', simTitle:`Weigh the evidence`},
+ {idea:true},
+ {h:`Capitalization on chance and cross-validation`, level:'core', html:`<p>If you pick the best 16 of 24 items in a sample of 480, some of those items looked good partly by luck. Their statistics will regress toward the mean in a new sample, and α computed in the development sample is optimistic. Standard remedies: split the pilot randomly into a development half (for item selection and exploratory factor analysis, Chapter 4.3) and a confirmation half (for confirmatory factor analysis, Chapter 4.4), or collect a new sample. In R:</p>
+<pre class="r"><code>set.seed(1)
+dev  &lt;- sample(nrow(scale), nrow(scale) / 2)
+half_dev  &lt;- scale[dev, ]     <span class="cm"># select items, run EFA</span>
+half_conf &lt;- scale[-dev, ]    <span class="cm"># confirm structure and reliability</span></code></pre>`},
+ {h:`Revising rather than deleting`, level:'core', html:`<p>A weak item often points to a fixable problem: a confusing word, a double-barreled phrase, or a response format mismatch. Revised items need new data, so plan a second round. Test developers often maintain a <b>bank</b> of tried items with their statistics, so revisions accumulate evidence over time.</p>`},
+ {h:`Short forms`, level:'advanced', html:`<p>Schools often ask for shorter versions. Selecting the highest-loading items to make a short form is tempting but can narrow content and inflate correlations with the full form (the overlap is built in). Smith, McCarthy and Anderson (2000) list "sins" of short-form development, including failing to show that the short form retains the full form's content coverage and validity in an independent sample. IRT-based selection (Chapter 6.4) chooses items that preserve precision where decisions are made.</p>`},
+ {h:`Write your decision log`, level:'core', doit:true}
+],
+doit:{title:`Item decision log`,
+ fields:[
+ {key:'rv_log', label:'Decision log for three items: evidence → decision → reason', rows:6},
+ {key:'rv_cv', label:'Cross-validation plan', rows:2}],
+ template:`<b>Decisions.</b> {{rv_log}}<br><b>Cross-validation.</b> {{rv_cv}}`,
+ model:`<b>rec4:</b> r.drop .12; α-if-deleted .81; interviews: "burned out" = tired → <b>drop</b> (replace with a new item on noticing withdrawal in friends for round 2). <b>help3:</b> good statistics overall, but lower means for Spanish-dominant students; interviews: unfamiliar with "online portal" → <b>revise</b> ("ask the front office or a teacher to set up a counseling appointment"); test DIF in round 2. <b>q07:</b> key error → <b>rescore</b>. <b>Cross-validation:</b> random halves of the pilot (EFA on one, CFA on the other); new 2027 sample for reliability and validity.`},
+summary:[`Decide item by item with an evidence matrix: blueprint, expert review, interviews, statistics, structure, DIF.`,`Protect blueprint balance; don't let α choose your construct.`,`Selecting items in one sample capitalizes on chance; confirm in a new sample or held-out half.`,`Revise and re-test when a weak item points to a fixable wording problem.`,`Keep an audit trail; it becomes part of the validity argument.`],
+quiz:[
+ {q:`Why might α from the item-selection sample be optimistic?`, o:[`Items were chosen partly because of sample-specific luck`,`α is always too low`,`Because N was large`], a:0, w:`Capitalization on chance.`},
+ {q:`A good reason to keep an item with modest statistics is`, o:[`It covers a blueprint cell no other item covers`,`It is the longest item`,`It has the highest mean`], a:0, w:`Content coverage is part of validity.`},
+ {q:`A common cross-validation design`, o:[`EFA on one random half, CFA on the other`,`EFA and CFA on the same data`,`Compute α twice`], a:0, w:`Independent halves give an honest check.`}],
+defend:[
+ {q:`Your advisor asks why you didn't drop all items with r.drop < .40. Defend your approach.`, a:`A fixed cutoff ignores content, response-process and dimensionality evidence and would remove items from facets that are less correlated with the general factor, producing a narrower scale with an inflated α. I used .30 as a flag, reviewed each flagged item against the blueprint and interview notes, revised where wording was the problem, and will confirm the structure in an independent sample. The audit trail documents each decision.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 7 (item retention decisions) (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Boateng, G. O., Neilands, T. B., Frongillo, E. A., Melgar-Quiñonez, H. R., & Young, S. L. (2018). Best practices for developing and validating scales for health, social, and behavioral research: A primer. <i>Frontiers in Public Health, 6</i>, 149.`,`Smith, G. T., McCarthy, D. M., & Anderson, K. G. (2000). On the sins of short-form development. <i>Psychological Assessment, 12</i>(1), 102–111.`]},
+next:['3.1 Classical test theory','3-1-ctt.html']
+});
+</script>
+</body></html>

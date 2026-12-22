@@ -1,0 +1,21 @@
+quiz_from:
+  - "1-5-review-pilot: all"
+practice_from:
+  - "1-5-review-pilot: all"
+challenges:
+  - title: "Compute content validity ratios"
+    task: "<p>Ten experts rated four items. The numbers rating each one \"essential\" are 9, 6, 10 and 4. Compute each item's CVR.</p>"
+    data: false
+    starter: "essential <- c(9, 6, 10, 4)\nN <- 10\ncvr <- (essential - N / 2) / ___\ncvr\n"
+    solution: "essential <- c(9, 6, 10, 4)\nN <- 10\ncvr <- (essential - N / 2) / (N / 2)\ncvr\n"
+    check: "if (!exists(\"cvr\") || !isTRUE(all.equal(cvr, c(0.8, 0.2, 1, -0.2)))) \"Divide by N / 2 (in brackets).\" else TRUE"
+    hint: "The denominator is <code>(N / 2)</code>."
+    win: "0.8, 0.2, 1.0 and −0.2. With 10 experts the critical value is about .80, so items 2 and 4 need work."
+  - title: "Item and scale CVI"
+    task: "<p>Eight experts rated five items as relevant (3 or 4) this many times: 8, 7, 5, 8, 6. Compute each I-CVI and the S-CVI/Ave.</p>"
+    data: false
+    starter: "relevant <- c(8, 7, 5, 8, 6)\nicvi <- relevant / 8\nscvi <- ___(icvi)\nround(c(icvi, S_CVI_Ave = scvi), 3)\n"
+    solution: "relevant <- c(8, 7, 5, 8, 6)\nicvi <- relevant / 8\nscvi <- mean(icvi)\nround(c(icvi, S_CVI_Ave = scvi), 3)\n"
+    check: "if (!exists(\"scvi\") || abs(scvi - 0.85) > 1e-8) \"The S-CVI/Ave is the average of the I-CVIs.\" else TRUE"
+    hint: "Average with <code>mean()</code>."
+    win: "S-CVI/Ave = .85, below .90. Item 3 (I-CVI .625) is the main problem."

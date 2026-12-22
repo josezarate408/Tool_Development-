@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Item analysis for achievement tests</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'2.2', level:1, title:'Item analysis for achievement tests',
+question:`Which questions on a test are doing their job, and how can you tell from the answers alone?`,
+intro:`<p>The 12-item Raíces knowledge test has been scored. Question 7 stands out: only 16% of students got it "right," and the students who did best on the rest of the test were the <i>least</i> likely to choose the keyed answer.</p>
+<p>When the strongest students reject the key, the item is broken, or the key is. Item analysis is how you find out, using three numbers per item and a table of who chose which option.</p>`,
+goals:[`Compute and interpret item difficulty (p), the discrimination index (D) and the corrected point-biserial correlation`,`Read a distractor analysis to diagnose a flawed item or a miskeyed answer`,`Compute KR-20 and see how one bad item lowers it`,`Decide whether to keep, revise or drop each item`],
+predict:{q:`is an item that 95% of students answer correctly a good item?`, options:[`Yes, the students learned it`,`It may be fine for teaching, but it tells you almost nothing about differences between students`], answer:1,
+ go:`Click each item to see its distractor analysis. Flagged values are red. Decide what to do with every item, then check.`,
+ reveal:`An item with p near 1 has variance p(1 − p) near 0, so it cannot correlate with anything or separate students. It may be worth keeping as a confidence-building first item, but it adds almost nothing to measurement.`},
+lab:{type:'itemstats', title:'Item analysis lab: the Raíces knowledge test', seed:31, n:300, intro:`300 simulated students answered 12 four-option items built like the Raíces test. Uncheck "Use" to drop an item and watch KR-20 change.`,
+ items:[
+ {key:'B', a:1.3, b:-2.6, stem:'Which is a common sign of depression in teens?', dec:'Revise or drop', why:`p ≈ .98: almost everyone answers correctly, so it barely separates students. Keep only as a warm-up or rewrite to target a harder idea.`},
+ {key:'D', a:1.1, b:-0.8, stem:'What is 988 for?', dec:'Keep', why:`Moderately easy with good discrimination.`},
+ {key:'A', a:1.5, b:-0.3, stem:'Best description of the difference between sadness and depression', dec:'Keep', why:`Strong discrimination; one of the best items.`},
+ {key:'C', a:0.9, b:0.2, w:{D:0.03}, stem:'Where can students get help at school after hours?', opts:['the front office','the nurse','the online counseling form','the library'], dec:'Revise distractors', why:`Option D attracts almost nobody, so the item is effectively 3-option. Replace D with a plausible misconception.`},
+ {key:'B', a:1.2, b:0.5, stem:'What happens to confidentiality when a student is in danger?', dec:'Keep', why:`Medium difficulty, good discrimination.`},
+ {key:'A', a:0.25, b:0.0, stem:'Which statement about stress is true?', dec:'Revise or drop', why:`Corrected r<sub>pb</sub> near .10 and low D: high and low scorers answer it about equally. Often a sign of ambiguous wording or two defensible answers.`},
+ {key:'C', trueKey:'D', a:1.4, b:0.4, stem:'Your friend says she feels hopeless. Best first step?', opts:['give her space','tell her to stay positive','talk to her about school','tell a trusted adult'], dec:'Check the key', why:`Negative r<sub>pb</sub> for the key, and option D is chosen by most of the upper group with a positive r. The answer key was printed wrong: D is correct.`},
+ {key:'C', a:1.2, b:1.0, stem:'Which help source fits a family that values privacy?', dec:'Keep', why:`Harder item that still discriminates well.`},
+ {key:'A', a:1.0, b:-1.0, stem:'What does a school counselor do?', dec:'Keep', why:`Easy but discriminating.`},
+ {key:'B', a:1.6, b:0.8, hi:'D', hiS:2.6, stem:'Which is NOT a myth about anxiety?', opts:['it always goes away','it can be treated','it is a choice','it is not a sign of weakness'], dec:'Revise distractors', why:`Option D ("it is not a sign of weakness") draws as many upper- as lower-group students and its r is not negative: it is also true, so the item has two defensible answers. Rewrite D, and the negative stem, so only one option is correct.`},
+ {key:'C', a:1.4, b:1.3, stem:'When must a counselor break confidentiality?', dec:'Keep', why:`Hard (p ≈ .30) but still discriminates; useful for separating high scorers.`},
+ {key:'D', a:1.3, b:-0.1, stem:'How can you support a friend after they see a counselor?', dec:'Keep', why:`Medium difficulty, strong discrimination.`}]},
+ideaTitle:`Three item statistics`,
+idea:`<p>For a right/wrong item scored 1/0:</p>
+<table class="cmp"><tr><th>Statistic</th><th>Formula</th><th>Rough guide</th></tr>
+<tr><td><b>Difficulty</b> p</td><td>Proportion answering correctly</td><td>Most informative near .30–.80; optimal near midway between chance (.25 for 4 options) and 1, about .60–.65</td></tr>
+<tr><td><b>Discrimination index</b> D</td><td>p<sub>upper</sub> − p<sub>lower</sub> (top and bottom 27% on total score)</td><td>≥ .40 very good; .30–.39 good; .20–.29 marginal; &lt; .20 revise (Ebel & Frisbie, 1991)</td></tr>
+<tr><td><b>Corrected point-biserial</b> r<sub>pb</sub></td><td>Correlation of item (0/1) with the total of the <i>other</i> items</td><td>≥ .20 acceptable; ≥ .30 good; negative is a red flag</td></tr></table>
+<p><b>Distractor analysis</b> completes the picture: the proportion of upper- and lower-group students choosing each option. The key should attract the upper group; each distractor should attract more lower-group students and have a negative correlation with the rest of the test. A distractor chosen by almost nobody isn't working. A distractor chosen by strong students signals ambiguity or a miskey.</p>
+<p>The internal consistency of a right/wrong test is estimated by <b>KR-20</b> (Kuder & Richardson, 1937):</p>
+<div class="math-box">KR-20 = [k / (k − 1)] × [1 − Σ p<sub>i</sub>q<sub>i</sub> / σ²<sub>X</sub>]</div>
+<p>It is coefficient alpha for dichotomous items (Chapter 3.3).</p>`,
+terms:[[`Item difficulty (p)`,`Proportion of examinees answering an item correctly; higher p means an easier item.`],[`Discrimination index (D)`,`Difference in proportion correct between the upper and lower 27% on total score.`],[`Point-biserial correlation`,`Pearson correlation between a 0/1 item and a continuous score.`],[`Corrected item-total correlation`,`Correlation of an item with the total excluding that item.`],[`Distractor analysis`,`Examining how often each option is chosen in high- and low-scoring groups.`],[`KR-20`,`Kuder–Richardson formula 20; internal consistency for dichotomous items.`]],
+book:[
+ {h:`Difficulty: the proportion correct`, level:'basic', html:`<p>Item difficulty p is simply the proportion of students who answer correctly, so the name is backwards: a higher p is an <i>easier</i> item. Its variance is p(1 − p), largest at p = .50. Very easy and very hard items have little variance, so they cannot contribute much to the spread of total scores or correlate strongly with anything. Classroom tests often include a few easy items deliberately; tests meant to separate students need mostly middle-difficulty items, or, in IRT terms (Chapter 6.2), items whose difficulty matches the students' level.</p>`},
+ {h:`Discrimination: does the item separate strong from weak?`, level:'basic', html:`<p>A good item is answered correctly more often by students who know more. The <b>discrimination index</b> D compares the upper and lower 27% on total score (Kelley's 27% maximizes the difference while keeping groups large). The <b>corrected point-biserial</b> uses everyone and removes the item from the total so it isn't correlated with itself, which matters on short tests.</p>`},
+ {h:`Run the item analysis`, level:'core', html:`<p>Now diagnose all 12 items. Click a row to see its distractors.</p>`, sim:'main', simTitle:`Item analysis lab`},
+ {idea:true},
+ {h:`Item analysis in R`, level:'core', html:`<p>Real output from the Raíces pilot (480 students), scored with the key as printed:</p>
+<pre class="r"><code>test &lt;- read.csv("https://raw.githubusercontent.com/josezarate408/Tool_Development-/main/data/raices_test.csv")
+key  &lt;- read.csv("https://raw.githubusercontent.com/josezarate408/Tool_Development-/main/data/raices_test_key.csv")
+items  &lt;- key$item
+scored &lt;- sapply(items, function(q) as.integer(test[[q]] == key$key[key$item == q]))
+total  &lt;- rowSums(scored)
+
+p   &lt;- colMeans(scored)                                              <span class="cm"># difficulty</span>
+rit &lt;- sapply(items, function(q) cor(scored[, q], total - scored[, q])) <span class="cm"># corrected r_pb</span>
+grp &lt;- cut(rank(total, ties.method = "random"), c(0, .27, .73, 1) * nrow(test),
+           labels = c("lower", "middle", "upper"))
+D   &lt;- colMeans(scored[grp == "upper", ]) - colMeans(scored[grp == "lower", ])
+round(data.frame(p, D, rit), 2)</code></pre>
+<pre class="out">       p     D   rit
+q01 0.98  0.07  0.22
+q02 0.77  0.48  0.33
+q03 0.67  0.77  0.49
+q04 0.56  0.66  0.31
+q05 0.47  0.69  0.37
+q06 0.61  0.36  0.10
+q07 0.16 -0.11 -0.23
+q08 0.39  0.56  0.27
+q09 0.82  0.39  0.28
+q10 0.36  0.64  0.35
+q11 0.29  0.49  0.25
+q12 0.64  0.71  0.39</pre>
+<pre class="r"><code>round(prop.table(table(grp, test$q07), 1), 2)   <span class="cm"># who chose what on q07?</span></code></pre>
+<pre class="out">grp         A    B    C    D
+  lower  0.26 0.23 0.21 0.30
+  middle 0.19 0.15 0.17 0.48
+  upper  0.07 0.06 0.10 0.77</pre>
+<p>The printed key for q07 is C, chosen by only 10% of the upper group; 77% of the upper group chose D. Rescoring q07 with key D raises its p to .51 and its corrected r<sub>pb</sub> to .42, and raises KR-20 from .61 to .70. Dropping q06 as well gives .71.</p>`},
+ {h:`Interpreting with judgment`, level:'core', html:`<p>Statistics flag items; people decide. Before dropping a flagged item, reread it with the distractor table. Ask: Is the key right? Is there a second defensible answer? Is the content central to the blueprint (dropping it might underrepresent the construct)? Was it taught? A low-discrimination item on content most students mastered may belong on a mastery test even if it is useless for ranking. Item statistics also depend on the sample: with fewer than about 100 examinees, p and r<sub>pb</sub> bounce around considerably.</p>`},
+ {h:`Item analysis and fairness`, level:'advanced', html:`<p>A classical item analysis on the whole sample can hide an item that works differently for subgroups. An item might discriminate well overall but be harder for Spanish-dominant students who have the same knowledge, because of a word that doesn't translate. Chapter 4.6 introduces differential item functioning (DIF) methods that condition on total score, and Chapter 6.4 the IRT approach. For a culturally relevant test, run the item analysis separately by language group as a first screen.</p>`},
+ {h:`Plan your item analysis`, level:'core', doit:true}
+],
+doit:{title:`Item analysis decisions`,
+ fields:[
+ {key:'ia_rules', label:'Your decision rules (which values flag an item for review?)', rows:3},
+ {key:'ia_q07', label:'Write a note to the teacher explaining what happened with q07 and what to do with already-reported grades', rows:4}],
+ template:`<b>Rules.</b> {{ia_rules}}<br><b>Note about q07.</b> {{ia_q07}}`,
+ model:`<b>Rules:</b> flag p &gt; .90 or &lt; .25; D &lt; .20; corrected r<sub>pb</sub> &lt; .20 or negative; any distractor chosen by &lt; 5% or with positive correlation. Review flagged items with content experts before deciding. <b>Note:</b> "Question 7's printed key was C, but the correct answer is D (tell a trusted adult). Most high-scoring students chose D. Rescore q07 with key D for everyone. Scores rise for students who chose D, and no student's score falls, so reissue grades with an explanation."`},
+summary:[`Difficulty p is the proportion correct; mid-range items carry the most information for separating students.`,`Discrimination: D (upper minus lower 27%) and the corrected point-biserial; negative values are red flags.`,`Distractor analysis shows whether each wrong option attracts low scorers; it detects miskeys and ambiguous items.`,`KR-20 is internal consistency for 0/1 items; one miskeyed item can lower it substantially.`,`Statistics flag; judgment decides, using the blueprint and the item text.`],
+practice:[
+ {q:`An item has p = .55, D = .05. Most likely problem?`, o:[`Poor discrimination: high and low scorers answer alike`,`Too easy`,`Too hard`], a:0, w:`Middle difficulty but no separation between groups.`},
+ {q:`The key has negative r<sub>pb</sub>, and one distractor has the highest upper-group proportion. Suspect:`, o:[`A miskeyed item`,`A good item`,`A ceiling effect`], a:0, w:`Strong students consistently choose a different option: check the key.`},
+ {q:`On a 4-option item, distractor B is chosen by 0 of 240 students. Action?`, o:[`Replace B with a plausible distractor`,`Drop the item`,`Make B the key`], a:0, w:`The item still works but is effectively 3-option.`},
+ {q:`Why use the corrected (item-removed) total?`, o:[`So the item isn't correlated with itself`,`To make the correlation larger`,`To compute p`], a:0, w:`Including the item inflates the correlation, especially on short tests.`}],
+quiz:[
+ {q:`Item difficulty p = .85 means`, o:[`85% answered correctly; a relatively easy item`,`A hard item`,`85% discrimination`], a:0, w:`p is the proportion correct.`},
+ {q:`D = p<sub>upper</sub> − p<sub>lower</sub> uses which groups by convention?`, o:[`Top and bottom 27%`,`Top and bottom 50%`,`Top and bottom 10%`], a:0, w:`Kelley's 27% rule.`},
+ {q:`KR-20 applies to`, o:[`Dichotomously scored items`,`Only Likert items`,`Test–retest designs`], a:0, w:`It's alpha for 0/1 items.`},
+ {q:`In the Raíces data, fixing q07's key raised KR-20 from .61 to about`, o:[`.70`,`.95`,`.40`], a:0, w:`A single miskeyed item depressed internal consistency.`},
+ {q:`A distractor chosen more by the upper than lower group suggests`, o:[`Ambiguity or a second defensible answer`,`A good distractor`,`The item is too easy`], a:0, w:`Distractors should attract low scorers.`}],
+defend:[
+ {q:`A teacher wants to drop every item with D below .30 to raise reliability. What are the risks?`, a:`Dropping items on statistics alone can underrepresent the blueprint (e.g., removing all items on a topic most students mastered), reduce content validity, and capitalize on sample-specific chance, especially with small classes. Reliability may rise slightly while validity for the intended use falls. Better: review each flagged item's content and distractors, revise rather than drop where possible, and keep the blueprint balanced.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 6, "Item Analysis for Educational Achievement Tests (Exams)" (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Crocker, L., & Algina, J. (2008). <i>Introduction to classical and modern test theory</i>. Cengage. (Original work published 1986)`,`Ebel, R. L., & Frisbie, D. A. (1991). <i>Essentials of educational measurement</i> (5th ed.). Prentice Hall.`,`Kuder, G. F., & Richardson, M. W. (1937). The theory of the estimation of test reliability. <i>Psychometrika, 2</i>(3), 151–160.`]},
+next:['2.3 Item analysis for Likert-type scales','2-3-item-analysis-scales.html']
+});
+</script>
+</body></html>

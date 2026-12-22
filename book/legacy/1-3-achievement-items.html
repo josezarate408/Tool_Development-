@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Writing achievement test items</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'1.3', level:0, title:'Writing achievement test items',
+question:`What makes a multiple-choice question measure knowledge instead of test-wiseness?`,
+intro:`<p>Here is an item from Ms. Ortega's first draft:</p>
+<div class="quote">Which of the following is NOT never a helpful response to a friend who talks about feeling hopeless? (A) Listen without judging (B) Tell an adult you trust (C) Change the subject quickly so they feel better and stop dwelling on bad thoughts (D) All of the above</div>
+<p>A double negative, a longest-option giveaway, and "all of the above." A student could answer correctly by spotting the longest option, or wrongly because of the grammar, regardless of what they know. Each flaw adds construct-irrelevant variance.</p>`,
+goals:[`Name the parts of a multiple-choice item: stem, key, distractors`,`Apply evidence-based item-writing guidelines`,`Write plausible distractors from common misconceptions`,`Choose among selected-response and constructed-response formats`],
+predict:{q:`how many options should a multiple-choice item usually have?`, options:[`Always 5, to reduce guessing`,`Three good options are usually enough`], answer:1,
+ go:`Spot the main flaw in each draft item.`,
+ reveal:`Research summarized by Rodriguez (2005) found that three options (a key and two plausible distractors) are usually as good as four or five: extra distractors are rarely chosen, so they add reading time without improving measurement. Five options is the traditional view; the evidence favors plausibility over number.`},
+lab:{type:'scenarios', title:'Find the flaw', items:[
+ {q:`"Which is NOT a sign of anxiety?" (no emphasis on NOT)`, o:['Negative stem without emphasis','Implausible distractor','Grammatical cue'], a:0, w:[`Yes. Avoid negative stems; if you must use one, bold or capitalize NOT.`,`Not the main issue here.`,`Not the main issue here.`]},
+ {q:`"A person who feels sad for two weeks or more may have an ___." Options: (A) depression (B) anxiety disorder (C) panic (D) stress`, o:['Grammatical cue: "an" fits only one option','Too many options','Negative stem'], a:0, w:[`Yes. "an" points to "anxiety disorder." Put the article in the options or rewrite the stem.`,`Four is fine.`,`No negative here.`]},
+ {q:`Options: (A) a counselor (B) a teacher (C) a trusted adult at school, home or in the community who can listen and help you find support (D) a coach`, o:['Longest option is the key','Overlapping options','Both A and B'], a:0, w:[`Yes. Test-wise students pick the longest, most qualified option. Make options similar in length.`,`Not the main problem.`,`Not the main problem.`]},
+ {q:`Options: (A) All of the above (B) None of the above ...`, o:['"All/none of the above" options','Negative stem','Ambiguous key'], a:0, w:[`Yes. Students who know two options are right can deduce "all of the above" with partial knowledge. Avoid these.`,`No.`,`No.`]},
+ {q:`Options for "How common is depression among teens?": (A) 5–10% (B) 10–20% (C) 15–25% (D) over 25%`, o:['Overlapping options','Grammatical cue','Negative stem'], a:0, w:[`Yes. B and C overlap, so two answers could be right. Options must be mutually exclusive.`,`No.`,`No.`]},
+ {q:`Distractors: (A) Call 988 (B) Eat a pizza (C) Fly to the moon (D) Become a dentist`, o:['Implausible distractors','Too few options','All of the above'], a:0, w:[`Yes. Distractors nobody chooses turn a 4-option item into a 1-option item. Use real misconceptions.`,`No.`,`No.`]}]},
+ideaTitle:`Guidelines for selected-response items`,
+idea:`<p>Haladyna, Downing and Rodriguez (2002) reviewed textbooks and research to produce a widely used list of item-writing guidelines. The most important:</p>
+<table class="cmp"><tr><th>Part</th><th>Do</th><th>Avoid</th></tr>
+<tr><td><b>Content</b></td><td>Test one important idea from the blueprint; prefer application to trivia</td><td>Trick questions; opinion-based items</td></tr>
+<tr><td><b>Stem</b></td><td>Put the central idea in the stem; make it a clear question; keep it short</td><td>Negatives (NOT, EXCEPT) unless emphasized; window dressing</td></tr>
+<tr><td><b>Options</b></td><td>Make them plausible, homogeneous, similar in length, mutually exclusive; vary the key's position</td><td>"All of the above," "none of the above," grammatical and length cues</td></tr>
+<tr><td><b>Distractors</b></td><td>Base them on common errors and misconceptions; three options total is usually enough</td><td>Humor and obviously wrong options</td></tr></table>
+<p>Each violation lets something other than knowledge (reading, test-wiseness, guessing strategy) influence the score.</p>`,
+terms:[[`Stem`,`The question or incomplete statement that poses the problem.`],[`Key`,`The correct (keyed) option.`],[`Distractor`,`An incorrect option designed to attract examinees who lack the knowledge.`],[`Test-wiseness`,`Skill in exploiting item flaws and test formats, independent of the construct.`],[`Selected response`,`Formats where examinees choose an answer (multiple choice, true/false, matching).`],[`Constructed response`,`Formats where examinees produce an answer (short answer, essay, performance task).`]],
+book:[
+ {h:`Anatomy of an item`, level:'basic', html:`<p>A multiple-choice item has a <b>stem</b> (the problem), a <b>key</b> (the correct answer) and <b>distractors</b> (plausible wrong answers). A good item is answered correctly by students who know the content and incorrectly by those who don't, for reasons connected to the content. Chapter 2.2 shows how to check this with data: the proportion choosing each option in high- and low-scoring groups.</p>`},
+ {h:`Spot the flaw`, level:'basic', html:`<p>Each draft item below has one main problem.</p>`, sim:'main', simTitle:`Item-writing flaws`},
+ {idea:true},
+ {h:`Writing distractors from misconceptions`, level:'core', html:`<p>The best distractors are wrong answers that real students give. Collect them by asking an open-ended version first ("What would you do if a friend said they felt hopeless?") and recording common responses. During the Raíces pilot, many students wrote "give them space" or "tell them to pray about it." Both became distractors for an application item, because they reflect real beliefs that the unit addressed. Distractors that come from student thinking also make the item <b>diagnostic</b>: teachers learn which misconception a student holds.</p>
+<div class="callout"><p class="exk">Revised item</p><p>Your friend says she has felt hopeless for weeks and has stopped eating lunch. What is the best first step?<br>(A) Give her space until she feels like talking<br>(B) Tell a trusted adult, even if she asks you not to<br>(C) Tell her to stay positive and keep busy</p></div>`},
+ {h:`Selected versus constructed response`, level:'core', html:`<p>Selected-response items are efficient, objectively scored and sample a lot of content per minute. Constructed-response items (short answers, essays, role plays) can capture reasoning and skills multiple choice cannot, but they need rubrics and trained raters, and their scores depend partly on who rates them. Chapter 3.5 shows how to estimate inter-rater reliability and how generalizability theory tells you how many raters and tasks you need.</p>
+<table class="cmp"><tr><th></th><th>Selected response</th><th>Constructed response</th></tr><tr><td>Content coverage per minute</td><td>High</td><td>Low</td></tr><tr><td>Scoring</td><td>Objective, fast</td><td>Needs rubric and raters</td></tr><tr><td>Guessing</td><td>Possible</td><td>Minimal</td></tr><tr><td>Higher-order skills</td><td>Possible with scenarios</td><td>Natural fit</td></tr></table>`},
+ {h:`Fairness in item writing`, level:'advanced', html:`<p>Items can be technically correct and still unfair. A scenario about a ski trip or a therapist covered by private insurance assumes experiences some students lack. Sensitivity review, by people from the communities who will take the test, looks for content that is offensive, stereotyping or unfamiliar in ways irrelevant to the construct. Statistical checks for differential item functioning (Chapter 4.6) come later, but they cannot replace judgment at the writing stage, because DIF statistics only flag items after harm is possible.</p>`},
+ {h:`Write and revise items`, level:'core', doit:true}
+],
+doit:{title:`Write three achievement items`,
+ fields:[
+ {key:'mc1', label:'Item 1 (Remember level): stem, key and two or three distractors', rows:4},
+ {key:'mc2', label:'Item 2 (Apply level, using a scenario)', rows:5},
+ {key:'mc_dist', label:'Where did your distractors come from? Which misconception does each represent?', rows:3}],
+ template:`<b>Item 1.</b> {{mc1}}<br><b>Item 2.</b> {{mc2}}<br><b>Distractor rationale.</b> {{mc_dist}}`,
+ model:`<b>Item 2:</b> Daniel's grandmother says his panic attacks are <i>nervios</i> and that he should drink chamomile tea. Daniel wants to respect her and also feel better. What could Daniel do first? (A) Ignore his grandmother's advice (B) Talk with the school counselor about what he is experiencing and how his family sees it (C) Wait for the attacks to go away. <b>Rationale:</b> A reflects the belief that cultural explanations must be rejected; C reflects "wait it out," the most common pilot response.`},
+summary:[`An item has a stem, a key and distractors; each should test one important idea from the blueprint.`,`Avoid negatives, grammatical and length cues, overlapping options, and "all/none of the above."`,`Three plausible options usually work as well as four or five.`,`The best distractors come from real misconceptions and make items diagnostic.`,`Fairness review at the writing stage prevents construct-irrelevant variance before data are collected.`],
+quiz:[
+ {q:`The correct option of a multiple-choice item is called the`, o:[`Key`,`Stem`,`Distractor`], a:0, w:`The key is the keyed correct answer.`},
+ {q:`Which guideline is supported by research on number of options?`, o:[`Three plausible options are usually enough`,`Always use five options`,`Use two options only`], a:0, w:`Rodriguez (2005): extra distractors rarely function.`},
+ {q:`Why avoid "all of the above"?`, o:[`Partial knowledge lets students deduce the answer`,`It is too hard`,`It lowers reliability to zero`], a:0, w:`Knowing two options are correct reveals the answer.`},
+ {q:`The best source of distractors is`, o:[`Common student errors and misconceptions`,`Humorous options`,`Random facts`], a:0, w:`Plausible, misconception-based distractors attract students who lack the knowledge.`}],
+defend:[
+ {q:`A teacher argues multiple-choice can only test memorization. Respond.`, a:`Scenario-based items can require application and analysis: students must interpret a situation and choose the best action. They will not capture everything (e.g., producing an explanation), so a blueprint might mix formats, but the format does not limit items to recall. The cognitive level is set by what the item asks, not the response format.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 6, "Item Analysis for Educational Achievement Tests," opening sections (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Haladyna, T. M., Downing, S. M., & Rodriguez, M. C. (2002). A review of multiple-choice item-writing guidelines for classroom assessment. <i>Applied Measurement in Education, 15</i>(3), 309–333.`,`Haladyna, T. M., & Rodriguez, M. C. (2013). <i>Developing and validating test items</i>. Routledge.`,`Rodriguez, M. C. (2005). Three options are optimal for multiple-choice items: A meta-analysis of 80 years of research. <i>Educational Measurement: Issues and Practice, 24</i>(2), 3–13.`]},
+next:['1.4 Writing questionnaire and Likert-type items','1-4-likert-items.html']
+});
+</script>
+</body></html>

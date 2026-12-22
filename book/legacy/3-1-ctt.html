@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Classical test theory</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'3.1', level:2, title:'Classical test theory',
+question:`If every score contains error, what does it mean for a test to be "reliable," and how could we ever know?`,
+intro:`<p>Mateo took the Raíces scale on a Monday and scored 52. Had he taken it Tuesday, after a better night's sleep, maybe 55. With a different set of equally good items, maybe 49. Which number is his "real" score?</p>
+<p>Classical test theory (CTT) answers with a thought experiment: imagine testing Mateo infinitely many times under identical conditions, without memory of earlier testings. The average of those scores is his <b>true score</b>. Every actual score is the true score plus some error. Reliability is how much of the variation between students reflects true differences rather than error.</p>`,
+goals:[`State the CTT model X = T + E and its assumptions`,`Define reliability as the ratio of true-score variance to observed-score variance`,`Explain parallel tests and why their correlation estimates reliability`,`Explain regression toward the mean as a consequence of measurement error`],
+predict:{q:`if a test's reliability is .70, students who scored in the top 10% will, on a retest,`, options:[`Score about the same`,`Score lower on average, closer to the mean`], answer:1,
+ go:`Move the reliability slider. Compare true and observed scores, then switch to "Test vs retest."`,
+ reveal:`Part of a very high observed score is positive error, which doesn't repeat. On retest, the top scorers move toward the mean, and the lower the reliability, the further they fall. This is regression toward the mean, and it happens with no change in the students at all.`},
+lab:{type:'ctt', title:'True score and error'},
+ideaTitle:`The classical model`,
+idea:`<div class="math-box">X = T + E</div>
+<details class="decode"><summary>Decode the model</summary><dl><div><dt>X</dt><dd>observed score</dd></div><div><dt>T</dt><dd>true score: the expected value of X over infinitely many independent replications for this person</dd></div><div><dt>E</dt><dd>random error: X − T</dd></div></dl></details>
+<p>Assumptions (Lord & Novick, 1968): the mean of E is 0 for each person; E is uncorrelated with T; errors on two different tests are uncorrelated. From these it follows that</p>
+<div class="math-box">σ²<sub>X</sub> = σ²<sub>T</sub> + σ²<sub>E</sub> &nbsp;&nbsp;and&nbsp;&nbsp; ρ<sub>XX′</sub> = σ²<sub>T</sub> / σ²<sub>X</sub> = ρ²<sub>XT</sub></div>
+<p><b>Reliability</b> is the proportion of observed-score variance that is true-score variance, which equals the squared correlation between observed and true scores. It ranges from 0 to 1. Because T is never observed, reliability must be <i>estimated</i>. The key insight: two <b>parallel tests</b> (same true scores, equal error variances) correlate exactly ρ<sub>XX′</sub>. Every estimation method in Chapters 3.2–3.3 approximates a parallel test in a different way.</p>
+<p>The <b>standard error of measurement</b> follows directly:</p>
+<div class="math-box">SEM = σ<sub>X</sub> √(1 − ρ<sub>XX′</sub>)</div>`,
+terms:[[`True score (T)`,`The expected value of a person's observed scores over infinite independent replications.`],[`Error score (E)`,`The difference between observed and true score; random in CTT.`],[`Reliability coefficient`,`σ²T/σ²X: the proportion of observed variance due to true differences.`],[`Parallel tests`,`Tests with identical true scores and equal error variances for every person.`],[`Tau-equivalent`,`Tests with the same true scores but possibly different error variances.`],[`Congeneric`,`Tests whose true scores are linearly related (different loadings) with different error variances.`],[`Regression toward the mean`,`The tendency of extreme scorers to score closer to the mean on remeasurement because of error.`]],
+book:[
+ {h:`True score is not "the truth"`, level:'basic', html:`<p>The CTT true score is a statistical definition: the average a person would get over endless replications of <i>this</i> test. It is not their "real" literacy. If the test systematically measures reading ability along with literacy, that bias is part of the true score. Reliability is about consistency; whether the consistent part is the right thing is the question of validity (Part 4). A scale can be highly reliable and invalid, but scores that are mostly error can't be valid for anything.</p>`},
+ {h:`See error at work`, level:'basic', html:`<p>Each dot is a simulated student. Try reliability below .60 and above .90, then switch to the retest view.</p>`, sim:'main', simTitle:`True score and error`},
+ {idea:true},
+ {h:`Sources of error`, level:'core', html:`<p>"Error" is anything that makes scores inconsistent across the replications you care about. Different reliability methods treat different things as error:</p>
+<table class="cmp"><tr><th>Source of inconsistency</th><th>Example</th><th>Captured by</th></tr>
+<tr><td>Occasion</td><td>Mood, fatigue, what happened at lunch</td><td>Test–retest</td></tr>
+<tr><td>Item sampling</td><td>Which particular items appear</td><td>Alternate forms, internal consistency</td></tr>
+<tr><td>Raters</td><td>Who scores the essay</td><td>Inter-rater reliability</td></tr>
+<tr><td>Several at once</td><td>Raters × tasks × occasions</td><td>Generalizability theory (Chapter 3.5)</td></tr></table>
+<p>So there is no single "reliability of the Raíces scale." There are reliability estimates for particular sources of error in particular populations.</p>`},
+ {h:`Reliability depends on the group`, level:'core', html:`<p>Because ρ = σ²<sub>T</sub>/σ²<sub>X</sub>, reliability rises when true scores vary more. The same scale will show higher reliability in a heterogeneous sample (all high school grades, both schools) than in a homogeneous one (only 12th graders in an honors class), even with identical error variance. This is why the Standards ask you to report reliability for the population you are testing, and why reliability "borrowed" from a test manual may not apply to your students. The SEM, which depends on error variance alone, is more stable across groups.</p>`},
+ {h:`Regression toward the mean in program evaluation`, level:'core', html:`<p>Suppose the Raíces unit is offered only to the 30 students with the lowest pretest literacy. On the posttest their mean rises. Some of that rise is regression toward the mean: they were selected partly for negative error, which won't recur. Without a comparison group selected the same way, the unit gets credit it may not deserve. Campbell and Kenny (1999) call regression artifacts one of the most common errors in evaluating programs.</p>`},
+ {h:`Beyond parallel tests`, level:'advanced', html:`<p>Parallel tests are an ideal rarely met. Real items are usually <b>congeneric</b>: they measure the same construct with different strengths (factor loadings) and different error variances. This distinction matters because coefficient alpha equals reliability only under (essential) tau-equivalence; under congeneric items it underestimates reliability. Chapter 3.3 shows how omega, based on a factor model, handles congeneric items, and Chapter 6.1 shows how IRT replaces the single error variance with precision that varies across the trait range.</p>`},
+ {h:`Apply CTT to Raíces`, level:'core', doit:true}
+],
+doit:{title:`What counts as error for your use?`,
+ fields:[
+ {key:'ctt_err', label:'For your intended use, which sources of error matter most? Which reliability estimates will you need?', rows:4},
+ {key:'ctt_rtm', label:'Where could regression toward the mean mislead an evaluation of your program?', rows:3}],
+ template:`<b>Error sources.</b> {{ctt_err}}<br><b>Regression to the mean.</b> {{ctt_rtm}}`,
+ model:`<b>Error sources:</b> for pre–post evaluation, item sampling (internal consistency) and occasion (two-week test–retest) both matter; ratings of open-ended scenario answers add rater error. <b>Regression:</b> if follow-up support is offered only to students with the lowest posttest scores, their next scores will rise partly from regression; compare with a randomly selected or matched comparison group.`},
+summary:[`CTT: X = T + E, with random errors averaging zero and uncorrelated with true scores.`,`Reliability = σ²T/σ²X = squared correlation of observed with true scores.`,`Parallel tests correlate exactly at the reliability; each estimation method approximates a parallel test.`,`Different methods treat different sources (occasions, items, raters) as error.`,`Reliability depends on the population's true-score variance; SEM = σX√(1 − ρ).`,`Measurement error produces regression toward the mean.`],
+practice:[
+ {q:`σ²X = 100, σ²E = 20. Reliability =`, o:[`.80`,`.20`,`.90`], a:0, w:`(100 − 20)/100 = .80.`},
+ {q:`SD = 10, reliability = .91. SEM =`, o:[`3.0`,`0.9`,`9.1`], a:0, w:`10 × √.09 = 3.`},
+ {q:`A scale's reliability is .85 in a district-wide sample. In one honors class it will likely be`, o:[`Lower, because true scores vary less`,`Higher`,`Exactly .85`], a:0, w:`Restricted true-score variance lowers ρ.`},
+ {q:`Students chosen for having the lowest pretest scores improve at posttest with no intervention. This reflects`, o:[`Regression toward the mean`,`Practice effects only`,`Validity`], a:0, w:`Their extreme pretests included negative error.`}],
+quiz:[
+ {q:`In CTT, the true score is`, o:[`The expected observed score over infinite independent replications`,`The person's real ability`,`The highest score obtained`], a:0, w:`A statistical, not metaphysical, definition.`},
+ {q:`Reliability equals`, o:[`σ²T / σ²X`,`σ²E / σ²T`,`σX / σT`], a:0, w:`True variance over observed variance.`},
+ {q:`Which tests have equal true scores and equal error variances?`, o:[`Parallel`,`Congeneric`,`Tau-equivalent only`], a:0, w:`Tau-equivalent allows unequal error variances; congeneric allows different loadings.`},
+ {q:`Higher reliability makes the SEM`, o:[`Smaller`,`Larger`,`Unchanged`], a:0, w:`SEM = σX√(1 − ρ).`}],
+defend:[
+ {q:`Explain to a principal, without formulas, why a "reliable" test can still be wrong about what it measures.`, a:`Reliability means the test gives consistent results: if we tested again, students would land in about the same places. But a scale could consistently measure the wrong thing, like how well students read English instead of what they know about mental health. That would be consistent and still misleading. Consistency is necessary for trustworthy scores but doesn't tell us the scores mean what we want.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 5, "Reliability" (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Campbell, D. T., & Kenny, D. A. (1999). <i>A primer on regression artifacts</i>. Guilford.`,`Lord, F. M., & Novick, M. R. (1968). <i>Statistical theories of mental test scores</i>. Addison-Wesley.`,`Raykov, T., & Marcoulides, G. A. (2011). <i>Introduction to psychometric theory</i>. Routledge.`]},
+next:['3.2 Test–retest, alternate forms and split-half','3-2-reliability-designs.html']
+});
+</script>
+</body></html>

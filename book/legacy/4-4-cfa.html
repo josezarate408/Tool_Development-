@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Internal structure II: confirmatory factor analysis</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'4.4', level:3, title:'Internal structure II: confirmatory factor analysis',
+question:`If you state the structure in advance, do the data agree, and is a total score justified as well as four subscale scores?`,
+intro:`<p>EFA found four clean factors in the pilot. Now the Raíces team writes the model down before looking: rec1–rec3 measure Recognition; help1–help4 measure Help; stig1–stig4 measure Stigma resistance; cult1–cult4 measure Culture and family. Each item loads on one factor only. The factors may correlate.</p>
+<p>That's a <b>confirmatory factor analysis</b> (CFA). Because the model makes many restrictions (every cross-loading fixed at zero), it can be wrong, and fit statistics tell you how wrong. CFA also lets you compare rival structures: one factor, four correlated factors, a second-order general factor, or a bifactor model.</p>`,
+goals:[`Specify a CFA model and explain identification`,`Read χ², CFI, TLI, RMSEA and SRMR, and know the limits of cutoffs`,`Compare nested and non-nested models (χ² difference, AIC/BIC)`,`Distinguish correlated-factors, second-order and bifactor models and what each implies for scoring`,`Run and report a CFA of the Raíces scale with lavaan`],
+predict:{q:`if CFI = .96 and RMSEA = .04, the model is correct.`, options:[`Yes, it passed the cutoffs`,`No, good fit is necessary but doesn't prove the model`], answer:1,
+ go:`Open each rival model and read its fit. Which structures are consistent with the data, and how would you choose among them?`,
+ reveal:`Several different models can fit the same data equally well (equivalent and near-equivalent models). Fit tells you the model isn't badly wrong; theory, parsimony and the intended scores decide among models that fit.`},
+lab:{type:'cfa', title:'Compare rival structures (real output, n = 480)', intro:`Each button shows real lavaan output (robust ML) for a model of the 15 Raíces items. Green = meets common guidelines, amber = borderline, red = poor.`,
+ models:[
+ {name:'One factor', chisq:729.67, df:90, cfi:.619, tli:.556, rmsea:.119, srmr:.098, aic:21160, note:`All 15 items on a single "literacy" factor. Fit is poor on every index: the items share more than one common cause. A single total score can't be justified by this model.`},
+ {name:'Four correlated factors', chisq:62.50, df:84, cfi:1.000, tli:1.017, rmsea:.000, srmr:.025, aic:20536, note:`The blueprint model. χ² is smaller than its df (p = .96), so CFI is at its ceiling and TLI exceeds 1, and RMSEA is 0. Fit this close is typical of simulated data; real scales rarely fit this well. Factor correlations .31–.49.`},
+ {name:'Second-order', chisq:69.07, df:86, cfi:1.000, tli:1.013, rmsea:.000, srmr:.029, aic:20538, note:`Four facets load on a general literacy factor (loadings .58–.74). It uses 2 fewer parameters than the correlated-factors model and fits almost as well (AIC 20538 vs 20536; BIC favors it: 20680 vs 20686). It justifies a total score as well as facet scores.`},
+ {name:'Bifactor', chisq:62.19, df:75, cfi:1.000, tli:1.011, rmsea:.000, srmr:.026, aic:20552, note:`Every item loads on a general factor and on its facet factor, all orthogonal. It fits about as well as the four-factor model with 9 more parameters, so AIC and BIC both penalize it. Bifactor models fit well by construction (they absorb noise), so good fit isn't strong support; use them to estimate ω<sub>h</sub> and judge whether subscales add anything beyond the general factor.`}],
+ done:`Three models fit essentially perfectly. Statistics alone can't choose among them; the decision rests on theory and on how scores will be used. The Raíces team reports the second-order model: it matches the theory (four facets of one literacy) and supports both a total and facet scores.`},
+ideaTitle:`What CFA tests`,
+idea:`<p>A CFA model implies a covariance matrix, <b>Σ(θ) = ΛΦΛ′ + Θ</b>, with many entries of Λ fixed to zero. Estimation finds parameter values that make Σ(θ) as close as possible to the observed matrix S. The <b>degrees of freedom</b> are the number of unique variances and covariances (p(p + 1)/2 = 120 for 15 items) minus the number of free parameters. Positive df means the model is testable.</p>
+<p><b>Identification:</b> each factor needs a scale, either by fixing one loading to 1 (marker variable) or fixing the factor variance to 1. With three or more items per factor the model is usually identified.</p>
+<table class="cmp"><tr><th>Index</th><th>What it asks</th><th>Common guideline</th></tr>
+<tr><td><b>χ²</b> (and p)</td><td>Is the misfit larger than sampling error? Exact-fit test.</td><td>Non-significant; but with large n, trivial misfit is significant</td></tr>
+<tr><td><b>CFI, TLI</b></td><td>How much better than a model with no correlations (incremental fit)?</td><td>≥ .95 good, ≥ .90 acceptable</td></tr>
+<tr><td><b>RMSEA</b> (90% CI)</td><td>Misfit per degree of freedom, adjusted for n</td><td>≤ .06 good, ≤ .08 acceptable</td></tr>
+<tr><td><b>SRMR</b></td><td>Average standardized residual correlation</td><td>≤ .08</td></tr></table>
+<p>Hu and Bentler's (1999) cutoffs came from specific simulation conditions. They are rules of thumb, not tests; they are too lenient for some models and too strict for others (McNeish & Wolf, 2023). Always look at local misfit (residual correlations, modification indices) as well as global indices.</p>`,
+terms:[[`Confirmatory factor analysis`,`A factor model with the pattern of loadings specified in advance and tested.`],[`Identification`,`Having enough information to estimate a unique solution; requires scaling each factor.`],[`Incremental fit index`,`Compares the model to a baseline independence model (CFI, TLI).`],[`Modification index`,`Expected drop in χ² if a fixed parameter were freed.`],[`Second-order model`,`First-order factors are themselves explained by a higher-order factor.`],[`Bifactor model`,`Items load on a general factor and on orthogonal specific factors.`],[`AVE`,`Average variance extracted: mean squared standardized loading on a factor.`]],
+book:[
+ {h:`From exploration to confirmation`, level:'basic', html:`<p>In EFA, every item can load on every factor and the software decides. In CFA, you decide: each item loads only where the theory says. That's a strong claim, and a CFA fails when items have substantial cross-loadings or when items within a factor share something extra (correlated residuals). In a validity argument, a good-fitting CFA that matches the blueprint is evidence that the internal structure is as theorized.</p>`},
+ {h:`Compare rival structures`, level:'basic', html:`<p>Click through four plausible models of the same data.</p>`, sim:'main', simTitle:`Rival structures`},
+ {idea:true},
+ {h:`CFA of the Raíces scale with lavaan`, level:'core', html:`<pre class="r"><code>library(lavaan)
+m4 &lt;- '
+  REC  =~ rec1 + rec2 + rec3
+  HELP =~ help1 + help2 + help3 + help4
+  STIG =~ stig1 + stig2 + stig3 + stig4
+  CULT =~ cult1 + cult2 + cult3 + cult4'
+fit4 &lt;- cfa(m4, data = scale, estimator = "MLR")
+fitMeasures(fit4, c("chisq.scaled", "df", "pvalue.scaled", "cfi.robust",
+                    "tli.robust", "rmsea.robust", "srmr"))
+standardizedSolution(fit4)</code></pre>
+<pre class="out">chisq.scaled 62.495  df 84  pvalue.scaled 0.962
+cfi.robust 1.000  tli.robust 1.017  rmsea.robust 0.000  srmr 0.025
+
+Standardized loadings
+REC : rec1 .71  rec2 .67  rec3 .69
+HELP: help1 .71 help2 .64 help3 .63 help4 .59
+STIG: stig1 .68 stig2 .65 stig3 .62 stig4 .56
+CULT: cult1 .72 cult2 .65 cult3 .63 cult4 .60
+Factor correlations: REC–HELP .46  REC–STIG .42  REC–CULT .31
+                     HELP–STIG .39 HELP–CULT .49 STIG–CULT .35</pre>
+<p class="rcap">MLR gives robust (Satorra–Bentler-type) χ² and standard errors, appropriate for 5-point items that aren't perfectly normal.</p>
+<p>Now the second-order model, and the comparison with a one-factor model:</p>
+<pre class="r"><code>m2nd &lt;- paste(m4, "\n LIT =~ REC + HELP + STIG + CULT")
+fit2 &lt;- cfa(m2nd, data = scale, estimator = "MLR")
+fit1 &lt;- cfa(paste("lit =~", paste(items, collapse = " + ")), data = scale, estimator = "MLR")
+lavTestLRT(fit4, fit1)                    <span class="cm"># nested: scaled chi-square difference</span>
+standardizedSolution(fit2)[c(16:19), c("lhs", "rhs", "est.std")]</code></pre>
+<pre class="out">          Df   AIC   BIC   Chisq Chisq diff Df diff Pr(&gt;Chisq)
+fit4      84 20536 20686  61.789
+fit1      90 21160 21286 698.430     1233.9       6  &lt; 2.2e-16
+
+   lhs  rhs est.std
+16 LIT  REC    0.61
+17 LIT HELP    0.74
+18 LIT STIG    0.58
+19 LIT CULT    0.61</pre>
+<p>The four-factor model fits dramatically better than one factor. The second-order loadings show Help is the facet most central to general literacy. Modification indices for the four-factor model are all small (largest χ² change ≈ 6.6, for a residual correlation between help3 and cult4): no evidence of meaningful local misfit, so no changes are warranted.</p>`},
+ {h:`Convergent and discriminant evidence within the model`, level:'core', html:`<p>Two summaries are common. <b>Average variance extracted</b> (AVE) is the mean squared standardized loading; Fornell and Larcker suggested AVE ≥ .50, and that each factor's AVE exceed its squared correlations with other factors (discriminant evidence). <b>Composite reliability</b> (CR, equivalent to ω for a factor) should be ≥ .70.</p>
+<table class="cmp"><tr><th>Facet</th><th>AVE</th><th>CR (ω)</th><th>Largest squared factor correlation</th></tr>
+<tr><td>Recognition</td><td>.48</td><td>.73</td><td>.21 (with Help)</td></tr>
+<tr><td>Help</td><td>.42</td><td>.74</td><td>.24 (with Culture)</td></tr>
+<tr><td>Stigma resistance</td><td>.40</td><td>.72</td><td>.18 (with Recognition)</td></tr>
+<tr><td>Culture and family</td><td>.42</td><td>.74</td><td>.24 (with Help)</td></tr></table>
+<p>AVEs fall a bit below .50 (each facet has only 3–4 moderately loading items), but every AVE comfortably exceeds the squared correlations, supporting discriminant validity among facets. The heterotrait–monotrait ratio (HTMT; Henseler et al., 2015) is a newer alternative for the same question.</p>`},
+ {h:`Choosing among models that fit`, level:'advanced', html:`<p><b>Nested comparisons.</b> When one model is a restricted version of another (one factor versus four), use a χ² difference test; with MLR, use the scaled difference (<code>lavTestLRT</code> does this). <b>Non-nested comparisons</b> use AIC and BIC (smaller is better; BIC penalizes complexity more).</p>
+<p><b>Modification indices tempt.</b> Freeing parameters until fit is good turns CFA into EFA and capitalizes on chance (MacCallum et al., 1992). Free a parameter only with a substantive reason (for example, two items share unusual wording), report it, and test it in new data.</p>
+<p><b>Ordinal items.</b> With few categories or skew, use <code>cfa(..., ordered = items, estimator = "WLSMV")</code>. This is the same model as item factor analysis and links directly to IRT (Chapter 6.3).</p>
+<p><b>Bifactor or second-order?</b> A second-order model says the general factor works only through the facets; a bifactor model lets it affect items directly. Bifactor indices (ω<sub>h</sub>, explained common variance) tell you whether subscale scores carry reliable information beyond the total (Rodriguez, Reise, & Haviland, 2016). Bikos's chapters on first-order, hierarchical and nested models, and on hybrid models, work through these in more depth.</p>`},
+ {h:`Specify and report your CFA`, level:'core', doit:true}
+],
+doit:{title:`Your CFA`,
+ fields:[
+ {key:'cfa_models', label:'Which rival models will you test, and what would each imply for scoring?', rows:3},
+ {key:'cfa_report', label:'Write the CFA results paragraph', rows:5}],
+ template:`<b>Models.</b> {{cfa_models}}<br><b>Results.</b> {{cfa_report}}`,
+ model:`<b>Results:</b> "CFA with robust maximum likelihood (lavaan 0.6) was used to compare four models of the 15 retained items in the pilot sample (n = 480). A one-factor model fit poorly (χ²<sub>SB</sub>(90) = 729.7, CFI = .62, RMSEA = .12, SRMR = .10). The hypothesized four correlated factors fit well (χ²<sub>SB</sub>(84) = 62.5, p = .96, CFI = 1.00, RMSEA = .00, SRMR = .03), significantly better than one factor (Δχ²<sub>SB</sub>(6) = 1233.9, p &lt; .001), with standardized loadings .56–.72 and factor correlations .31–.49. A second-order model with a general literacy factor fit comparably (χ²<sub>SB</sub>(86) = 69.1, CFI = 1.00, SRMR = .03; lower BIC) and was retained because it supports both total and facet scores. Results should be replicated in an independent sample."`},
+summary:[`CFA tests a structure specified in advance; positive df makes it falsifiable.`,`Read χ², CFI/TLI, RMSEA (with CI) and SRMR together, plus local misfit; cutoffs are guidelines.`,`Compare nested models with (scaled) χ² difference tests and non-nested models with AIC/BIC.`,`Correlated-factors, second-order and bifactor models imply different scoring.`,`For Raíces, four facets fit well and a second-order model supports a total score.`],
+practice:[
+ {q:`χ²(84) = 160, p < .001, CFI = .97, RMSEA = .043, SRMR = .04, n = 1,200. The best summary is`, o:[`Good approximate fit; the significant χ² mostly reflects large n`,`The model must be rejected`,`The model is exactly correct`], a:0, w:`χ² is very sensitive to sample size; other indices suggest small misfit.`},
+ {q:`A modification index of 85 suggests a residual correlation between two items with nearly identical wording. You should`, o:[`Consider it with a substantive reason, report it, and replicate`,`Free it silently`,`Free every MI above 4`], a:0, w:`Justify, report, and test in new data.`},
+ {q:`AIC model A = 5100, model B = 5080 (not nested). Prefer`, o:[`Model B`,`Model A`,`Neither: use χ²`], a:0, w:`Lower information criteria are better.`},
+ {q:`With 15 items, how many unique variances and covariances are there?`, o:[`120`,`225`,`105`], a:0, w:`p(p + 1)/2 = 15 × 16 / 2.`}],
+quiz:[
+ {q:`In CFA, setting each factor's variance to 1 is a way to`, o:[`Identify (scale) the factors`,`Improve fit`,`Make factors orthogonal`], a:0, w:`Alternatively, fix one loading per factor to 1.`},
+ {q:`SRMR summarizes`, o:[`Average standardized residual correlations`,`Misfit per degree of freedom`,`Improvement over a null model`], a:0, w:`RMSEA is misfit per df; CFI is incremental.`},
+ {q:`A bifactor model is useful mainly for`, o:[`Judging whether subscales add reliable variance beyond a general factor`,`Proving a model is correct`,`Reducing sample size`], a:0, w:`Use ω<sub>h</sub> and related indices.`},
+ {q:`Freeing parameters based on modification indices without theory`, o:[`Capitalizes on chance`,`Is the standard approach`,`Guarantees replication`], a:0, w:`MacCallum et al. (1992).`}],
+defend:[
+ {q:`A reviewer says, "Your CFI is 1.00 and RMSEA .00; this is too good to be true." How do you respond?`, a:`It's a fair flag. Near-perfect fit occurs when χ² is below its df. It can mean the model is very close to the data-generating process (as here, with data simulated from that structure), that the sample is small (low power to detect misfit), or that the model is so flexible it can't fail. I'd report the χ² test, the RMSEA confidence interval, residuals and modification indices, note that n = 480 gives reasonable power, compare against rival models, and emphasize replication in an independent sample.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapters 10–11, "CFA: First Order Models" and "CFA: Hierarchical and Nested Models," and Chapter 13, "Hybrid Models" (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`Brown, T. A. (2015). <i>Confirmatory factor analysis for applied research</i> (2nd ed.). Guilford.`,`Hu, L., & Bentler, P. M. (1999). Cutoff criteria for fit indexes in covariance structure analysis. <i>Structural Equation Modeling, 6</i>(1), 1–55.`,`MacCallum, R. C., Roznowski, M., & Necowitz, L. B. (1992). Model modifications in covariance structure analysis: The problem of capitalization on chance. <i>Psychological Bulletin, 111</i>(3), 490–504.`,`McNeish, D., & Wolf, M. G. (2023). Dynamic fit index cutoffs for confirmatory factor analysis models. <i>Psychological Methods, 28</i>(1), 61–88.`,`Rodriguez, A., Reise, S. P., & Haviland, M. G. (2016). Evaluating bifactor models. <i>Psychological Methods, 21</i>(2), 137–150.`]},
+next:['4.5 Relations to other variables','4-5-relations.html']
+});
+</script>
+</body></html>

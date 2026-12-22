@@ -1,0 +1,201 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+How can a set of answers on paper stand for something you cannot see?
+
+Ms. Ortega, a counselor at Valle Verde High School, has just finished teaching a six-week culturally relevant mental health literacy unit. Her principal asks a simple question: "Did it work? Do students know more about mental health now?"
+
+Nobody can open a student's head and look at their "mental health literacy." What Ms. Ortega **can** do is ask questions, watch how students answer, and turn the answers into numbers. Whether those numbers mean anything depends on decisions she makes long before any student picks up a pencil. That is what **psychometrics** is about: the science of building measures of things we can't see, and of checking whether the numbers deserve our trust.
+
+## Why measurement is hard in psychology
+
+Measuring height is easy: everyone agrees what height is, and a ruler shows it directly. Measuring mental health literacy is hard because people disagree about what it includes, and nothing shows it directly. Jorm (2000) defined mental health literacy as the knowledge and beliefs about mental disorders that help people recognize, manage or prevent them. A **culturally relevant** version adds whether that knowledge fits students' languages, families and communities. Every word in that definition is a decision about what counts.
+
+So every measure starts with a theory, even an informal one, and the numbers can never be better than that theory.
+
+::: {.box .analogy}
+Think of a thermometer that someone built without knowing what temperature is. It might respond to sunlight, or humidity, or how hard you squeeze it. It would still give numbers, and they might even be consistent, but they wouldn't mean "temperature." A questionnaire built without a clear idea of the construct has the same problem.
+:::
+
+::: {.box .worked}
+**Problem.** Two teachers both want to "measure stigma." Teacher A asks, "Would you be embarrassed if friends knew you saw a counselor?" Teacher B asks, "Do people with depression just need to try harder?" Are they measuring the same thing?
+
+1. Teacher A's item is about **personal (self) stigma**: how the student would feel about their own help-seeking.
+2. Teacher B's item is about **public stigma**: beliefs about other people with a mental illness.
+3. The two can diverge: a student can reject stereotypes about others yet still feel embarrassed about seeing a counselor themselves.
+
+**Answer:** Not quite. Both are "stigma," but different facets. Before writing items, you have to decide which facet (or facets) you mean, which is Chapter 1.2's job.
+:::
+
+## Constructs, operations and scores
+
+A **construct** is a theoretical attribute that we believe varies across people and explains patterns in what they do: anxiety, reading comprehension, stigma, mental health literacy. Constructs are not observed directly. We define them in words, then **operationalize** them: we specify the behaviors (answers, ratings, actions) that should reflect them.
+
+**Measurement** is the rule-governed assignment of numbers to people so that the numbers represent amounts of the attribute.
+
+```{r construct, echo=FALSE, fig.width=8, fig.height=3, fig.cap="From an unseen construct to a number. Theory defines the construct; items operationalize it; a scoring rule turns answers into a score. Arrows point from the construct to the answers because we assume the construct causes them."}
+bx <- data.frame(x = c(1, 3.2, 3.2, 3.2, 5.4, 7.4), y = c(2, 3, 2, 1, 2, 2),
+  lab = c("Construct:\nhelp-seeking\nknowledge", "Item 1\n(answer: 4)", "Item 2\n(answer: 5)", "Item 3\n(answer: 3)", "Scoring rule:\nsum", "Score:\n12"),
+  fill = c("c", "i", "i", "i", "r", "s"))
+ar <- data.frame(x = c(1.75, 1.75, 1.75, 3.95, 3.95, 3.95, 6.05), y = c(2, 2, 2, 3, 2, 1, 2),
+  xend = c(2.5, 2.5, 2.5, 4.75, 4.75, 4.75, 6.85), yend = c(3, 2, 1, 2, 2, 2, 2))
+ggplot() + geom_segment(data = ar, aes(x, y, xend = xend, yend = yend), arrow = arrow(length = unit(0.2, "cm")), colour = grey) +
+  geom_label(data = bx, aes(x, y, label = lab, fill = fill), colour = "white", size = 3.8, label.size = 0, label.padding = unit(0.4, "lines")) +
+  scale_fill_manual(values = c(c = blue, i = "#22577a", r = grey, s = orange), guide = "none") + coord_cartesian(xlim = c(0.2, 8.2), ylim = c(0.4, 3.6)) + theme_void()
+```
+
+Two ideas organize the rest of this book:
+
+- **Reliability** is about **consistency**: would the student get a similar score again?
+- **Validity** is about **meaning**: is it justified to interpret and use the score the way we intend?
+
+Both describe *scores, used for a purpose, with a population*, not a booklet sitting on a shelf.
+
+::: {.box .worked}
+**Problem.** Operationalize the construct "knowing where to get help at school" with three items, and score one student.
+
+1. Construct in words: a student knows the people, places and steps for getting mental health support at school.
+2. Items (1 = strongly disagree to 5 = strongly agree): "I know where the counselor's office is." "I know how to make an appointment with the counselor." "I know which adults at school I could talk to about stress."
+3. A student answers 5, 3 and 4.
+4. Scoring rule: sum the items. Score $= 5 + 3 + 4 = 12$ (possible range 3 to 15).
+
+**Answer:** The student scores 12 of 15. The number only means "knowing where to get help" if the items really reflect that construct, which later chapters test.
+:::
+
+## Tests, scales and assessments
+
+People use these words loosely, so it helps to be precise.
+
+- A **test** asks for **maximal performance**: students try to get the right answer, as on the 12-item Raíces knowledge test.
+- A **scale** or **inventory** asks about **typical behavior**, beliefs or feelings, with no right answers, as on the 16-item Raíces Mental Health Literacy Scale.
+- An **assessment** is the whole decision process: a school psychologist might combine a test, a rating scale, an interview and classroom observation to decide whether a student needs support.
+
+This book uses both kinds of measure because they need different statistics. Right/wrong items use proportions correct and point-biserial correlations (Chapter 2.2). Rating-scale items use means, item–total correlations and factor analysis (Chapters 2.3 and 4.3).
+
+::: {.box .worked}
+**Problem.** Classify each as a test, a scale or an assessment: (a) "Which of these is a common sign of depression? A–D"; (b) "I would feel comfortable talking to a counselor: 1–5"; (c) a school team reviews grades, a teacher rating form and a parent interview to plan support.
+
+1. (a) Has a right answer; students try their best → **test** item.
+2. (b) No right answer; asks about the student's typical feelings → **scale** item.
+3. (c) Combines several sources to make a decision → **assessment**.
+
+**Answer:** test, scale, assessment.
+:::
+
+## Levels of measurement
+
+The level of measurement determines what you can do with the numbers. Stevens (1946) described four levels:
+
+| Level | What the numbers tell you | Meaningful operations | Example |
+|---|---|---|---|
+| **Nominal** | Which category | Counts, mode | Home language |
+| **Ordinal** | Order | Median, percentiles, rank correlations | One Likert item; class rank |
+| **Interval** | Order and equal distances | Means, SDs, Pearson $r$, differences | T scores; summed scale scores (by convention) |
+| **Ratio** | Equal distances and a true zero | All of the above, plus ratios | Counts, time |
+
+Here is how the variables in the Raíces data look:
+
+```{r levels}
+raices <- read.csv("raices_scale.csv")
+table(raices$language)          # nominal: just categories
+table(raices$help1)             # one Likert item: ordered categories
+raices$help_total <- rowSums(raices[c("help1", "help2", "help3", "help4")])
+summary(raices$help_total)      # a sum of items: treated as interval
+```
+
+```{r levelsfig, echo=FALSE, fig.width=8, fig.height=3.2, fig.cap="Left: one Likert item has only five ordered categories. Right: the sum of four items has many more values and is usually treated as an interval-level score."}
+p1 <- ggplot(raices, aes(factor(help1))) + geom_bar(fill = blue) + labs(x = "help1 (one item)", y = "Students")
+p2 <- ggplot(raices, aes(help_total)) + geom_bar(fill = orange) + labs(x = "help total (4 items)", y = NULL)
+patchwork::wrap_plots(p1, p2)
+```
+
+::: {.box .mistake}
+**"Twice as much" needs a true zero.** If one student scores 40 on a stigma scale and another scores 20, the first does **not** have "twice as much stigma." A scale score's zero point is arbitrary, so ratios aren't meaningful, even though differences are.
+:::
+
+::: {.box .worked}
+**Problem.** Choose the level of measurement for each Raíces variable: (a) home language; (b) class rank; (c) one Likert item; (d) the summed 15-item total; (e) visits to the counselor this year; (f) a T score of 60; (g) minutes to finish the test.
+
+1. (a) Categories with no order → **nominal**.
+2. (b) 1st is above 2nd, but gaps between ranks aren't equal → **ordinal**.
+3. (c) "Agree" to "strongly agree" may not be the same distance as "neutral" to "agree" → **ordinal**.
+4. (d) A sum of many ordinal items, treated as interval by convention (0 doesn't mean "no literacy") → **interval (treated as)**.
+5. (e) True zero and equal units: 4 visits is twice 2 → **ratio**.
+6. (f) A linear transformation (mean 50, SD 10); a T of 0 isn't "no anxiety" → **interval**.
+7. (g) True zero and equal units → **ratio**.
+
+**Answer:** nominal, ordinal, ordinal, interval, ratio, interval, ratio.
+:::
+
+## Scores have meaning only through use
+
+Consider the claim "This scale is valid." Valid **for what**? The same stigma scale might support a decision about whether a whole school's attitudes changed, yet be far too imprecise to decide whether one student should be referred to a counselor. The *Standards for Educational and Psychological Testing* (AERA, APA, & NCME, 2014) therefore define validity as the degree to which evidence and theory support the interpretations of scores **for proposed uses**. Chapter 4.1 develops this into an argument-based approach.
+
+The practical lesson: **write down the intended use before you build or choose a measure.** Ms. Ortega's use is "evaluate whether the unit changed literacy, at the group level." That is a lower bar than "identify individual students who need help."
+
+::: {.box .worked}
+**Problem.** A scale's scores have a standard error of about 4 points (Chapter 3.4 explains this number). Two possible uses: (a) compare the average of 200 students before and after the unit; (b) refer any student scoring below 40. Student Mia scores 42. Is the scale good enough for each use?
+
+1. (a) A group average of 200 students has error of roughly $4/\sqrt{200} = 0.28$ points: small, so group comparisons are precise.
+2. (b) Mia's true score is plausibly anywhere from about $42 - 2 \times 4 = 34$ to $42 + 2 \times 4 = 50$, on both sides of the cut of 40.
+
+**Answer:** Fine for (a), shaky for (b). The same scores can be valid for one use and not another.
+:::
+
+## Classical and modern measurement theory: a preview
+
+Two families of theory turn responses into scores and tell us how much to trust them.
+
+| | Classical test theory (CTT) | Item response theory (IRT) |
+|---|---|---|
+| Core idea | Observed score = true score + error | The chance of each response depends on the person's trait level and the item's properties |
+| Unit of analysis | The total score | The item |
+| Precision | One standard error for everyone | Precision varies across the trait range |
+| Chapters | 2, 3, 5 | 6 |
+
+Factor analysis (Chapters 4.3 and 4.4) sits between them: it models items as indicators of latent variables, and IRT can be seen as factor analysis for categorical responses.
+
+```{r ctt_irt, echo=FALSE, fig.width=8, fig.height=3.2, fig.cap="Left: CTT gives every student the same error band around their score. Right: IRT says precision depends on where the student is; this test measures middle-level students most precisely (smallest error)."}
+th <- seq(-3, 3, 0.05)
+p1 <- ggplot(data.frame(th, se = 0.45), aes(th, se)) + geom_line(colour = blue, linewidth = 1.3) + coord_cartesian(ylim = c(0, 1.2)) + labs(x = "Trait level", y = "Standard error", title = "CTT")
+info <- 1.5^2 * plogis(1.5 * th) * (1 - plogis(1.5 * th)) * 6
+p2 <- ggplot(data.frame(th, se = 1 / sqrt(info)), aes(th, se)) + geom_line(colour = orange, linewidth = 1.3) + coord_cartesian(ylim = c(0, 1.2)) + labs(x = "Trait level", y = NULL, title = "IRT")
+patchwork::wrap_plots(p1, p2)
+```
+
+::: {.box .worked}
+**Problem.** Under CTT, a student's observed score is 52 and the error part of it is −3. What is the true score? Under IRT, would two students at very different trait levels necessarily have the same precision?
+
+1. CTT: observed = true + error, so $52 = T + (-3)$ and $T = 55$.
+2. IRT: no. A test made of mostly middle-difficulty items measures middle students precisely and very high or very low students poorly.
+
+**Answer:** True score 55; IRT precision changes with trait level.
+:::
+
+## Can psychological attributes be measured at all?
+
+Some philosophers of measurement argue that calling a summed questionnaire score "interval" is an untested assumption. Michell (1997) argued that psychology rarely tests whether its attributes have quantitative structure at all. The Rasch model (Chapter 6.2) is sometimes defended as a way to test that structure: when data fit it, persons and items can be placed on a common interval scale. Most applied researchers take a pragmatic view: treat sums as interval, check that conclusions are robust, and use IRT when the interval assumption matters for a decision. Knowing the debate helps you defend your choice in a methods section or exam.
+
+::: {.box .worked}
+**Problem.** Three students' summed scores are 10, 12 and 14. A Rasch analysis puts them at trait levels −0.5, 0.0 and 0.9. Are the raw-score gaps equal? Are the trait-level gaps equal?
+
+1. Raw gaps: $12 - 10 = 2$ and $14 - 12 = 2$, equal.
+2. Trait gaps: $0.0 - (-0.5) = 0.5$ and $0.9 - 0.0 = 0.9$, not equal.
+
+**Answer:** Equal raw-score steps can stand for unequal amounts of the trait, especially near the top or bottom of a scale. That's the core of the "is it really interval?" debate.
+:::
+
+## Summary
+
+- A **construct** is an unobservable attribute defined by theory and inferred from behavior; **operationalizing** it means choosing the behaviors that reflect it.
+- **Tests** measure maximal performance; **scales** and inventories measure typical behavior; **assessment** is the broader decision process.
+- Stevens' levels (**nominal, ordinal, interval, ratio**) determine which statistics are meaningful. Summed scale scores are treated as interval by convention.
+- **Reliability** (consistency) and **validity** (justified interpretation for a use) describe scores in context, not tests in the abstract.
+- **CTT** models the total score; **IRT** models each item's response.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 1 ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

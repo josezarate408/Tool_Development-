@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Validity as an argument</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'4.1', level:3, title:'Validity as an argument',
+question:`What would it take to convince a skeptic that Raíces scores mean what you say and can be used the way you plan?`,
+intro:`<p>The district's assessment director reads Ms. Ortega's report and asks, "Has the Raíces scale been validated?" It's the wrong question, and a very common one.</p>
+<p>Scales aren't validated once and stamped approved. Specific <b>interpretations</b> of scores, for specific <b>uses</b>, in specific <b>populations</b>, are supported by accumulating evidence. The better question is: "What evidence supports using Raíces scores to evaluate the unit's effect on students' literacy in our district, and what evidence would challenge it?"</p>`,
+goals:[`Explain the unified view of validity in the 2014 Standards`,`Classify validity evidence into the five sources: content, response processes, internal structure, relations to other variables, consequences`,`Build an interpretation/use argument with inferences, warrants and rebuttals (Kane)`,`Connect the older "three Cs" (content, criterion, construct) to the modern framework`],
+predict:{q:`can a test have strong validity for one use and weak validity for another?`, options:[`No, a test is either valid or not`,`Yes, validity belongs to interpretations and uses`], answer:1,
+ go:`Sort each piece of Raíces evidence into its source.`,
+ reveal:`The same scale can support group-level program evaluation (with evidence for that) and fail to support individual referral decisions (precision too low, no evidence of classification accuracy). Validity is use-specific.`},
+lab:{type:'sort', title:'Sources of validity evidence', intro:`The Standards (AERA, APA, & NCME, 2014) organize evidence into five sources. Place each piece of evidence.`, buckets:['Test content','Response processes','Internal structure','Relations to other variables','Consequences of testing'],
+ items:[
+ {t:`Eight reviewers rated the relevance of every item to its facet (CVR, I-CVI).`, b:'Test content', why:`Judgments about how well content represents the construct domain.`},
+ {t:`Think-aloud interviews show students interpret "help" as help for feelings after revision.`, b:'Response processes', why:`Evidence about the cognitive processes respondents use.`},
+ {t:`A four-factor CFA fits well, matching the blueprint's facets.`, b:'Internal structure', why:`Relationships among items match the intended structure.`},
+ {t:`Raíces totals correlate .51 with help-seeking intentions and .00 with social desirability.`, b:'Relations to other variables', why:`Convergent and discriminant evidence.`},
+ {t:`After schools used Raíces results, Spanish-dominant students were more often placed in a remedial "mental health basics" group.`, b:'Consequences of testing', why:`An intended or unintended consequence that must be examined, especially if it traces to a flaw in the scores (e.g., DIF).`},
+ {t:`Item help3 functions differently for Spanish-dominant students at the same literacy level.`, b:'Internal structure', why:`DIF and measurement invariance are internal-structure evidence (and bear on fairness and consequences).`},
+ {t:`Students with higher Raíces scores in fall were more likely to have sought counseling by spring.`, b:'Relations to other variables', why:`Predictive (criterion-related) evidence.`}]},
+ideaTitle:`The unified view and the argument-based approach`,
+idea:`<p>Older textbooks list three "types" of validity: content, criterion-related and construct. Messick (1989, 1995) argued these are not types but kinds of evidence for one thing, <b>construct validity</b>, and that the social consequences of score use are part of validity too. The 2014 Standards adopt this unified view and organize evidence into five sources.</p>
+<p>Kane (2013) turns it into a procedure. First write the <b>interpretation/use argument (IUA)</b>: the chain of inferences from responses to decisions. Then evaluate each inference with evidence (the <b>validity argument</b>). A typical chain:</p>
+<table class="cmp"><tr><th>Inference</th><th>Claim</th><th>Evidence that supports it</th></tr>
+<tr><td><b>Scoring</b></td><td>Responses are recorded and scored accurately and consistently</td><td>Key checks, rater agreement, reverse-scoring audits</td></tr>
+<tr><td><b>Generalization</b></td><td>Scores generalize across items, occasions, raters</td><td>Reliability, G studies, SEM</td></tr>
+<tr><td><b>Extrapolation</b></td><td>Scores reflect the broader construct (literacy in real life)</td><td>Content, response processes, structure, relations to other variables</td></tr>
+<tr><td><b>Decision / implication</b></td><td>Using scores this way leads to good decisions and acceptable consequences</td><td>Consequences, fairness, utility</td></tr></table>
+<p>Each inference rests on <b>warrants</b> and can be challenged by <b>rebuttals</b> (alternative explanations). The argument is only as strong as its weakest link.</p>`,
+terms:[[`Validity`,`The degree to which evidence and theory support the interpretations of test scores for proposed uses (Standards, 2014).`],[`Construct validity`,`Messick's overarching concept: the meaning of scores as indicators of a construct.`],[`Interpretation/use argument (IUA)`,`Kane's explicit chain of inferences from performance to decision.`],[`Warrant`,`The reasoning that licenses an inference, supported by evidence.`],[`Rebuttal`,`An alternative explanation that would undermine an inference.`],[`Consequential validity`,`Evidence about the intended and unintended consequences of score use.`]],
+book:[
+ {h:`From "is it valid?" to "valid for what?"`, level:'basic', html:`<p>Validity is the most important consideration in test development and evaluation (Standards, 2014). It's also the most misunderstood. Three common errors: treating validity as a property of the test; treating a single correlation as "the validity"; and treating reliability as enough. Reliability is necessary (scores dominated by error can't mean much) but not sufficient (consistent scores can consistently measure the wrong thing).</p>`},
+ {h:`Classify the evidence`, level:'basic', html:`<p>Place each piece of Raíces evidence into one of the five sources.</p>`, sim:'main', simTitle:`Sources of evidence`},
+ {idea:true},
+ {h:`Two threats to every interpretation`, level:'core', html:`<p>Messick (1995) named two threats that organize most rebuttals. <b>Construct underrepresentation</b>: the measure is too narrow (no items on culturally specific help sources). <b>Construct-irrelevant variance</b>: something besides the construct affects scores (English reading demands, social desirability, item wording that disadvantages one group). Each kind of evidence in the rest of Part 4 tests for one or both.</p>`},
+ {h:`The Raíces interpretation/use argument`, level:'core', html:`<p>Intended interpretation: "Higher Raíces scores indicate greater culturally relevant mental health literacy." Intended use: "Compare mean scores before and after the unit, across classes and schools, to evaluate and improve the unit." Not intended: individual referral or grading.</p>
+<table class="cmp"><tr><th>Inference</th><th>Possible rebuttal</th><th>Evidence planned (chapter)</th></tr>
+<tr><td>Scoring</td><td>Stigma items not reversed; Spanish form keyed differently</td><td>Scoring audit (2.3)</td></tr>
+<tr><td>Generalization</td><td>Scores depend on the particular items or day</td><td>ω, retest, SEM (3.2–3.4)</td></tr>
+<tr><td>Extrapolation</td><td>Scores reflect reading ability or wanting to look good</td><td>Content (1.5), interviews (4.2), CFA (4.4), discriminant correlations (4.5)</td></tr>
+<tr><td>Comparison across groups</td><td>Items work differently in Spanish</td><td>Invariance and DIF (4.6)</td></tr>
+<tr><td>Decision</td><td>Results used to track students into remedial groups</td><td>Consequences review (5.5)</td></tr></table>`},
+ {h:`Validity, culture and whose construct`, level:'advanced', html:`<p>A validity argument embeds values: what counts as "literacy," whose ways of seeking help count as appropriate. Messick included value implications in validity for this reason. Critical and culturally responsive measurement scholars (e.g., Helms, Jernigan, & Mascher, 2005; Randall, 2021) argue that treating dominant-group norms as the construct, and other groups' responses as deviations, is itself a validity threat. In the Raíces project this shows up concretely: the construct definition includes family and community help sources, and community members review the IUA. Evidence that scores "work the same" across groups (Chapter 4.6) is necessary, but so is asking whether the construct itself fits all groups.</p>`},
+ {h:`Write your interpretation/use argument`, level:'core', doit:true}
+],
+doit:{title:`Your interpretation/use argument`,
+ fields:[
+ {key:'iua_int', label:'Intended interpretation of scores', rows:2},
+ {key:'iua_use', label:'Intended use(s) and explicitly unintended uses', rows:3},
+ {key:'iua_chain', label:'For each inference (scoring, generalization, extrapolation, decision): the main rebuttal and the evidence you will gather', rows:6}],
+ template:`<b>Interpretation.</b> {{iua_int}}<br><b>Use.</b> {{iua_use}}<br><b>Inferences.</b> {{iua_chain}}`,
+ model:`See the Raíces table in section 4.1.5 for a worked example. A strong answer names a specific rebuttal for every inference (not "it might not be valid") and a specific study to address it.`},
+summary:[`Validity is the degree to which evidence and theory support interpretations of scores for proposed uses.`,`Five sources of evidence: content, response processes, internal structure, relations to other variables, consequences.`,`The "three Cs" are kinds of evidence for construct validity, not separate validities.`,`Kane's argument-based approach: specify the chain of inferences (IUA), then gather evidence for the weakest links.`,`Construct underrepresentation and construct-irrelevant variance are the two master threats.`],
+practice:[
+ {q:`A correlation of .45 with a later outcome is evidence based on`, o:[`Relations to other variables`,`Internal structure`,`Content`], a:0, w:`Predictive, criterion-related evidence.`},
+ {q:`Which is a rebuttal to the generalization inference?`, o:[`Scores change a lot from one day to the next`,`The items cover the blueprint`,`The factor structure fits`], a:0, w:`Generalization concerns consistency across occasions, items and raters.`},
+ {q:`"The scale has been validated" is problematic because`, o:[`Validity depends on interpretation, use and population`,`Validity can't be measured`,`Only IRT gives validity`], a:0, w:`Validity is use-specific and accumulates.`}],
+quiz:[
+ {q:`Who argued that consequences of test use are part of validity?`, o:[`Messick`,`Spearman`,`Likert`], a:0, w:`Messick (1989, 1995).`},
+ {q:`In Kane's framework, the IUA is`, o:[`The chain of inferences from responses to decisions`,`A type of reliability`,`A statistical test`], a:0, w:`It's the claim to be evaluated.`},
+ {q:`Differential item functioning evidence belongs mainly to`, o:[`Internal structure`,`Test content`,`Response processes only`], a:0, w:`It concerns relationships among items within groups (and bears on fairness).`},
+ {q:`Reliability is ___ for validity.`, o:[`Necessary but not sufficient`,`Sufficient`,`Irrelevant`], a:0, w:`Consistent scores can still measure the wrong thing.`}],
+defend:[
+ {q:`A committee member says consequences are about policy, not measurement, and don't belong in validity. Respond.`, a:`The Standards include evidence based on consequences, and Messick argued that if adverse consequences trace to a source of invalidity in the scores (e.g., construct-irrelevant variance from language), they are a measurement problem. Not every bad outcome is a validity issue (it may be a policy failure), but we must investigate whether consequences stem from score meaning. Kane's decision inference makes this explicit.`}],
+read:`Free companion reading: Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 4, "Psychometric Validity: Basic Concepts" (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`American Educational Research Association, American Psychological Association, & National Council on Measurement in Education. (2014). <i>Standards for educational and psychological testing</i>. AERA.`,`Cronbach, L. J., & Meehl, P. E. (1955). Construct validity in psychological tests. <i>Psychological Bulletin, 52</i>(4), 281–302.`,`Helms, J. E., Jernigan, M., & Mascher, J. (2005). The meaning of race in psychology and how to change it: A methodological perspective. <i>American Psychologist, 60</i>(1), 27–36.`,`Kane, M. T. (2013). Validating the interpretations and uses of test scores. <i>Journal of Educational Measurement, 50</i>(1), 1–73.`,`Messick, S. (1995). Validity of psychological assessment. <i>American Psychologist, 50</i>(9), 741–749.`,`Randall, J. (2021). "Color-neutral" is not a thing: Redefining construct definition and representation through a justice-oriented critical antiracist lens. <i>Educational Measurement: Issues and Practice, 40</i>(4), 82–90.`]},
+next:['4.2 Evidence from content and response processes','4-2-content-response.html']
+});
+</script>
+</body></html>

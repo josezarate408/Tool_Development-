@@ -1,0 +1,45 @@
+title: "Learn Psychometrics by Doing"
+subtitle: "Building, testing and interpreting psychological measures, from first principles to item response theory, with R"
+parts:
+  - name: "Part 1: Foundations and test construction"
+    chapters:
+      - {n: "1.1", id: 1-1-measurement, title: "What psychological measurement is", legacy: [1-1-measurement]}
+      - {n: "1.2", id: 1-2-blueprint, title: "Defining the construct and building a blueprint", legacy: [1-2-blueprint]}
+      - {n: "1.3", id: 1-3-achievement-items, title: "Writing achievement test items", legacy: [1-3-achievement-items]}
+      - {n: "1.4", id: 1-4-likert-items, title: "Writing questionnaire and Likert-type items", legacy: [1-4-likert-items]}
+      - {n: "1.5", id: 1-5-review-pilot, title: "Expert review, cognitive interviews and piloting", legacy: [1-5-review-pilot]}
+  - name: "Part 2: Item and test statistics"
+    chapters:
+      - {n: "2.1", id: 2-1-test-scores, title: "Test scores as data", legacy: [2-1-test-scores]}
+      - {n: "2.2", id: 2-2-item-analysis-tests, title: "Item analysis for achievement tests", legacy: [2-2-item-analysis-tests]}
+      - {n: "2.3", id: 2-3-item-analysis-scales, title: "Item analysis for Likert-type scales", legacy: [2-3-item-analysis-scales]}
+      - {n: "2.4", id: 2-4-revising, title: "From item statistics to a revised test", legacy: [2-4-revising]}
+  - name: "Part 3: Reliability"
+    chapters:
+      - {n: "3.1", id: 3-1-ctt, title: "Classical test theory", legacy: [3-1-ctt]}
+      - {n: "3.2", id: 3-2-reliability-designs, title: "Test–retest, alternate forms and split-half", legacy: [3-2-reliability-designs]}
+      - {n: "3.3", id: 3-3-alpha-omega, title: "Internal consistency: alpha, KR-20 and omega", legacy: [3-3-alpha-omega]}
+      - {n: "3.4", id: 3-4-sem, title: "SEM, score bands and difference scores", legacy: [3-4-sem]}
+      - {n: "3.5", id: 3-5-raters-gtheory, title: "Inter-rater reliability and generalizability theory", legacy: [3-5-raters-gtheory]}
+  - name: "Part 4: Validity"
+    chapters:
+      - {n: "4.1", id: 4-1-validity-argument, title: "Validity as an argument", legacy: [4-1-validity-argument]}
+      - {n: "4.2", id: 4-2-content-response, title: "Evidence from content and response processes", legacy: [4-2-content-response]}
+      - {n: "4.3", id: 4-3-efa, title: "Internal structure I: exploratory factor analysis", legacy: [4-3-efa]}
+      - {n: "4.4", id: 4-4-cfa, title: "Internal structure II: confirmatory factor analysis", legacy: [4-4-cfa]}
+      - {n: "4.5", id: 4-5-relations, title: "Relations to other variables", legacy: [4-5-relations]}
+      - {n: "4.6", id: 4-6-fairness, title: "Fairness, measurement invariance and DIF", legacy: [4-6-fairness]}
+  - name: "Part 5: Interpreting standardized test results"
+    chapters:
+      - {n: "5.1", id: 5-1-norms, title: "Norms and reference groups", legacy: [5-1-norms]}
+      - {n: "5.2", id: 5-2-derived-scores, title: "Derived scores", legacy: [5-2-derived-scores]}
+      - {n: "5.3", id: 5-3-score-reports, title: "Reading a score report", legacy: [5-3-score-reports]}
+      - {n: "5.4", id: 5-4-cut-scores, title: "Cut scores, screening and decisions", legacy: [5-4-cut-scores]}
+      - {n: "5.5", id: 5-5-uses-ethics, title: "Using tests well: ethics and consequences", legacy: [5-5-uses-ethics]}
+  - name: "Part 6: Modern measurement theory"
+    chapters:
+      - {n: "6.1", id: 6-1-why-irt, title: "Why move beyond classical test theory?", legacy: [6-1-why-irt]}
+      - {n: "6.2", id: 6-2-irt-models, title: "Dichotomous IRT: Rasch, 2PL and 3PL", legacy: [6-2-irt-models]}
+      - {n: "6.3", id: 6-3-polytomous, title: "Polytomous IRT for rating scales", legacy: [6-3-polytomous]}
+      - {n: "6.4", id: 6-4-irt-applications, title: "IRT in practice: information, CAT, linking and DIF", legacy: [6-4-irt-applications]}
+      - {n: "6.5", id: 6-5-capstone, title: "Putting it together: a validity argument", legacy: [6-5-capstone]}

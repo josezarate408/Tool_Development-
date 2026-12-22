@@ -1,0 +1,182 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+How do you write a statement that every student reads the same way, and answers honestly?
+
+A draft item for the Raíces scale read: *"I would talk to a counselor or my parents if I felt depressed and anxious."*
+
+A student who would talk to a counselor but never to her parents can't answer it. A student who has felt anxious but not depressed doesn't know which part to respond to. One sentence, two questions: a **double-barreled** item. This chapter is about writing items that ask one clear thing, in words your respondents use.
+
+## Writing a single, clear idea
+
+Read every draft item aloud and ask: could two students who hold the **same** view answer **differently** because they read it differently? If so, the wording is adding error. The most common culprits:
+
+- **Double-barreled** items: two ideas joined by "and," "or" or "because."
+- **Vague quantifiers**: "often," "a lot," "sometimes."
+- **Ambiguous terms**: does "counselor" include the attendance counselor?
+
+::: {.box .worked}
+**Problem.** Fix the double-barreled item: "I would talk to a counselor or my parents if I felt depressed and anxious."
+
+1. Find every "and/or": "counselor **or** parents," "depressed **and** anxious." That's up to four questions in one.
+2. Split by help source and keep one feeling per item: "If I felt down for weeks, I would talk to a school counselor." "If I felt down for weeks, I would talk to someone in my family."
+3. If anxiety matters to the blueprint, write separate items for it.
+
+**Answer:** Two (or four) single-idea items replace one confusing item.
+:::
+
+## Item and response-format guidelines
+
+Clark and Watson (1995, 2019) and DeVellis and Thorpe (2022) give consistent advice for typical-performance items:
+
+- **One idea per item.** No "and," "or" or "because" joining two claims.
+- **Simple, familiar language** at or below the population's reading level; short sentences; no jargon or idioms that won't translate.
+- **No double negatives**, and few negatives at all.
+- **Avoid universal endorsement.** Items should target levels of the construct where people differ.
+- **Match item and anchors.** Agreement anchors for beliefs, frequency anchors for behaviors, with concrete time frames.
+
+| Format | Example anchors | Good for |
+|---|---|---|
+| Likert agreement | Strongly disagree … Strongly agree | Beliefs, attitudes |
+| Frequency | Never, 1–2 times, 3–5 times, 6+ times in the past month | Behaviors |
+| Semantic differential | Unhelpful 1 2 3 4 5 6 7 Helpful | Evaluations |
+| Self-efficacy | Not at all confident … Completely confident | Capability beliefs |
+
+Five to seven categories with every point labeled usually give good reliability; younger or less literate respondents often do better with fewer, fully labeled options.
+
+How did the Raíces items spread across the five categories?
+
+```{r catfig, fig.width=8, fig.height=4.4, fig.cap="How 480 students used the five response categories on each Raíces item. Most items use the whole range; an item where nearly everyone chose 4 or 5 would tell us little about differences between students."}
+items <- c(paste0("rec", 1:4), paste0("help", 1:4), paste0("stig", 1:4), paste0("cult", 1:4))
+long <- data.frame(item = rep(items, each = nrow(raices)), resp = factor(unlist(raices[items]), levels = 1:5))
+long$item <- factor(long$item, levels = rev(items))
+ggplot(long, aes(y = item, fill = resp)) + geom_bar(position = "fill") +
+  scale_fill_manual(values = c("#b2182b", "#ef8a62", "#d9d9d9", "#67a9cf", "#2166ac"), name = "Response") +
+  scale_x_continuous(labels = scales::percent) + labs(x = NULL, y = NULL) + theme(legend.position = "bottom", axis.text.y = element_text(size = 11))
+```
+
+::: {.box .worked}
+**Problem.** Match each item to the best response format: (a) "In the past month, how many times did you talk to an adult about stress?" (b) "Counselors at my school can be trusted." (c) "How sure are you that you could find help for a friend?"
+
+1. (a) A behavior over a time frame → **frequency** anchors (never, 1–2 times, 3–5 times, 6+ times).
+2. (b) A belief → **Likert agreement** (strongly disagree to strongly agree).
+3. (c) A capability belief → **self-efficacy** anchors (not at all confident to completely confident).
+
+**Answer:** frequency, agreement, confidence. Mismatches ("I talk to adults about stress: strongly agree") make students translate the question themselves.
+:::
+
+::: {.box .worked}
+**Problem.** On a pilot item, 470 of 480 students chose "agree" or "strongly agree." What percentage is that, and why is it a problem?
+
+1. $470/480 = 0.979$, about 98%.
+2. If almost everyone gives the same answer, the item can't tell students apart; its variance is tiny, so it adds almost nothing to the total score's reliability.
+
+**Answer:** 98% endorsement: rewrite the item to target a higher level of the construct (e.g., "I could explain to a friend **how** to book a counselor").
+:::
+
+## Response styles and reverse keying
+
+Some variance in questionnaire answers comes from **how** people answer, not what they believe:
+
+- **Acquiescence** (yea-saying) inflates scores when all items are keyed in one direction.
+- **Extreme** and **midpoint** responding differ across individuals and, on average, across cultural groups.
+- **Social desirability** pushes answers toward what seems acceptable; on stigma items, students may underreport stigmatizing beliefs.
+
+Mixing positively and negatively keyed items lets acquiescence cancel out in the total. Here's a simulation: 300 students with a true attitude, some of whom also like to agree with everything.
+
+```{r acq}
+set.seed(14)
+n <- 300
+attitude <- rnorm(n)                 # what we want to measure
+yea <- rnorm(n, 0, 0.6)              # each student's tendency to agree
+pos_items <- sapply(1:4, function(i) attitude + yea + rnorm(n, 0, 0.8))
+neg_items <- sapply(1:4, function(i) -attitude + yea + rnorm(n, 0, 0.8))
+all_positive <- rowSums(cbind(pos_items, sapply(1:4, function(i) attitude + yea + rnorm(n, 0, 0.8))))
+balanced <- rowSums(pos_items) - rowSums(neg_items)   # negative items reverse-scored
+round(c(all_positive_vs_yea = cor(all_positive, yea), balanced_vs_yea = cor(balanced, yea)), 2)
+```
+
+With all items keyed one way, the total partly measures "likes to agree." With balanced keying, the yea-saying cancels out.
+
+The cost of reverse-keyed items: they're harder to read, and in factor analyses they often form their own "method" factor. A practical compromise for adolescents is a **few simply worded** reverse-keyed items (like the Raíces stigma facet), **never** double negatives, and a check in Chapter 2.3 that every reverse-keyed item correlates positively with the total **after** reverse-scoring.
+
+::: {.box .worked}
+**Problem.** A student answers four positively keyed items 4, 5, 4, 5 and two reverse-keyed items 5 and 4, all on 1–5 scales. Reverse-score and total the six items. What pattern suggests acquiescence?
+
+1. Reverse-score: $6 - 5 = 1$ and $6 - 4 = 2$.
+2. Total: $4 + 5 + 4 + 5 + 1 + 2 = 21$ out of 30.
+3. The student **agreed** with both the positive and the opposite statements, a contradictory pattern typical of yea-saying.
+
+**Answer:** Total 21. Agreeing with statements and their opposites is a red flag for acquiescence; balanced keying keeps it from inflating the score.
+:::
+
+## Translation and cultural adaptation
+
+A Spanish version must be equivalent in **meaning**, not just in words. The International Test Commission (2017) guidelines and Beaton et al. (2000) describe a process:
+
+1. Independent **forward translations** by bilingual translators.
+2. A **synthesis** of the translations.
+3. **Back-translation** by translators who haven't seen the original.
+4. Review by a **committee** that includes community members.
+5. **Cognitive interviews** in both languages (Chapter 1.5).
+
+Words like *depresión* carry stronger clinical weight than "feeling down," and *consejero* may suggest a different role than "counselor." Later, measurement invariance tests (Chapter 4.6) check statistically whether the versions work the same way.
+
+::: {.box .worked}
+**Problem.** "I feel down" was translated as "Me siento deprimido/a" and back-translated as "I feel depressed." What does the committee do?
+
+1. Compare: "down" (everyday sadness) vs "depressed" (often heard as a clinical label). The meaning shifted.
+2. A clinical-sounding item may be endorsed less by students who feel sad but don't see themselves as "depressed," so scores wouldn't be comparable across languages.
+3. Revise to an everyday phrase, e.g., "Me siento desanimado/a" or "Me siento triste," and test it in cognitive interviews.
+
+**Answer:** Flag the shift and replace it with an everyday expression of the same intensity.
+:::
+
+## Reading level and accessibility
+
+Aim **below** the population's reading level (for high school students with many English learners, around grade 5 or 6). Keep items under about 15 words, use common words, and avoid stacked conditionals. Offer read-aloud administration if some students need it, and make sure the online form works on a phone, because many students will take it that way.
+
+```{r words}
+drafts <- c("I know where to get help at school.",
+            "Notwithstanding prior experiences, I would endeavor to obtain assistance from appropriate school-based mental health personnel.")
+sapply(strsplit(drafts, " "), length)          # words per item
+```
+
+::: {.box .worked}
+**Problem.** Rewrite the 15-word second draft above at a grade-5 level, in 10 words or fewer.
+
+1. Find the core idea: "I would try to get help from school mental health staff."
+2. Replace hard words: "endeavor to obtain assistance" → "try to get help"; "appropriate school-based mental health personnel" → "the school counselor."
+3. Drop the opening phrase, which adds nothing.
+
+**Answer:** "I would ask the school counselor for help." (8 words.)
+:::
+
+## Item wording and the construct
+
+Item wording isn't a neutral container for the construct. "I would feel ashamed to see a counselor" measures **self-stigma**; "People at my school think students who see a counselor are weak" measures **perceived public stigma**. Correlations among such items are often modest, and treating them as interchangeable produces a scale that is internally inconsistent for real, substantive reasons. When item analysis (Chapter 2.3) shows weak items, reread their wording against the construct definition before deleting them: the "bad" item may be pointing to a facet you didn't define.
+
+::: {.box .worked}
+**Problem.** Four stigma items correlate with each other at about .5, except item 4 ("People at my school think…"), which correlates only .2 with the others. What two explanations should you consider?
+
+1. Statistical: item 4 is poorly worded or confusing.
+2. Substantive: items 1–3 ask about the student's **own** beliefs (self-stigma), while item 4 asks about **others'** beliefs (perceived public stigma), a different facet.
+
+**Answer:** Before deleting item 4, decide whether the construct includes perceived public stigma. If it does, write more items for that facet; if it doesn't, drop the item.
+:::
+
+## Summary
+
+- Write **one clear idea per item**, in familiar language below the population's reading level.
+- **Match anchors to content**: agreement for beliefs, concrete frequencies for behaviors. Label every point.
+- Avoid items that almost everyone endorses; they can't separate students.
+- Response styles (**acquiescence**, extreme responding, **social desirability**) add construct-irrelevant variance; **balanced keying** cancels acquiescence.
+- Translation needs a committee process with back-translation and cognitive interviews; equivalence is checked later with invariance tests.
+- Wording defines the facet you measure (self- vs public stigma).
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapters 2–3 on questionnaire construction and survey design ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

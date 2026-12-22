@@ -1,0 +1,160 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+How do you find out what's wrong with your items **before** 500 students answer them?
+
+Ms. Ortega now has 24 draft items. She sends them to eight reviewers: two school psychologists, a bilingual family liaison, two health teachers, a community *promotora* (health worker), and two former students. She also sits down with six current students and asks them to think aloud while they answer.
+
+One student reads "I know where to get help" and says, "Like, for homework? Or for, you know, feelings?" Nobody on the development team had noticed. This chapter covers the three checks that come before the big pilot: **expert review**, **cognitive interviews**, and a **small field test**.
+
+## Who counts as an expert?
+
+**Content experts** know the construct; **lived-experience experts** know the population. For a culturally relevant measure, both matter. Ms. Ortega's panel included researchers and practitioners alongside a family liaison, a promotora and former students. Give reviewers the construct definition, the facet definitions and the blueprint, then ask them to rate each item's **relevance** to its facet, its **clarity**, and whether anything important is **missing**.
+
+::: {.box .worked}
+**Problem.** A panel of 6 academic experts rates an item about consulting a *curandera* (traditional healer) as "not relevant" to help-seeking. Two family liaisons rate it "essential." What should Ms. Ortega do?
+
+1. The disagreement isn't noise: it reflects different ideas of what "help" includes.
+2. Return to the construct definition (Chapter 1.2). If culturally relevant help-seeking includes community and family sources, the item belongs.
+3. Ask both groups to explain their ratings, and test the item's wording in cognitive interviews.
+
+**Answer:** Don't drop the item just because the majority were academics. Resolve the disagreement against the construct definition.
+:::
+
+## Quantifying expert judgment
+
+**Lawshe's content validity ratio (CVR)** for each item:
+
+$$\text{CVR} = \frac{n_e - N/2}{N/2}$$
+
+where $n_e$ is the number of experts rating the item "essential" and $N$ is the number of experts. CVR runs from −1 to +1 and is 0 when exactly half say "essential." Ayre and Scally (2014) recomputed Lawshe's critical values with the exact binomial distribution; with **8 experts**, CVR must reach **.75** (7 of 8).
+
+The **item-level content validity index (I-CVI)** is the proportion of experts rating the item 3 or 4 on a 4-point relevance scale. Polit and Beck (2006) recommend **I-CVI ≥ .78** with six or more experts, and a scale-level **S-CVI/Ave** (average of the I-CVIs) of **.90** or higher.
+
+Here are the panel's ratings for six draft items:
+
+```{r cvr}
+panel <- data.frame(
+  item = c("Friend's sadness vs a bad day", "Know where to get help", "Know DSM-5 criteria",
+           "Mental health talk disrespects family", "Eat healthy food", "Talk to curandera/pastor/elder"),
+  essential = c(8, 7, 2, 7, 1, 6),
+  relevant  = c(8, 7, 3, 8, 2, 7))
+N <- 8
+panel$CVR   <- (panel$essential - N / 2) / (N / 2)
+panel$I_CVI <- panel$relevant / N
+panel
+mean(panel$I_CVI)        # S-CVI/Ave
+```
+
+```{r cvrfig, echo=FALSE, fig.height=3.6, fig.cap="Content validity ratios for the six draft items. The dashed line is the critical value for 8 experts (.75). Blue items reach it. The DSM and healthy-food items clearly fail; the curandera item (0.50) falls short and needs a closer look rather than automatic deletion."}
+panel$item <- factor(panel$item, levels = panel$item[order(panel$CVR)])
+ggplot(panel, aes(CVR, item)) + geom_vline(xintercept = 0.75, linetype = 2) + geom_col(aes(fill = CVR >= 0.75), width = 0.6) + scale_fill_manual(values = c(`FALSE` = orange, `TRUE` = blue), guide = "none") +
+  labs(x = "CVR", y = NULL) + theme(axis.text.y = element_text(size = 11))
+```
+
+Numbers summarize agreement; they don't explain it. Always read the reviewers' comments, especially when experts from the community disagree with academic experts. A low CVR can mean the item is irrelevant, **or** that your construct definition is unclear.
+
+::: {.box .worked}
+**Problem.** For "Know where to get help": 7 of 8 experts say "essential" and 7 of 8 rate it relevant. Compute CVR and I-CVI and decide.
+
+1. CVR $= (7 - 8/2)/(8/2) = (7 - 4)/4 = 0.75$, exactly the critical value.
+2. I-CVI $= 7/8 = 0.875$, above .78.
+3. But cognitive interviews showed students read "help" as homework help.
+
+**Answer:** The numbers say keep; the interviews say **revise**: "I know where to get help at school for stress or feelings."
+:::
+
+::: {.box .worked}
+**Problem.** Compute the S-CVI/Ave for the six items above. Does the item set meet the .90 benchmark? What if the two weakest items are dropped?
+
+1. I-CVIs: 1.000, 0.875, 0.375, 1.000, 0.250, 0.875. Sum = 4.375.
+2. S-CVI/Ave $= 4.375/6 = 0.73$: below .90.
+3. Drop the DSM and healthy-food items: $(1 + 0.875 + 1 + 0.875)/4 = 3.75/4 = 0.94$.
+
+**Answer:** 0.73 with all six; 0.94 after dropping the two irrelevant items.
+:::
+
+## Cognitive interviewing
+
+Cognitive interviews uncover how respondents **comprehend** the item, **retrieve** relevant information, **judge** their answer and **map** it onto the response options (Tourangeau's four-stage model, discussed in Willis, 2005). Recruit 5–15 people similar to the target population, including those likely to struggle (English learners, younger students). Use concurrent think-aloud ("Tell me what you're thinking as you answer") plus scripted probes:
+
+- **Comprehension:** "What does 'counselor' mean to you in this question?"
+- **Paraphrase:** "Can you say this question in your own words?"
+- **Confidence/judgment:** "How sure are you of your answer?"
+- **Response mapping:** "Why 'agree' and not 'strongly agree'?"
+
+Record problems by item and type. Revise, then interview a new round. This is evidence based on **response processes** (Chapter 4.2).
+
+```{r cogfig, echo=FALSE, fig.height=3.2, fig.cap="Problems found in two rounds of cognitive interviews (invented counts). After revising the items flagged in round 1, comprehension problems dropped the most."}
+cg <- data.frame(stage = factor(rep(c("Comprehension", "Retrieval", "Judgment", "Response mapping"), 2), levels = c("Comprehension", "Retrieval", "Judgment", "Response mapping")),
+                 round = rep(c("Round 1", "Round 2"), each = 4), problems = c(11, 4, 3, 6, 3, 3, 2, 2))
+ggplot(cg, aes(stage, problems, fill = round)) + geom_col(position = "dodge") + scale_fill_manual(values = c(orange, blue), name = NULL) + labs(x = NULL, y = "Problems found") + theme(legend.position = "bottom")
+```
+
+::: {.box .worked}
+**Problem.** Classify each interview finding by Tourangeau stage: (a) "I wasn't sure if 'counselor' meant the college counselor." (b) "I tried to remember if I ever talked to anyone, but I couldn't think of a time." (c) "I picked 'agree' because 'strongly' sounds too much."
+
+1. (a) What the words mean → **comprehension**.
+2. (b) Searching memory for relevant experiences → **retrieval**.
+3. (c) Turning an answer into one of the given options → **response mapping**.
+
+**Answer:** comprehension, retrieval, response mapping.
+:::
+
+## Planning the pilot
+
+The pilot gives the data for item analysis (Part 2), reliability (Part 3) and internal structure (Chapters 4.3–4.4). Rules of thumb for factor analysis range from 5–10 respondents per item to absolute minimums of 200–300; what matters more is strong loadings and several items per factor (MacCallum et al., 1999). The Raíces pilot used 480 students from two schools, so analyses could also be split by home language. Include the other measures you'll need for validity evidence (Chapter 4.5) and a retest subsample for stability (Chapter 3.2).
+
+| Pilot element | Raíces decision |
+|---|---|
+| Sample | 480 students in grades 9–12, two schools; English and Spanish forms |
+| Items | 16 retained after review (4 per facet) plus the 12-item knowledge test |
+| Other measures | Help-seeking intentions, social desirability, GPA, counseling use by spring |
+| Retest | 120 students re-tested after two weeks |
+
+```{r pilot}
+raices <- read.csv("raices_scale.csv")
+nrow(raices)
+table(raices$language)
+table(raices$school)
+```
+
+::: {.box .worked}
+**Problem.** You plan a 24-item scale and want at least 10 respondents per item, plus at least 150 students in each of two language groups to compare them. What sample size do you need?
+
+1. Per-item rule: $24 \times 10 = 240$.
+2. Group rule: $2 \times 150 = 300$ (only if the groups are balanced).
+3. Take the larger requirement, and add about 15% for missing or careless responses: $300 \times 1.15 = 345$.
+
+**Answer:** Recruit about 350 students, making sure at least 150 in each language group.
+:::
+
+## Ethics of piloting with minors
+
+Mental health questionnaires with adolescents raise specific obligations: parental permission and student **assent** (with real freedom to decline), a plan for students who disclose distress (the Raíces scale measures literacy, not symptoms, partly to reduce this risk), confidentiality limits explained in plain language, and data security. Translating consent forms needs the same care as translating items. These aren't only review-board requirements; they're part of the **consequences** of testing that Messick (1989) included in validity.
+
+::: {.box .worked}
+**Problem.** During the pilot, a student writes in a comment box: "I've been feeling like giving up." What should the protocol already say, and when should it have been written?
+
+1. The protocol should name who reviews open comments, how quickly (e.g., the same day), and who the student is referred to (e.g., the school counselor).
+2. Consent and assent forms should tell families in plain language that safety concerns will be shared with school staff.
+3. All of this must be decided **before** data collection.
+
+**Answer:** A distress protocol is part of the study design, not something to improvise.
+:::
+
+## Summary
+
+- Expert review provides **content** evidence; include **lived-experience experts** for culturally relevant measures.
+- **CVR** $= (n_e - N/2)/(N/2)$; critical values depend on panel size (with 8 experts, .75).
+- **I-CVI** ≥ .78 and **S-CVI/Ave** ≥ .90 are common benchmarks; read the comments, not just the numbers.
+- **Cognitive interviews** reveal comprehension, retrieval, judgment and response-mapping problems that statistics miss.
+- Plan the **pilot** to support item analysis, reliability, factor analysis and validity studies at once.
+- Ethical safeguards for minors are part of the design.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapters 3–4 on survey design and validity basics ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

@@ -1,0 +1,160 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+What makes a multiple-choice question measure knowledge instead of test-wiseness?
+
+Here is an item from Ms. Ortega's first draft:
+
+> Which of the following is NOT never a helpful response to a friend who talks about feeling hopeless? (A) Listen without judging (B) Tell an adult you trust (C) Change the subject quickly so they feel better and stop dwelling on bad thoughts (D) All of the above
+
+A double negative, a longest-option giveaway, and "all of the above." A student could answer correctly by spotting the longest option, or wrongly because of the grammar, regardless of what they know. Each flaw adds **construct-irrelevant variance**: score differences caused by something other than the knowledge you want to measure.
+
+## Anatomy of an item
+
+A multiple-choice item has three parts:
+
+- the **stem**: the problem or question;
+- the **key**: the correct answer;
+- the **distractors**: plausible wrong answers.
+
+A good item is answered correctly by students who know the content and incorrectly by those who don't, **for reasons connected to the content**. Chapter 2.2 checks this with data, by looking at which options high- and low-scoring students pick. Here's a first look at the Raíces knowledge test:
+
+```{r anatomy}
+test <- read.csv("raices_test.csv")
+key  <- read.csv("raices_test_key.csv")
+key$key[key$item == "q01"]                       # the key for item 1
+round(prop.table(table(test$q01)), 2)            # share choosing each option
+```
+
+::: {.box .worked}
+**Problem.** Label the parts of this item: "Your friend says she has felt hopeless for weeks. What is the best first step? (A) Give her space (B) Tell a trusted adult (C) Tell her to stay positive." The answer is B.
+
+1. **Stem**: "Your friend says she has felt hopeless for weeks. What is the best first step?"
+2. **Key**: (B) Tell a trusted adult.
+3. **Distractors**: (A) and (C). Both are things students really say, which makes them plausible.
+
+**Answer:** stem, key B, distractors A and C.
+:::
+
+## Guidelines for selected-response items
+
+Haladyna, Downing and Rodriguez (2002) reviewed textbooks and research to produce a widely used list of item-writing guidelines. The most important:
+
+| Part | Do | Avoid |
+|---|---|---|
+| **Content** | Test one important idea from the blueprint; prefer application to trivia | Trick questions; opinion-based items |
+| **Stem** | Put the central idea in the stem; make it a clear question; keep it short | Negatives (NOT, EXCEPT) unless emphasized; "window dressing" |
+| **Options** | Plausible, similar in length and style, mutually exclusive; vary the key's position | "All of the above," "none of the above," grammatical and length cues |
+| **Distractors** | Based on common errors and misconceptions; three options is usually enough | Humor and obviously wrong options |
+
+Each violation lets something other than knowledge (reading, test-wiseness, guessing strategy) influence the score.
+
+::: {.box .worked}
+**Problem.** Find the main flaw in each draft: (a) "A person with an anxiety disorder is an: (A) worrier (B) individual who feels intense fear (C) panic." (b) "Which is NOT a sign of depression?" (c) "Which helps a friend in crisis? (A) Listening (B) Telling an adult (C) Both A and B (D) None of the above."
+
+1. (a) "an" only fits option (B), which starts with a vowel → **grammatical cue**.
+2. (b) An unemphasized negative that students easily misread → **negative stem**.
+3. (c) "Both A and B" rewards partial knowledge: spotting two right options gives the answer → **"all/both of the above" option**.
+
+**Answer:** grammatical cue; unemphasized negative; "all of the above"-type option.
+:::
+
+## Why three options are often enough
+
+Writing a fourth and fifth plausible distractor is hard. Weak distractors that nobody picks don't make an item harder; they just make it longer. Research generally finds that three good options work as well as four or five (Rodriguez, 2005). What about guessing? A student who knows nothing can expect $1/k$ of items right with $k$ options:
+
+```{r guess}
+k <- c(2, 3, 4, 5)
+data.frame(options = k, chance_per_item = round(1 / k, 2), expected_of_12 = round(12 / k, 1))
+```
+
+```{r guessfig, echo=FALSE, fig.width=7, fig.height=3.4, fig.cap="Scores from pure guessing on a 12-item test. With 3 options, a student who knows nothing usually gets 2 to 6 right; with 4 options, 1 to 5. The gap is real but small, and a weak fourth option shrinks it further."}
+g <- rbind(data.frame(x = 0:12, p = dbinom(0:12, 12, 1/3), k = "3 options"), data.frame(x = 0:12, p = dbinom(0:12, 12, 1/4), k = "4 options"))
+ggplot(g, aes(x, p, fill = k)) + geom_col(position = "dodge") + scale_fill_manual(values = c(blue, orange), name = NULL) +
+  scale_x_continuous(breaks = 0:12) + labs(x = "Number correct by guessing", y = "Probability") + theme(legend.position = "bottom")
+```
+
+::: {.box .worked}
+**Problem.** On a 12-item test with 3 options each, what score does a pure guesser expect? What's the chance they get 8 or more right?
+
+1. Expected: $12 \times 1/3 = 4$.
+2. $P(X \ge 8)$ for a binomial with $n = 12$, $p = 1/3$:
+
+```{r}
+1 - pbinom(7, size = 12, prob = 1/3)
+```
+
+**Answer:** Expect 4 correct; only about a 1.8% chance of 8 or more. Guessing adds noise, but rarely produces a high score.
+:::
+
+## Writing distractors from misconceptions
+
+The best distractors are wrong answers that real students give. Collect them by asking an open-ended version first ("What would you do if a friend said they felt hopeless?") and recording common responses. During the Raíces pilot, many students wrote "give them space" or "tell them to pray about it." Both became distractors for an application item, because they reflect real beliefs the unit addressed. Distractors that come from student thinking also make the item **diagnostic**: teachers learn which misconception a student holds.
+
+::: {.box .example}
+**Revised item.** Your friend says she has felt hopeless for weeks and has stopped eating lunch. What is the best first step?
+(A) Give her space until she feels like talking
+(B) Tell a trusted adult, even if she asks you not to
+(C) Tell her to stay positive and keep busy
+:::
+
+::: {.box .worked}
+**Problem.** 100 students answered the open-ended version. Responses: "tell an adult" 41, "give them space" 27, "tell them to stay positive" 18, "change the subject" 4, other 10. Which two make the best distractors?
+
+1. Exclude the correct answer ("tell an adult").
+2. Rank the wrong answers by how often students gave them: "give them space" (27), "stay positive" (18), "change the subject" (4).
+3. Pick the two most common misconceptions.
+
+**Answer:** "Give them space" and "stay positive." Each was chosen by enough students to attract people who don't know the content; "change the subject" would rarely be picked.
+:::
+
+## Selected versus constructed response
+
+Selected-response items are efficient, objectively scored and sample a lot of content per minute. Constructed-response items (short answers, essays, role plays) can capture reasoning and skills that multiple choice can't, but they need rubrics and trained raters, and their scores depend partly on who rates them. Chapter 3.5 shows how to estimate inter-rater reliability.
+
+| | Selected response | Constructed response |
+|---|---|---|
+| Content coverage per minute | High | Low |
+| Scoring | Objective, fast | Needs rubric and raters |
+| Guessing | Possible | Minimal |
+| Higher-order skills | Possible with scenarios | Natural fit |
+
+::: {.box .worked}
+**Problem.** You have 20 minutes. Multiple-choice items take about 1 minute each; a short written response takes about 5 minutes. How many of each could you give, and what's the trade-off?
+
+1. All multiple choice: $20/1 = 20$ items, covering many blueprint cells.
+2. All constructed response: $20/5 = 4$ items, covering few cells but showing reasoning.
+3. A mix: 10 multiple choice (10 minutes) + 2 short responses (10 minutes).
+
+**Answer:** 20 vs 4 items. Mixing formats balances coverage (reliability) against depth (validity for "apply" skills).
+:::
+
+## Fairness in item writing
+
+Items can be technically correct and still unfair. A scenario about a ski trip, or a therapist covered by private insurance, assumes experiences some students lack. **Sensitivity review**, by people from the communities who will take the test, looks for content that is offensive, stereotyping or unfamiliar in ways irrelevant to the construct. Statistical checks for differential item functioning (Chapter 4.6) come later, but they can't replace judgment at the writing stage, because they only flag items after harm is possible.
+
+::: {.box .worked}
+**Problem.** An item reads: "After a stressful ski weekend, Jordan's therapist (covered by his parents' insurance) suggests journaling. Which coping skill is this?" What would a sensitivity reviewer flag, and how would you fix it?
+
+1. Ski weekends and private insurance are unfamiliar to many students and irrelevant to the skill being tested.
+2. Students who don't know these contexts spend effort decoding the scenario: construct-irrelevant variance.
+3. Fix: "After a stressful week of exams, Jordan's school counselor suggests writing about his feelings each night. Which coping skill is this?"
+
+**Answer:** Keep the skill, replace the unfamiliar context with one every student shares.
+:::
+
+## Summary
+
+- An item has a **stem**, a **key** and **distractors**; each item should test one important idea from the blueprint.
+- Avoid **negatives**, **grammatical and length cues**, overlapping options, and **"all/none of the above."**
+- **Three plausible options** usually work as well as four or five; pure guessing rarely produces high scores.
+- The best distractors come from **real misconceptions** and make items diagnostic.
+- Constructed-response items capture reasoning but need rubrics and raters.
+- **Sensitivity review** at the writing stage prevents construct-irrelevant variance before data are collected.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 6, "Item Analysis for Educational Achievement Tests," opening sections ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

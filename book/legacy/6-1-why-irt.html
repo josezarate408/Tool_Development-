@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Why move beyond classical test theory?</title><link rel="stylesheet" href="../assets/lesson.css"></head>
+<body>
+<script src="../assets/lesson.js"></script>
+<script>
+Lesson({
+id:'6.1', level:5, title:'Why move beyond classical test theory?',
+question:`Classical test theory has served us all book long. What can't it do, and what does item response theory offer instead?`,
+intro:`<p>The district wants to give the Raíces knowledge test again next year, but half the items have been discussed in class and need replacing. Can next year's scores be compared with this year's? In classical test theory (CTT), item difficulty is "the proportion who got it right" <i>in this sample</i>, and reliability and the SEM belong to <i>this test in this population</i>. Swap items or students and the numbers change.</p>
+<p>Item response theory (IRT) models the probability of each response as a function of a person's position on a latent trait (θ) and the item's properties. Its central promise: item parameters that don't depend on which people took the items, and person estimates that don't depend on which items they took, as long as the model fits. That makes it the foundation for item banks, adaptive testing, test linking and modern DIF analysis.</p>`,
+goals:[`Name four limitations of CTT: sample-dependent item statistics, test-dependent person scores, a single SEM for everyone, and no common scale for items and people`,`Explain the core idea of IRT: a model for the probability of a response given θ and item parameters`,`State the assumptions of IRT: unidimensionality, local independence, monotonicity and model fit`,`See sample dependence and parameter invariance in the Raíces knowledge test`],
+predict:{q:`an item's CTT difficulty (p, the proportion correct) will be the same if you give it to a higher-scoring group of students.`, options:[`Yes, difficulty is a property of the item`,`No, p changes with the group`], answer:1,
+ go:`Sort each statement into the framework it describes.`,
+ reveal:`CTT's p is a joint property of the item and the group: the same item has a higher p in a more knowledgeable group. IRT separates the item's difficulty (b) from the group's ability (θ), so b stays the same (up to the scale's origin) across groups if the model fits.`},
+lab:{type:'sort', title:'CTT or IRT?', intro:`Which framework does each statement describe?`, buckets:['Classical test theory','Item response theory','Both'],
+ items:[
+ {t:`Observed score = true score + error.`, b:'Classical test theory', why:`The CTT model (Chapter 3.1).`},
+ {t:`The probability of a correct answer depends on the person's θ and the item's difficulty and discrimination.`, b:'Item response theory', why:`An item response function.`},
+ {t:`Item difficulty is the proportion of the sample answering correctly.`, b:'Classical test theory', why:`p is sample-dependent.`},
+ {t:`Measurement precision varies along the trait: high where items are concentrated, low at the extremes.`, b:'Item response theory', why:`Information and SE(θ) are functions of θ.`},
+ {t:`One standard error of measurement is reported for everyone.`, b:'Classical test theory', why:`SEM = SD√(1 − ρ) is a single average value.`},
+ {t:`Items and people are placed on the same scale.`, b:'Item response theory', why:`b and θ share a metric: an item is "at" the θ where P = .50 (2PL).`},
+ {t:`Scores should be interpreted with attention to validity evidence and the intended use.`, b:'Both', why:`Neither model replaces validity arguments.`},
+ {t:`Requires a large sample to estimate item parameters stably.`, b:'Item response theory', why:`Especially for 2PL/3PL and polytomous models (often several hundred or more).`}]},
+ideaTitle:`From true scores to item response functions`,
+idea:`<p>CTT models the <b>total score</b>. IRT models each <b>item response</b>. For a correct/incorrect item, the two-parameter logistic (2PL) model is</p>
+<div class="math-box">P(X<sub>ij</sub> = 1 | θ<sub>i</sub>) = 1 / (1 + exp[−a<sub>j</sub>(θ<sub>i</sub> − b<sub>j</sub>)])</div>
+<details class="decode"><summary>Decode the formula</summary><dl><div><dt>θ<sub>i</sub></dt><dd>person i's level on the latent trait (usually scaled mean 0, SD 1)</dd></div><div><dt>b<sub>j</sub></dt><dd>item j's difficulty (location): the θ where P = .50</dd></div><div><dt>a<sub>j</sub></dt><dd>item j's discrimination (slope at b)</dd></div><div><dt>P</dt><dd>the probability of a correct (or endorsed) response</dd></div></dl></details>
+<table class="cmp"><tr><th>Limitation of CTT</th><th>What IRT offers</th></tr>
+<tr><td>Item statistics (p, r<sub>pb</sub>) depend on the sample</td><td>Item parameters (a, b) are invariant across groups, up to a linear transformation of the scale, when the model fits</td></tr>
+<tr><td>Person scores depend on which items were given</td><td>θ estimates are on a common scale even when people take different items (adaptive testing, item banks)</td></tr>
+<tr><td>One SEM for everyone</td><td>SE(θ) varies with θ, from the information function</td></tr>
+<tr><td>Items and people on different metrics</td><td>b and θ on the same scale: you can say which items a person "is at"</td></tr></table>
+<p>The promises come with <b>assumptions</b>: <b>unidimensionality</b> (one dominant trait, or a multidimensional model), <b>local independence</b> (given θ, item responses are unrelated), <b>monotonicity</b> (higher θ, higher probability), and the chosen <b>functional form</b>. Invariance is a property of a model that fits, not a guarantee.</p>`,
+terms:[[`Item response theory`,`Models linking the probability of item responses to a latent trait and item parameters.`],[`θ (theta)`,`A person's position on the latent trait.`],[`Item response function`,`The curve of P(response) against θ; also called the item characteristic curve.`],[`Parameter invariance`,`Item parameters don't depend on the group tested (up to scale), if the model fits.`],[`Local independence`,`Item responses are uncorrelated once θ is held constant.`],[`Unidimensionality`,`One latent trait accounts for the item responses.`]],
+book:[
+ {h:`What CTT gave us, and where it stops`, level:'basic', html:`<p>CTT is simple, needs modest samples, and its statistics (p, item–total correlations, α, SEM) are easy to compute and explain. Parts 2 and 3 of this book used it throughout, and it remains the right tool for many classroom and research scales. Its weak spot is that every statistic is tied to a particular set of items given to a particular group. That's fine when everyone takes the same test once. It becomes a problem for item banks, comparing forms, adaptive testing, tailoring precision to a decision point, and examining item functioning across groups.</p>`},
+ {h:`Sort the statements`, level:'basic', html:`<p>Which framework does each describe?</p>`, sim:'main', simTitle:`CTT or IRT?`},
+ {idea:true},
+ {h:`Sample dependence, seen in the Raíces test`, level:'core', html:`<p>Split the 480 students by their Raíces <i>scale</i> score (a variable related to knowledge but not used to score the test) and compute item statistics in each half. q01 is dropped because almost everyone answered it correctly.</p>
+<pre class="r"><code>library(eRm)
+tst &lt;- read.csv("data/raices_test.csv"); key &lt;- read.csv("data/raices_test_key.csv")
+key$key[key$item == "q07"] &lt;- "D"                                  <span class="cm"># corrected key (Chapter 2.2)</span>
+sc &lt;- sapply(key$item, function(i) as.numeric(tst[[i]] == key$key[key$item == i]))
+sc11 &lt;- sc[, -1]                                                  <span class="cm"># drop q01 (98% correct)</span>
+lo &lt;- scale$total &lt; median(scale$total)
+rbind(low = colMeans(sc11[lo, ]), high = colMeans(sc11[!lo, ]))       <span class="cm"># CTT p values</span>
+b_low  &lt;- -RM(sc11[lo, ])$betapar                                    <span class="cm"># Rasch difficulties</span>
+b_high &lt;- -RM(sc11[!lo, ])$betapar
+cor(b_low, b_high)</code></pre>
+<pre class="out">       q02  q03  q04  q05  q06  q07  q08  q09  q10  q11  q12
+low   0.66 0.50 0.44 0.32 0.54 0.38 0.28 0.73 0.21 0.22 0.50
+high  0.87 0.81 0.67 0.60 0.67 0.62 0.49 0.90 0.49 0.35 0.76
+
+Rasch b (low)  -1.07 -0.33 -0.05 0.52 -0.52 0.23 0.74 -1.43 1.18 1.09 -0.36
+Rasch b (high) -1.30 -0.85  0.06 0.38  0.06 0.28 0.93 -1.67 0.95 1.65 -0.48
+cor(b_low, b_high) = 0.947</pre>
+<p>The p values are on average .22 higher in the more knowledgeable half: every item looks "easier." The Rasch difficulties (each set centered at zero) line up closely across groups (r = .95): the model separates how hard the item is from how able the group is. The remaining discrepancies (q06, q03, q11) are partly sampling error and partly misfit; q06 is the item with almost no discrimination, which a Rasch model, assuming equal slopes, handles badly (Chapter 6.2).</p>`},
+ {h:`Raw scores and θ are not the same scale`, level:'core', html:`<p>Under the Rasch model, the raw total is a sufficient statistic for θ: everyone with the same raw score gets the same θ. But the mapping is non-linear. For the Raíces test:</p>
+<pre class="out">raw score:  1     2     3     4     5     6    7    8    9    10   11   12
+theta:   -3.31 -2.08 -1.33 -0.77 -0.29 0.14 0.57 1.01 1.49 2.07 2.93 3.86</pre>
+<p>Going from 6 to 7 correct moves θ by 0.43; going from 10 to 11 moves it by 0.86. Raw-score points near the extremes represent larger differences in the trait, because only a few items are located there. (θ for a perfect score is extrapolated; maximum likelihood can't estimate it.) This is one reason IRT scale scores, not raw scores, are used to measure growth.</p>`},
+ {h:`When is IRT worth it?`, level:'advanced', html:`<p>CTT and IRT often agree closely in practice: item p values correlate highly with b, and item–total correlations with a (Fan, 1998). IRT is worth its costs (larger samples, model checking, specialized software) when you need what only it provides: item banking, adaptive testing, linking forms, precision targeted at a cut, analysis of response categories, or rigorous DIF. For a 15-item scale given once to one cohort, CTT plus factor analysis may be enough.</p>
+<p>IRT and factor analysis are close relatives. A one-factor model for ordinal items estimated with WLSMV (Chapter 4.4) is mathematically equivalent to a normal-ogive 2PL or graded response model; loadings and thresholds convert to a and b. Chapter 6.2 uses exactly this conversion.</p>
+<p>The Rasch tradition differs philosophically: rather than choosing the model that fits the data, it treats the Rasch model as the definition of measurement (specific objectivity) and revises items that don't fit. Both traditions are active; know which one a paper comes from.</p>`},
+ {h:`Is IRT right for your project?`, level:'core', doit:true}
+],
+doit:{title:`CTT or IRT for your measure?`,
+ fields:[
+ {key:'irt_need', label:'What would you need that CTT can\'t provide (item bank, linking, adaptive testing, precision at a cut, DIF)?', rows:3},
+ {key:'irt_feas', label:'Is IRT feasible: sample size, dimensionality, software, expertise?', rows:3}],
+ template:`<b>Need.</b> {{irt_need}}<br><b>Feasibility.</b> {{irt_feas}}`,
+ model:`<b>Need:</b> the knowledge test must be refreshed yearly with new items, and the district wants scores comparable across years; IRT linking through common items provides that. Precision near the mastery cut matters more than elsewhere. <b>Feasibility:</b> 480 students per year supports a Rasch or 2PL calibration of 12–20 items; unidimensionality is plausible (one-factor WLSMV CFA, Chapter 6.2); R packages mirt and eRm are free; a methods consultant will review the first calibration.`},
+summary:[`CTT statistics depend on the sample and the test; IRT separates item and person parameters.`,`The 2PL: P = 1/(1 + exp[−a(θ − b)]); b is location, a is discrimination.`,`IRT puts items and people on one scale and lets precision vary with θ.`,`IRT assumes unidimensionality, local independence, monotonicity and a fitting model.`,`In the Raíces test, p values shift by .22 between groups while Rasch difficulties correlate .95.`],
+practice:[
+ {q:`An item has p = .80 in an honors class and p = .45 in a general class. Under CTT this means`, o:[`Difficulty depends on the group`,`The item is broken`,`The item has DIF`], a:0, w:`p reflects both item and group.`},
+ {q:`Local independence means`, o:[`Given θ, responses to different items are unrelated`,`Items are uncorrelated in the sample`,`Each person answers alone`], a:0, w:`Items correlate in the sample because of θ.`},
+ {q:`In IRT, the standard error of θ is`, o:[`Smallest where items are most informative`,`The same for everyone`,`Equal to the SEM`], a:0, w:`SE(θ) = 1/√I(θ).`},
+ {q:`In a 2PL, an item with b = 1.0 is`, o:[`Most discriminating for people around θ = 1`,`Easy`,`Answered correctly by 100% of people with θ = 1`], a:0, w:`At θ = b, P = .50 (no guessing).`}],
+quiz:[
+ {q:`Which is a promise of IRT that CTT lacks?`, o:[`Person estimates on a common scale across different item sets`,`Simple computation`,`No assumptions`], a:0, w:`The basis of adaptive testing and linking.`},
+ {q:`In the Rasch model, the raw score is`, o:[`A sufficient statistic for θ`,`Irrelevant`,`Equal to θ`], a:0, w:`Same raw score, same θ, but non-linear mapping.`},
+ {q:`A one-factor WLSMV model of 0/1 items is equivalent to`, o:[`A normal-ogive 2PL IRT model`,`A Rasch model with guessing`,`Classical test theory`], a:0, w:`Loadings and thresholds convert to a and b.`},
+ {q:`Parameter invariance holds`, o:[`When the model fits the data`,`Always`,`Only in CTT`], a:0, w:`It's a property of a correct model.`}],
+defend:[
+ {q:`A colleague says IRT is "just a fancier way of getting the same numbers as CTT." Give a fair response.`, a:`For a fixed test given once to one group, the rankings of people and items are usually very similar, so for many purposes the colleague is right and CTT is enough. But IRT does things CTT can't: it puts people who took different items on one scale (adaptive testing, item banks, linking new forms), gives precision that varies along the trait so you can target a cut score, separates item difficulty from group ability for DIF and invariance work, and models response categories. Those advantages depend on adequate samples and model fit, which have to be checked.`}],
+read:`Free companion reading: Bikos's book focuses on CTT and factor analysis; for a free introduction to IRT, see the mirt package documentation and Chalmers (2012), then return to Bikos, <i>ReCentering Psych Stats: Psychometrics</i>, Chapter 6 for item analysis foundations (<a href="https://lhbikos.github.io/ReC_Psychometrics/">open the book</a>).`,
+seminar:{readings:[`de Ayala, R. J. (2022). <i>The theory and practice of item response theory</i> (2nd ed.). Guilford.`,`Embretson, S. E., & Reise, S. P. (2000). <i>Item response theory for psychologists</i>. Erlbaum.`,`Fan, X. (1998). Item response theory and classical test theory: An empirical comparison of their item/person statistics. <i>Educational and Psychological Measurement, 58</i>(3), 357–381.`,`Hambleton, R. K., Swaminathan, H., & Rogers, H. J. (1991). <i>Fundamentals of item response theory</i>. Sage.`,`Takane, Y., & de Leeuw, J. (1987). On the relationship between item response theory and factor analysis of discretized variables. <i>Psychometrika, 52</i>(3), 393–408.`]},
+next:['6.2 Dichotomous IRT: Rasch, 2PL and 3PL','6-2-irt-models.html']
+});
+</script>
+</body></html>
