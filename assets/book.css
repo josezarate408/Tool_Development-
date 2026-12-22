@@ -109,6 +109,7 @@ pre > code.sourceCode > span > a:first-child::before { display: none; }
 
 /* figures */
 figure { margin: 1.5em auto; text-align: center; }
+img { max-width: 100%; height: auto; }
 figure img { max-width: 100%; height: auto; background: #fff; }
 figcaption { font-size: .92em; margin-top: 6px; text-align: center; color: var(--ink); }
 .caption-number { font-style: italic; font-weight: 400; margin-right: 2px; }
