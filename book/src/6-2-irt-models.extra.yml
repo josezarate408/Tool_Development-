@@ -1,0 +1,21 @@
+quiz_from:
+  - "6-2-irt-models: all"
+practice_from:
+  - "6-2-irt-models: all"
+challenges:
+  - title: "Item information"
+    task: "<p>Compute 2PL item information at θ = −1, 0, 1 for an item with a = 1.8 and b = 0.</p>"
+    data: false
+    starter: "a <- 1.8; b <- 0\ntheta <- c(-1, 0, 1)\np <- plogis(a * (theta - b))\ninfo <- a^2 * p * (1 - ___)\nround(info, 3)\n"
+    solution: "a <- 1.8; b <- 0\ntheta <- c(-1, 0, 1)\np <- plogis(a * (theta - b))\ninfo <- a^2 * p * (1 - p)\nround(info, 3)\n"
+    check: "if (!exists(\"info\") || abs(info[2] - 0.81) > 1e-8) \"Information is a^2 * p * (1 - p).\" else TRUE"
+    hint: "Use <code>1 - p</code>."
+    win: "Information peaks at θ = b (0.81) and falls off symmetrically."
+  - title: "Loadings to IRT parameters"
+    task: "<p>A standardized loading is .60 and the threshold is .30. Convert to logistic a and b.</p>"
+    data: false
+    starter: "lam <- 0.60; tau <- 0.30\na <- 1.702 * lam / sqrt(1 - lam^2)\nb <- tau / ___\nround(c(a = a, b = b), 2)\n"
+    solution: "lam <- 0.60; tau <- 0.30\na <- 1.702 * lam / sqrt(1 - lam^2)\nb <- tau / lam\nround(c(a = a, b = b), 2)\n"
+    check: "if (!exists(\"b\") || abs(b - 0.5) > 1e-8) \"b is the threshold divided by the loading.\" else TRUE"
+    hint: "<code>b = tau / lam</code>."
+    win: "a ≈ 1.28, b = 0.50."

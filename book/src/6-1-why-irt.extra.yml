@@ -1,0 +1,21 @@
+quiz_from:
+  - "6-1-why-irt: all"
+practice_from:
+  - "6-1-why-irt: all"
+challenges:
+  - title: "Compute a 2PL probability"
+    task: "<p>For an item with a = 1.2 and b = −0.5, compute P(correct) at θ = −1, 0 and 1.</p>"
+    data: false
+    starter: "a <- 1.2; b <- -0.5\ntheta <- c(-1, 0, 1)\np <- 1 / (1 + exp(-a * (theta - ___)))\nround(p, 2)\n"
+    solution: "a <- 1.2; b <- -0.5\ntheta <- c(-1, 0, 1)\np <- 1 / (1 + exp(-a * (theta - b)))\nround(p, 2)\n"
+    check: "if (!exists(\"p\") || abs(p[2] - plogis(0.6)) > 1e-8) \"Subtract b inside the brackets.\" else TRUE"
+    hint: "The model uses <code>theta - b</code>."
+    win: ".35, .65 and .86."
+  - title: "Sample-dependent p values"
+    task: "<p>Score the knowledge test and compare item difficulties for English- and Spanish-dominant students.</p>"
+    data: [raices_test.csv, raices_test_key.csv]
+    starter: "tst <- read.csv(\"raices_test.csv\"); key <- read.csv(\"raices_test_key.csv\")\nsc <- sapply(key$item, function(i) as.numeric(tst[[i]] == key$key[key$item == i]))\nround(rbind(English = colMeans(sc[tst$language == \"English\", ]), Spanish = ___(sc[tst$language == \"Spanish\", ])), 2)\n"
+    solution: "tst <- read.csv(\"raices_test.csv\"); key <- read.csv(\"raices_test_key.csv\")\nsc <- sapply(key$item, function(i) as.numeric(tst[[i]] == key$key[key$item == i]))\nround(rbind(English = colMeans(sc[tst$language == \"English\", ]), Spanish = colMeans(sc[tst$language == \"Spanish\", ])), 2)\n"
+    check: "TRUE"
+    hint: "Use <code>colMeans()</code> again."
+    win: "CTT difficulties are always tied to the group that took the items."

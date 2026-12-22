@@ -1,0 +1,20 @@
+quiz_from:
+  - "6-3-polytomous: all"
+practice_from:
+  - "6-3-polytomous: all"
+challenges:
+  - title: "Category probabilities in a GRM"
+    task: "<p>For a = 1.2 and thresholds −2, −0.5, 0.8, 2, compute the five category probabilities at θ = 0.5.</p>"
+    data: false
+    starter: "a <- 1.2; b <- c(-2, -0.5, 0.8, 2)\ncum <- c(1, plogis(a * (0.5 - b)), 0)\nprobs <- -___(cum)\nround(probs, 3)\n"
+    solution: "a <- 1.2; b <- c(-2, -0.5, 0.8, 2)\ncum <- c(1, plogis(a * (0.5 - b)), 0)\nprobs <- -diff(cum)\nround(probs, 3)\n"
+    check: "if (!exists(\"probs\") || abs(sum(probs) - 1) > 1e-8 || length(probs) != 5) \"Category probabilities are differences of the cumulative curves: -diff(cum).\" else TRUE"
+    hint: "Use <code>diff()</code> (with a minus sign)."
+    win: "Five probabilities that add to 1."
+  - title: "Response counts per category"
+    task: "<p>Count how many students chose each category (1–5) on each stigma item.</p>"
+    starter: "raices <- read.csv(\"raices_scale.csv\")\nsapply(raices[paste0(\"stig\", 1:4)], function(x) table(factor(x, levels = ___)))\n"
+    solution: "raices <- read.csv(\"raices_scale.csv\")\nsapply(raices[paste0(\"stig\", 1:4)], function(x) table(factor(x, levels = 1:5)))\n"
+    check: "TRUE"
+    hint: "The categories are <code>1:5</code>."
+    win: "Every category has enough responses to estimate thresholds."

@@ -1,0 +1,180 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+Raíces items have five response options. Does each option do its job, and where along the trait does each item measure well?
+
+The Raíces scale uses a five-point agreement format. Classical item analysis treats "Strongly agree" as one more point than "Agree," as if every step were the same size, and summarizes the item with a single correlation. But are students really using all five categories? Does "Neutral" sit between "Disagree" and "Agree" for students, or does it mean "I don't know" or "it depends"? Does help1 measure best for students low in Help knowledge, or high?
+
+**Polytomous** IRT models describe how the probability of choosing each category changes along $\theta$. They tell you whether categories are ordered and distinct, how much information each item provides at each trait level, and they give scoring that uses each item's actual behavior.
+
+```{r prep, message=FALSE}
+suppressMessages({ library(lavaan); library(eRm) })
+h <- raices[paste0("help", 1:4)]
+```
+
+## From one curve to five
+
+For a right/wrong item, one curve tells the whole story. For a five-point item you need five curves, one per category, that always add to 1. Low-$\theta$ students most likely choose "Strongly disagree"; as $\theta$ rises, the most likely category moves up through the scale. A well-functioning item shows each category taking its turn as the most likely response, in order, across the range of $\theta$ where students actually are.
+
+::: {.box .worked}
+**Problem.** At $\theta = 0$, a five-category item gives these probabilities: SD .05, D .20, N .35, A .30, SA .10. Do they make sense, and what's the expected item score?
+
+1. They add to $0.05 + 0.20 + 0.35 + 0.30 + 0.10 = 1.00$ ✓.
+2. The most likely response is "Neutral" (.35).
+3. Expected score $= 1(0.05) + 2(0.20) + 3(0.35) + 4(0.30) + 5(0.10) = 0.05 + 0.40 + 1.05 + 1.20 + 0.50 = 3.20$.
+
+**Answer:** Valid probabilities; an average student is expected to score about 3.2 on this item.
+:::
+
+## Two families of polytomous models
+
+**Graded response model** (GRM; Samejima, 1969). For an item with categories 1…5, define four **cumulative** curves, each a 2PL: the probability of responding in category $k$ **or higher**,
+
+$$P^*_k(\theta) = \frac{1}{1 + \exp[-a(\theta - b_k)]}, \quad k = 2, \dots, 5 \qquad\qquad P(X = k) = P^*_k(\theta) - P^*_{k+1}(\theta)$$
+
+One slope $a$ per item, and $m - 1$ ordered thresholds $b_k$: $b_k$ is the $\theta$ at which a person has a 50% chance of responding in category $k$ or above.
+
+**Partial credit** family (Masters, 1982; Andrich, 1978). Each step compares **adjacent** categories. The **partial credit model** (PCM) is the Rasch-family version (equal slopes, step difficulties per item); the **rating scale model** (RSM) makes step spacing the same for all items; the **generalized partial credit model** (GPCM) adds item slopes. In this family, step parameters can be **disordered**, which signals a category that is never the most likely response.
+
+| Model | Slope | Thresholds | Typical use |
+|---|---|---|---|
+| GRM | per item | per item, cumulative, always ordered | Likert scales in psychology and health (PROMIS) |
+| GPCM | per item | per item, adjacent-category | Partial-credit achievement items; Likert scales |
+| PCM | equal | per item | Rasch measurement |
+| RSM | equal | same spacing for all items | Rasch analysis of scales with a common response format |
+
+::: {.box .worked}
+**Problem.** A GRM item has $a = 1.5$ and thresholds $b_2 = -1.5$, $b_3 = -0.5$, $b_4 = 0.5$, $b_5 = 1.5$. Compute the probability of each category for a student at $\theta = 0$.
+
+1. Cumulative: $P^*_2 = \text{logistic}(1.5 \times 1.5) = 0.905$; $P^*_3 = \text{logistic}(0.75) = 0.679$; $P^*_4 = \text{logistic}(-0.75) = 0.321$; $P^*_5 = \text{logistic}(-2.25) = 0.095$.
+2. Categories: $P(1) = 1 - 0.905 = 0.095$; $P(2) = 0.905 - 0.679 = 0.226$; $P(3) = 0.679 - 0.321 = 0.358$; $P(4) = 0.321 - 0.095 = 0.226$; $P(5) = 0.095$.
+
+```{r}
+cum <- c(1, plogis(1.5 * (0 - c(-1.5, -0.5, 0.5, 1.5))), 0)
+round(-diff(cum), 3)
+```
+
+**Answer:** .095, .226, .358, .226, .095: symmetric around "Neutral" because θ sits right in the middle of the thresholds.
+:::
+
+## GRM for the Raíces Help facet
+
+A one-factor ordinal CFA (WLSMV) is equivalent to a normal-ogive GRM, so the same conversion as Chapter 6.2 gives $a$ and four thresholds per item:
+
+```{r grm}
+fh <- cfa("H =~ help1 + help2 + help3 + help4", data = h, ordered = names(h), std.lv = TRUE)
+ph <- parameterEstimates(fh, standardized = TRUE)
+lam <- ph$std.all[ph$op == "=~"]
+grm <- t(sapply(1:4, function(j) {
+  tj <- ph$est[ph$op == "|" & ph$lhs == names(h)[j]]
+  c(a = 1.702 * lam[j] / sqrt(1 - lam[j]^2), setNames(tj / lam[j], paste0("b", 1:4)))
+}))
+rownames(grm) <- names(h); round(grm, 2)
+```
+
+```{r crc, fig.height=3.6, fig.cap="Category response curves for help1 from the graded response model. Each category is the most likely response somewhere along θ, in order from 'Strongly disagree' (1) to 'Strongly agree' (5): the response scale is working."}
+th <- seq(-4, 4, 0.05)
+catp <- function(a, b, th) { cum <- cbind(1, matrix(sapply(b, function(bk) plogis(a * (th - bk))), nrow = length(th)), 0); cum[, 1:5, drop = FALSE] - cum[, 2:6, drop = FALSE] }
+cp <- catp(grm["help1", "a"], grm["help1", 2:5], th)
+crc <- data.frame(th = rep(th, 5), p = as.vector(cp), cat = factor(rep(1:5, each = length(th))))
+ggplot(crc, aes(th, p, colour = cat)) + geom_line(linewidth = 1.2) + scale_colour_manual(values = c("#b2182b", "#ef8a62", "#999999", "#67a9cf", "#2166ac"), name = "Category") +
+  labs(x = expression(theta ~ "(Help knowledge)"), y = "P(category)")
+```
+
+All four items discriminate well. Thresholds are spread about 1 SD apart, from roughly −2 to +2, so every category is modal somewhere and the items measure across most of the range. help4 ("I know at least one adult outside school I could go to") is the easiest to agree with; help2 is the hardest to endorse strongly. These are pooled estimates; help3's thresholds differ by language group (Chapter 4.6), which a multi-group IRT model would show as threshold DIF.
+
+::: {.box .worked}
+**Problem.** From the table, where along $\theta$ does help4 measure best, compared with help2? Use the thresholds.
+
+1. help4's thresholds run from about `r f(grm["help4", "b1"], 1)` to `r f(grm["help4", "b4"], 1)`; help2's from about `r f(grm["help2", "b1"], 1)` to `r f(grm["help2", "b4"], 1)`.
+2. A GRM item gives most information across the span of its thresholds.
+3. help4's span sits lower (easier to agree with); help2's sits higher.
+
+**Answer:** help4 helps most for students with less help-seeking knowledge; help2 for students with more. Together they cover the range.
+:::
+
+## The partial credit model and disordered steps
+
+The partial credit model (eRm's `PCM()`) estimates step difficulties between adjacent categories. When a step is **easier** than the step before it, the category in between is never the most likely response: a **disordered** threshold.
+
+```{r pcm}
+pcm <- PCM(h - 1)                         # eRm wants categories coded from 0
+thr <- thresholds(pcm)$threshtable[[1]]
+round(thr, 2)
+```
+
+For all four Help items the thresholds increase from left to right: every category does its job.
+
+::: {.box .worked}
+**Problem.** An item's PCM thresholds are −1.2, 0.4, 0.1 and 1.5. Are they ordered? What does that mean for the categories?
+
+1. Step 2 → 3 is at 0.4, but step 3 → 4 is at 0.1, which is **lower**: disordered.
+2. Category 3 ("Neutral") is never the most likely response at any θ: people go from favoring "Disagree" straight to favoring "Agree."
+3. Possible causes: students use "Neutral" to mean "doesn't apply" or "it depends" (Chapter 4.2).
+
+**Answer:** Disordered. Interview students about the middle category; consider relabeling it or collapsing it for analysis.
+:::
+
+## Diagnosing the response scale
+
+Signs that a response format isn't working, and what to do:
+
+- **Crowded thresholds** (GRM $b$'s very close) or **disordered steps** (PCM/RSM): a category isn't distinguished. Common for a middle "Neutral" that people use to mean "doesn't apply." Consider collapsing, relabeling, or removing the midpoint after cognitive interviews.
+- **Sparse categories** (fewer than about 10 responses): thresholds can't be estimated well; collapse for analysis.
+- **Thresholds all on one side** (all $b_k < 0$): the item is easy to endorse and measures only low $\theta$. Fine if that's where decisions are; otherwise add items that measure higher.
+
+```{r catcounts}
+sapply(h, function(x) table(factor(x, levels = 1:5)))
+```
+
+::: {.box .worked}
+**Problem.** An item's response counts are 3, 12, 140, 210, 115 for categories 1–5. What problems do you see?
+
+1. Category 1 has only 3 responses → **sparse**; its threshold can't be estimated well.
+2. Most responses are 3–5: the item is easy to endorse; thresholds will sit mostly below 0.
+3. Fix for analysis: collapse categories 1 and 2. For the next version: consider a harder-to-endorse wording.
+
+**Answer:** Sparse low categories and an easy item; collapse for analysis, revise for measurement.
+:::
+
+## Scoring with IRT
+
+IRT scoring estimates $\theta$ from the **whole response pattern**. **Maximum likelihood** (ML) estimates can't handle all-lowest or all-highest patterns. **Bayesian** estimates (EAP, MAP) use a prior (usually standard normal), always exist, and shrink extreme estimates toward the mean, a little like the estimated true score in Chapter 3.4. EAP estimates come with a posterior SD that serves as a person-specific standard error.
+
+```{r eap}
+eap <- function(resp, pars, q = seq(-4, 4, length.out = 61)) {
+  like <- sapply(q, function(t) prod(sapply(seq_along(resp), function(j) catp(pars[j, 1], pars[j, 2:5], t)[resp[j]])))
+  post <- like * dnorm(q); post <- post / sum(post)
+  m <- sum(q * post); c(theta = m, se = sqrt(sum((q - m)^2 * post)))
+}
+scores <- t(apply(as.matrix(h), 1, eap, pars = grm))
+round(head(cbind(h, sum = rowSums(h), scores), 5), 2)
+cor(rowSums(h), scores[, "theta"])
+```
+
+Students 1 and 3 both have a sum of 15 but slightly different θ estimates, because student 1 gave the higher answer on help1, the item with the steepest slope. For a short scale, IRT scores and sum scores often correlate above .95, so is IRT scoring worth it? It matters when people answer **different** items (missing responses, adaptive tests, short forms), when you want **person-specific SEs**, or when items differ a lot in discrimination. PROMIS measures report IRT-based T scores for these reasons.
+
+::: {.box .worked}
+**Problem.** Two students both have a Help sum of 12. One answered 3, 3, 3, 3; the other 5, 1, 5, 1. Would their EAP θ estimates be identical under a GRM?
+
+1. Under the **Rasch/PCM** family, the sum is sufficient: same sum, same θ.
+2. Under the **GRM**, items have different slopes, so the pattern matters: agreeing strongly with a high-$a$ item counts more.
+3. The inconsistent 5, 1, 5, 1 pattern also has lower likelihood, a person-fit flag.
+
+**Answer:** Not necessarily identical under the GRM; and the second pattern deserves a look for careless responding.
+:::
+
+## Summary
+
+- Polytomous IRT models describe the probability of **each category** along $\theta$.
+- The **GRM** uses cumulative 2PL curves with one slope and ordered thresholds per item.
+- **PCM/RSM/GPCM** model adjacent-category steps; **disordered** steps flag non-functioning categories.
+- Raíces Help items discriminate well, with thresholds spread from about −2 to +2.
+- **IRT scoring** (EAP) uses the whole pattern and gives person-specific SEs.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 7, "Item Analysis for Likert Type Scale Construction" (the CTT counterpart of this chapter) ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).

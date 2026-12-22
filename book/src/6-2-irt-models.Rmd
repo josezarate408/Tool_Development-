@@ -1,0 +1,202 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+What do the item parameters $a$, $b$ and $c$ mean, how do you estimate them, and how do you know the model fits?
+
+The 12-item Raíces knowledge test is multiple choice with four options. A student who knows nothing could still get about a quarter right by guessing. Some items separate knowledgeable from less knowledgeable students sharply; q06 barely separates them at all. And q01 is so easy that almost everyone gets it.
+
+Three dichotomous IRT models describe these features with different numbers of item parameters. The **Rasch/1PL** model gives each item only a difficulty. The **2PL** adds discrimination. The **3PL** adds a lower asymptote for guessing. This chapter shows what each parameter does to the item characteristic curve, estimates the models for the knowledge test, and checks fit.
+
+```{r prep, message=FALSE}
+suppressMessages({ library(lavaan); library(eRm) })
+tst <- read.csv("raices_test.csv"); key <- read.csv("raices_test_key.csv")
+key$key[key$item == "q07"] <- "D"
+sc <- sapply(key$item, function(i) as.numeric(tst[[i]] == key$key[key$item == i]))
+```
+
+## Reading an item characteristic curve
+
+The ICC plots the probability of success (vertical) against $\theta$ (horizontal).
+
+- Its **location** ($b$) tells you who the item is "for": items with $b$ near 0 are most useful for average students; items with $b = 2$ distinguish among the most knowledgeable.
+- Its **steepness** ($a$) tells you how much the item can distinguish people near $b$.
+- Its **floor** ($c$) tells you how much guessing contributes.
+
+Every item analysis statistic in Chapter 2.2 has an IRT counterpart: $p \leftrightarrow b$, $r_{pb} \leftrightarrow a$.
+
+```{r iccs, echo=FALSE, fig.width=9, fig.height=3.2, fig.cap="What each parameter does. Left: changing b slides the curve. Middle: changing a changes the slope. Right: c lifts the floor, so low-θ students still have a chance of answering correctly."}
+th <- seq(-3, 3, 0.02)
+P <- function(a, b, c = 0) c + (1 - c) * plogis(a * (th - b))
+d <- rbind(data.frame(panel = "b: location", th, p = P(1.5, -1), k = "b = −1"), data.frame(panel = "b: location", th, p = P(1.5, 1), k = "b = 1"),
+           data.frame(panel = "a: discrimination", th, p = P(0.6, 0), k = "a = 0.6"), data.frame(panel = "a: discrimination", th, p = P(2.5, 0), k = "a = 2.5"),
+           data.frame(panel = "c: guessing floor", th, p = P(1.5, 0), k = "c = 0"), data.frame(panel = "c: guessing floor", th, p = P(1.5, 0, 0.25), k = "c = .25"))
+d$panel <- factor(d$panel, levels = unique(d$panel))
+ggplot(d, aes(th, p, colour = k)) + geom_line(linewidth = 1.2) + facet_wrap(~panel) + labs(x = expression(theta), y = "P(correct)", colour = NULL) +
+  scale_colour_manual(values = c(blue, orange, blue, orange, blue, orange)) + theme(legend.position = "none") +
+  geom_text(data = data.frame(panel = factor(levels(d$panel), levels = levels(d$panel)), lab = c("blue b = −1, orange b = 1", "blue a = 0.6, orange a = 2.5", "blue c = 0, orange c = .25")), aes(x = 0, y = 1.08, label = lab), inherit.aes = FALSE, size = 3.2)
+```
+
+::: {.box .worked}
+**Problem.** Item A has $b = -1.5$; item B has $b = 1.5$; both have $a = 1$. For a student at $\theta = 0$, which is more likely to be answered correctly, and with what probability?
+
+1. A: $P = 1/(1 + e^{-1 \times (0 - (-1.5))}) = 1/(1 + e^{-1.5}) = 0.82$.
+2. B: $P = 1/(1 + e^{-1 \times (0 - 1.5)}) = 1/(1 + e^{1.5}) = 0.18$.
+
+**Answer:** Item A (.82 vs .18). An average student is well above A's location and well below B's.
+:::
+
+## Three models for right/wrong items
+
+$$\text{3PL:}\qquad P(\theta) = c + \frac{1 - c}{1 + \exp[-a(\theta - b)]}$$
+
+| Model | Item parameters | Key property |
+|---|---|---|
+| **Rasch / 1PL** | $b$ ($a$ common to all items; $c = 0$) | Raw score is sufficient for θ; curves never cross; works with small samples (≈ 100–200) |
+| **2PL** | $a$, $b$ | Items differ in discrimination; weighted scoring; samples ≈ 300–500+ |
+| **3PL** | $a$, $b$, $c$ | Models guessing on multiple-choice items; $c$ is hard to estimate; needs large samples (≈ 1,000+) or priors |
+
+- **$b$** (difficulty/location): the $\theta$ at which $P$ is halfway between $c$ and 1 (exactly .50 when $c = 0$).
+- **$a$** (discrimination): proportional to the slope at $b$; values around 0.5 are low, 1.0 moderate, 1.7+ high (logistic metric).
+- **$c$** (pseudo-guessing): the lower asymptote; for 4-option items often near .20.
+
+**Item information** for the 2PL is $I(\theta) = a^2P(\theta)[1 - P(\theta)]$: highest at $\theta = b$ and proportional to $a^2$. Test information is the sum of item information, and $SE(\theta) = 1/\sqrt{I(\theta)}$.
+
+::: {.box .worked}
+**Problem.** An item has $a = 2$, $b = 0$. Compute its information at $\theta = 0$ and $\theta = 1$. What SE would a 10-item test of such items give at $\theta = 0$?
+
+1. At $\theta = 0$: $P = 0.5$; $I = 2^2 \times 0.5 \times 0.5 = 1.0$.
+2. At $\theta = 1$: $P = 1/(1 + e^{-2}) = 0.88$; $I = 4 \times 0.88 \times 0.12 = 0.42$.
+3. Ten such items at $\theta = 0$: $I = 10 \times 1.0 = 10$; $SE = 1/\sqrt{10} = 0.32$.
+
+**Answer:** Information 1.0 at the item's location, 0.42 one unit away; SE ≈ 0.32 for the 10-item test at θ = 0.
+:::
+
+::: {.box .worked}
+**Problem.** A 3PL item has $a = 1.5$, $b = 0.5$, $c = 0.2$. What's the probability of a correct answer at $\theta = -3$ and at $\theta = 0.5$?
+
+1. $\theta = -3$: logistic part $= 1/(1 + e^{-1.5(-3.5)}) = 1/(1 + e^{5.25}) = 0.005$. $P = 0.2 + 0.8 \times 0.005 = 0.204$.
+2. $\theta = 0.5$: logistic part $= 0.5$. $P = 0.2 + 0.8 \times 0.5 = 0.60$.
+
+**Answer:** .20 even for very low θ (pure guessing), and .60 (not .50) at $b$, because the halfway point is between $c$ and 1.
+:::
+
+## Estimating the models for the Raíces test
+
+**Step 1: dimensionality, and a 2PL through factor analysis.** IRT assumes one trait. A one-factor categorical CFA (WLSMV) is both a check and a normal-ogive 2PL estimate. The conversion: $a = \lambda/\sqrt{1 - \lambda^2}$ (times 1.702 for the logistic metric) and $b = \tau/\lambda$, where $\lambda$ is the standardized loading and $\tau$ the threshold.
+
+```{r twopl}
+m   <- paste("K =~", paste(colnames(sc), collapse = " + "))
+fit <- cfa(m, data = as.data.frame(sc), ordered = colnames(sc), std.lv = TRUE, estimator = "WLSMV")
+round(fitMeasures(fit, c("chisq.scaled", "df", "cfi.scaled", "rmsea.scaled", "srmr")), 3)
+pe  <- parameterEstimates(fit, standardized = TRUE)
+lam <- pe$std.all[pe$op == "=~"]; tau <- pe$est[pe$op == "|"]
+irt2 <- data.frame(item = colnames(sc), loading = lam, a = 1.702 * lam / sqrt(1 - lam^2), b = tau / lam)
+irt2[-1] <- round(irt2[-1], 2); irt2
+```
+
+```{r icc12, fig.height=4, fig.cap="Estimated 2PL item characteristic curves for the 12 knowledge-test items. q01 (far left) is extremely easy; q06 (flat curve) barely discriminates; q03 and q05 rise most steeply."}
+th <- seq(-4, 4, 0.05)
+ic <- do.call(rbind, lapply(1:12, function(j) data.frame(item = irt2$item[j], th, p = plogis(irt2$a[j] * (th - irt2$b[j])))))
+ic$hl <- ifelse(ic$item %in% c("q01", "q06", "q03"), ic$item, "other")
+ggplot(ic, aes(th, p, group = item, colour = hl)) + geom_line(linewidth = 1) + scale_colour_manual(values = c(other = grey, q01 = orange, q06 = green, q03 = blue), name = NULL) +
+  labs(x = expression(theta), y = "P(correct)") + theme(legend.position = "bottom")
+```
+
+One factor fits acceptably by CFI and RMSEA, though the SRMR is high, suggesting some local dependence worth checking. Items range from very easy (q01) to moderately hard (q11). q06 has a tiny $a$: it barely discriminates, as the CTT item analysis found (Chapter 2.2).
+
+::: {.box .worked}
+**Problem.** q03 has a standardized loading of .73 and threshold −.43. Convert to logistic $a$ and $b$.
+
+1. $\sqrt{1 - 0.73^2} = \sqrt{0.467} = 0.683$.
+2. Normal-ogive $a = 0.73/0.683 = 1.07$; logistic $a = 1.702 \times 1.07 = 1.82$.
+3. $b = \tau/\lambda = -0.43/0.73 = -0.59$.
+
+**Answer:** $a \approx 1.8$ (high discrimination), $b \approx -0.6$ (slightly easier than average).
+:::
+
+**Step 2: the Rasch model and item fit** (eRm uses conditional maximum likelihood):
+
+```{r rasch}
+rm1 <- RM(sc)
+pp  <- person.parameter(rm1)
+ifit <- itemfit(pp)
+round(data.frame(b = -rm1$betapar, outfit = ifit$i.outfitMSQ, infit = ifit$i.infitMSQ, row.names = colnames(sc)), 2)
+```
+
+Mean squares near 1.0 indicate fit; a common productive range is 0.7–1.3 for a test like this (Linacre). **q06** has a high outfit: its responses are noisier than the Rasch model expects, which is what a low $a$ means. **q01** has a very low outfit (overfit): almost everyone gets it right, so it contributes almost nothing to measurement.
+
+::: {.box .worked}
+**Problem.** Interpret these fit statistics: item X outfit 1.50, item Y outfit 0.95, item Z outfit 0.30.
+
+1. X (1.50): 50% more unexpected variation than the model predicts → **underfit**; responses are weakly related to θ. Review the item.
+2. Y (0.95): close to 1 → **fits**.
+3. Z (0.30): far less variation than expected → **overfit**, typically a very easy or very hard item; less harmful, but it adds little information.
+
+**Answer:** Revise X; keep Y; consider replacing Z with a better-targeted item.
+:::
+
+The same analysis with **mirt**, the most widely used R package for IRT (shown for reference; not run here):
+
+```r
+library(mirt)
+m2pl <- mirt(sc, 1, itemtype = "2PL")
+coef(m2pl, IRTpars = TRUE, simplify = TRUE)   # a and b on the logistic metric
+m3pl <- mirt(sc, 1, itemtype = "3PL")
+anova(m2pl, m3pl)                             # compare models with AIC, BIC, likelihood ratio
+itemfit(m2pl)                                 # S-X2 item fit
+residuals(m2pl, type = "Q3")                  # local dependence
+```
+
+## What ignoring guessing does
+
+These data were generated **with** guessing (c = .20 for every item). Fitting a 2PL to 3PL data doesn't make guessing go away; it distorts the other parameters. Low-θ students answer correctly more often than a 2PL expects, so items look **easier** ($b$ shifted lower) and **flatter** ($a$ lower). A 3PL would recover them better, but $c$ is notoriously hard to estimate with 480 examinees; in practice people fix $c$ at a plausible value or use a prior. The lesson: parameters mean what the model says they mean only if the model is right.
+
+```{r guessfig, echo=FALSE, fig.height=3.4, fig.cap="A true 3PL item (orange; a = 1.5, b = 1, c = .2) and the 2PL curve that best matches it (blue). To account for low-θ students getting it right by guessing, the 2PL curve shifts left (easier) and flattens (lower a)."}
+th <- seq(-4, 4, 0.05); p3 <- 0.2 + 0.8 * plogis(1.5 * (th - 1))
+w <- dnorm(th); obj <- function(par) sum(w * (p3 - plogis(par[1] * (th - par[2])))^2); est <- optim(c(1, 0), obj)$par
+ggplot() + geom_line(aes(th, p3), colour = orange, linewidth = 1.3) + geom_line(aes(th, plogis(est[1] * (th - est[2]))), colour = blue, linewidth = 1.3, linetype = 2) +
+  labs(x = expression(theta), y = "P(correct)", subtitle = sprintf("best-matching 2PL: a = %.2f, b = %.2f", est[1], est[2]))
+```
+
+::: {.box .worked}
+**Problem.** A 4-option item is answered correctly by 30% of the lowest-scoring students, who mostly know nothing. What does that suggest about $c$, and what happens if you fit a 2PL anyway?
+
+1. Students with very low θ still succeed 30% of the time → the floor is about $c \approx .25$–.30.
+2. A 2PL has no floor, so it bends the curve to pass through those low-θ successes: $b$ drops and $a$ drops.
+
+**Answer:** Evidence of guessing. A 2PL will make the item look easier and less discriminating than it really is.
+:::
+
+## Choosing a model and handling misfit
+
+Two philosophies:
+
+- In the **data-modeling** approach, choose the model that fits best (likelihood-ratio tests for nested models, AIC/BIC, item fit), within sample-size limits.
+- In the **Rasch** approach, the model defines what good measurement requires; misfitting items are revised or dropped. The Rasch model's simplicity (raw score sufficiency, stable estimation in small samples) is a real advantage for small classroom and clinical scales.
+
+Model checks to run: **dimensionality** (one-factor fit, parallel analysis); **local dependence** (Yen's Q3 residual correlations); **item fit** (S-X², infit/outfit); and **person fit** (examinees whose response patterns are unlikely, such as easy items wrong and hard items right, which can signal careless responding).
+
+::: {.box .worked}
+**Problem.** Based on this chapter, write the revision plan for the knowledge test.
+
+1. **q06**: low $a$ and Rasch underfit → rewrite (Chapter 2.2 also found two defensible options).
+2. **q01**: so easy that its information sits far below where students are → replace with a less easy item on the same blueprint cell.
+3. **Local dependence**: the high SRMR hints at it → compute Q3 residuals; items sharing a scenario are the usual suspects.
+
+**Answer:** Rewrite q06, retarget q01, check local dependence, then re-pilot.
+:::
+
+## Summary
+
+- $b$ locates the item on $\theta$; $a$ governs slope and information; $c$ is the guessing floor.
+- **Rasch/1PL**: equal slopes, raw score sufficiency, small samples; **2PL** adds discrimination; **3PL** adds guessing.
+- Item information is $a^2P(1 - P)$ for the 2PL; $SE(\theta) = 1/\sqrt{I(\theta)}$.
+- A one-factor WLSMV model gives normal-ogive 2PL parameters: $a = \lambda/\sqrt{1 - \lambda^2}$, $b = \tau/\lambda$.
+- Check **dimensionality, local independence, item fit and person fit**; misfitting items get revised.
+- Companion reading: Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 6, "Item Analysis for Educational Achievement Tests" (CTT counterparts of $a$ and $b$) ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)). For IRT in R, see Chalmers (2012).

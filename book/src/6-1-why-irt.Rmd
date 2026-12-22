@@ -1,0 +1,170 @@
+```{r setup, include=FALSE}
+library(ggplot2)
+suppressMessages(library(psych))
+theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
+blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
+raices <- read.csv("raices_scale.csv")
+f <- function(x, k = 2) formatC(x, format = "f", digits = k)
+```
+
+Classical test theory has served us all book long. What can't it do, and what does **item response theory** (IRT) offer instead?
+
+The district wants to give the Raíces knowledge test again next year, but half the items have been discussed in class and need replacing. Can next year's scores be compared with this year's? In classical test theory (CTT), item difficulty is "the proportion who got it right" **in this sample**, and reliability and the SEM belong to **this test in this population**. Swap items or students and the numbers change.
+
+IRT models the probability of each response as a function of a person's position on a latent trait ($\theta$, "theta") and the item's properties. Its central promise: item parameters that don't depend on which people took the items, and person estimates that don't depend on which items they took, as long as the model fits. That makes it the foundation for item banks, adaptive testing, test linking and modern DIF analysis.
+
+```{r prep, message=FALSE}
+suppressMessages(library(eRm))
+tst <- read.csv("raices_test.csv"); key <- read.csv("raices_test_key.csv")
+key$key[key$item == "q07"] <- "D"                                 # corrected key (Chapter 2.2)
+sc <- sapply(key$item, function(i) as.numeric(tst[[i]] == key$key[key$item == i]))
+sc11 <- sc[, -1]                                                 # drop q01 (98% correct)
+```
+
+## What CTT gave us, and where it stops
+
+CTT is simple, needs modest samples, and its statistics (*p*, item–total correlations, α, SEM) are easy to compute and explain. It remains the right tool for many classroom and research scales. Its weak spot: every statistic is tied to a **particular set of items** given to a **particular group**. That's fine when everyone takes the same test once. It becomes a problem for item banks, comparing forms, adaptive testing, tailoring precision to a decision point, and examining item functioning across groups.
+
+::: {.box .worked}
+**Problem.** CTT or IRT? (a) "An item's difficulty is the proportion of this sample that answered correctly." (b) "Two students who took different items can be compared on the same scale." (c) "There is one standard error of measurement for everyone." (d) "Precision depends on where the student is on the trait."
+
+1. (a) Sample-dependent difficulty → **CTT**.
+2. (b) Common scale across item sets → **IRT**.
+3. (c) One SEM → **CTT**.
+4. (d) Precision varies with θ → **IRT**.
+
+**Answer:** CTT, IRT, CTT, IRT.
+:::
+
+## From true scores to item response functions
+
+CTT models the **total score**. IRT models each **item response**. For a right/wrong item, the **two-parameter logistic (2PL)** model is
+
+$$P(X_{ij} = 1 \mid \theta_i) = \frac{1}{1 + \exp[-a_j(\theta_i - b_j)]}$$
+
+::: {.box .formula}
+- $\theta_i$: person $i$'s level on the latent trait (usually scaled with mean 0, SD 1).
+- $b_j$: item $j$'s **difficulty** (location): the $\theta$ where $P = .50$.
+- $a_j$: item $j$'s **discrimination**: how steeply the curve rises at $b$.
+- $P$: the probability of a correct (or endorsed) response.
+:::
+
+```{r iccfig, echo=FALSE, fig.height=3.6, fig.cap="Item characteristic curves for three items. The orange item is harder (b = 1); the green item discriminates less (a = 0.6), so its curve is flatter. Each curve passes P = .50 at its b."}
+th <- seq(-3, 3, 0.02)
+ic <- rbind(data.frame(th, p = plogis(1.5 * (th - 0)), item = "a = 1.5, b = 0"), data.frame(th, p = plogis(1.5 * (th - 1)), item = "a = 1.5, b = 1"), data.frame(th, p = plogis(0.6 * (th - 0)), item = "a = 0.6, b = 0"))
+ggplot(ic, aes(th, p, colour = item)) + geom_hline(yintercept = 0.5, linetype = 3, colour = grey) + geom_line(linewidth = 1.3) +
+  scale_colour_manual(values = c(green, blue, orange), name = NULL) + labs(x = expression(theta), y = "P(correct)") + theme(legend.position = "bottom")
+```
+
+| Limitation of CTT | What IRT offers |
+|---|---|
+| Item statistics (*p*, $r_{pb}$) depend on the sample | Item parameters ($a$, $b$) are invariant across groups (up to a linear rescaling) when the model fits |
+| Person scores depend on which items were given | $\theta$ estimates share a scale even when people take different items |
+| One SEM for everyone | SE($\theta$) varies with $\theta$, from the information function |
+| Items and people on different metrics | $b$ and $\theta$ on the same scale: you can say which items a person "is at" |
+
+The promises come with **assumptions**: **unidimensionality** (one dominant trait), **local independence** (given $\theta$, item responses are unrelated), **monotonicity** (higher $\theta$, higher probability), and the chosen **functional form**. Invariance is a property of a model that fits, not a guarantee.
+
+::: {.box .worked}
+**Problem.** An item has $a = 1.5$ and $b = 0.5$. What's the probability of a correct answer for students at $\theta = 0.5$, $\theta = 1.5$ and $\theta = -0.5$?
+
+1. $\theta = 0.5$: $a(\theta - b) = 0$; $P = 1/(1 + e^0) = 0.50$.
+2. $\theta = 1.5$: $1.5 \times 1 = 1.5$; $P = 1/(1 + e^{-1.5}) = 0.82$.
+3. $\theta = -0.5$: $1.5 \times (-1) = -1.5$; $P = 1/(1 + e^{1.5}) = 0.18$.
+
+```{r}
+round(plogis(1.5 * (c(0.5, 1.5, -0.5) - 0.5)), 2)
+```
+
+**Answer:** .50, .82 and .18. One SD above the item's location, the chance of success jumps by 32 points.
+:::
+
+## Sample dependence, seen in the Raíces test
+
+Split the 480 students by their Raíces **scale** score (related to knowledge, but not used to score the test) and compute item statistics in each half:
+
+```{r sampledep}
+stig <- paste0("stig", 1:4); raices[stig] <- 6 - raices[stig]
+items <- c(paste0("rec", 1:3), paste0("help", 1:4), stig, paste0("cult", 1:4))
+lo <- rowSums(raices[items]) < median(rowSums(raices[items]))
+round(rbind(low = colMeans(sc11[lo, ]), high = colMeans(sc11[!lo, ])), 2)     # CTT p values
+b_low  <- -RM(sc11[lo, ])$betapar                                           # Rasch difficulties
+b_high <- -RM(sc11[!lo, ])$betapar
+round(rbind(low = b_low, high = b_high), 2)
+cor(b_low, b_high)
+```
+
+```{r sdfig, fig.width=8.5, fig.height=3.6, fig.cap="Left: CTT difficulty (p) in the two halves; every item looks easier in the high group (points above the diagonal). Right: Rasch difficulties in the two halves line up along the diagonal: the model separates item difficulty from group ability."}
+pp <- data.frame(low = colMeans(sc11[lo, ]), high = colMeans(sc11[!lo, ]))
+bb <- data.frame(low = b_low, high = b_high)
+p1 <- ggplot(pp, aes(low, high)) + geom_abline(linetype = 2, colour = grey) + geom_point(colour = orange, size = 3) + coord_equal(xlim = c(0, 1), ylim = c(0, 1)) + labs(x = "p, low half", y = "p, high half", title = "CTT p")
+p2 <- ggplot(bb, aes(low, high)) + geom_abline(linetype = 2, colour = grey) + geom_point(colour = blue, size = 3) + coord_equal(xlim = c(-2, 2), ylim = c(-2, 2)) + labs(x = "b, low half", y = "b, high half", title = "Rasch b")
+patchwork::wrap_plots(p1, p2)
+```
+
+The *p* values are on average `r f(mean(colMeans(sc11[!lo, ]) - colMeans(sc11[lo, ])))` higher in the more knowledgeable half: every item looks "easier." The Rasch difficulties (each set centered at zero) line up closely across groups ($r$ = `r f(cor(b_low, b_high))`).
+
+::: {.box .worked}
+**Problem.** An item's *p* is .40 in a low-ability class and .75 in a high-ability class. A Rasch analysis gives $b = 0.3$ in both (after centering). What does each number tell you?
+
+1. The *p* values describe "how many in **this** group got it right," which mixes item difficulty with group ability.
+2. $b = 0.3$ describes the item itself: students at $\theta = 0.3$ have a 50% chance, whatever class they're in.
+
+**Answer:** *p* is a property of item + sample; $b$ (if the model fits) is a property of the item.
+:::
+
+## Raw scores and θ are not the same scale
+
+Under the Rasch model, the raw total is a **sufficient statistic** for $\theta$: everyone with the same raw score gets the same $\theta$. But the mapping is non-linear:
+
+```{r rawtheta}
+rm11 <- RM(sc11)
+pp11 <- person.parameter(rm11)
+map <- unique(data.frame(raw = rowSums(sc11), theta = round(pp11$theta.table[, 1], 2)))
+map <- map[order(map$raw), ]
+setNames(map$theta, map$raw)       # theta for each raw score (0 and 11 are extrapolated)
+```
+
+```{r rtfig, fig.height=3.4, fig.cap="Raw score against Rasch θ for the 11-item test. The curve is steeper at the ends: one raw-score point near the top or bottom represents a bigger change in the trait than one point in the middle."}
+ggplot(map, aes(raw, theta)) + geom_line(colour = blue, linewidth = 1.2) + geom_point(size = 3, colour = orange) + scale_x_continuous(breaks = 0:11) + labs(x = "Raw score (of 11)", y = expression(theta))
+```
+
+::: {.box .worked}
+**Problem.** Using the table above, how much does $\theta$ change from 5 to 6 correct, and from 9 to 10 correct? Why do they differ?
+
+1. Read the two differences from the table (middle step ≈ `r f(diff(map$theta[map$raw %in% 5:6]))`; upper step ≈ `r f(diff(map$theta[map$raw %in% 9:10]))`).
+2. Few items are located at the high end, so each extra correct answer there means a bigger jump in the trait.
+
+**Answer:** The upper step is larger. Equal raw-score gains don't mean equal trait gains, which is why IRT scale scores are preferred for measuring growth. (θ for a score of 0 or a perfect score is extrapolated; maximum likelihood can't estimate it.)
+:::
+
+## When is IRT worth it?
+
+CTT and IRT often agree closely in practice: item *p* values correlate highly with $b$, and item–total correlations with $a$ (Fan, 1998). IRT is worth its costs (larger samples, model checking, specialized software) when you need what only it provides: item banking, adaptive testing, linking forms, precision targeted at a cut, analysis of response categories, or rigorous DIF. For a 15-item scale given once to one cohort, CTT plus factor analysis may be enough.
+
+IRT and factor analysis are close relatives. A one-factor model for ordinal items (Chapter 4.4) is mathematically equivalent to a normal-ogive 2PL or graded response model; loadings and thresholds convert to $a$ and $b$. The Rasch tradition differs philosophically: rather than choosing the model that fits the data, it treats the Rasch model as the definition of measurement and revises items that don't fit.
+
+```{r ctt_irt_agree}
+p_all <- colMeans(sc11)
+b_all <- -rm11$betapar
+cor(p_all, b_all)
+```
+
+::: {.box .worked}
+**Problem.** The correlation between CTT *p* and Rasch $b$ across the 11 items is `r f(cor(p_all, b_all))`. Why negative, and why so strong?
+
+1. High *p* = easy item = **low** $b$, so the relationship is negative.
+2. Within one sample, both rank items by difficulty in almost the same order; IRT's advantage shows up **across** samples and forms.
+
+**Answer:** Nearly perfect negative agreement within a sample; the difference between the frameworks matters when items or groups change.
+:::
+
+## Summary
+
+- CTT statistics depend on the sample and the test; IRT separates **item** and **person** parameters.
+- The **2PL**: $P = 1/(1 + \exp[-a(\theta - b)])$; $b$ is location, $a$ is discrimination.
+- IRT puts items and people on **one scale** and lets precision vary with $\theta$.
+- IRT assumes **unidimensionality, local independence, monotonicity** and a fitting model.
+- In the Raíces test, CTT *p* values shift between groups while Rasch difficulties line up closely.
+- Raw scores and $\theta$ are related non-linearly.
+- Companion reading: Bikos's book focuses on CTT and factor analysis; for a free introduction to IRT, see the mirt package documentation and Chalmers (2012), then return to Bikos, *ReCentering Psych Stats: Psychometrics*, Chapter 6 for item analysis foundations ([open the book](https://lhbikos.github.io/ReC_Psychometrics/)).
