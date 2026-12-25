@@ -24,6 +24,64 @@
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>tst <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;raices_test.csv&quot;</span>); key <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;raices_test_key.csv&quot;</span>)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>key<span class="sc">$</span>key[key<span class="sc">$</span>item <span class="sc">==</span> <span class="st">&quot;q07&quot;</span>] <span class="ot">&lt;-</span> <span class="st">&quot;D&quot;</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>sc <span class="ot">&lt;-</span> <span class="fu">sapply</span>(key<span class="sc">$</span>item, <span class="cf">function</span>(i) <span class="fu">as.numeric</span>(tst[[i]] <span class="sc">==</span> key<span class="sc">$</span>key[key<span class="sc">$</span>item <span class="sc">==</span> i]))</span></code></pre></div>
+<!-- pictures:start -->
+<h2 id="the-chapter-in-pictures">The chapter in pictures<a class="hlink" href="#the-chapter-in-pictures" aria-label="Link to this section">#</a></h2>
+<div class="qnote">
+<p><strong>The whole chapter in one breath:</strong> an item characteristic curve shows how the chance of a correct answer rises with θ. Its location is the difficulty (b), its steepness the discrimination (a), and its floor the guessing level (c).</p>
+</div>
+<div class="qpage">
+<div class="qstep">
+<p>The anatomy of an item curve. Think of a light dimmer: <strong>b</strong> is where the light is half on, <strong>a</strong> is how fast it brightens as you turn the knob, and <strong>c</strong> is a night-light that never goes fully dark (lucky guessing on multiple choice).</p>
+<p><img loading="lazy" src="../figures/ch6-2-irt-models-pic1-1.png" /></p>
+</div>
+<div class="qformula">
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.1088em;vertical-align:-0.7873em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.296em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.814em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mathnormal mtight">a</span><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.02778em;">θ</span><span class="mbin mtight">−</span><span class="mord mathnormal mtight">b</span><span class="mclose mtight">)</span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.7873em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></p>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>In the picture</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span></span></span></span></td>
+<td>the student’s level on the trait</td>
+<td>horizontal axis</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></td>
+<td>difficulty: location of the curve</td>
+<td>0.5</td>
+</tr>
+<tr class="odd">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span></td>
+<td>discrimination: steepness at b</td>
+<td>1.5</td>
+</tr>
+<tr class="even">
+<td><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span></td>
+<td>pseudo-guessing: the floor</td>
+<td>.20</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="qstep">
+<p>Each item is most useful near its own b, like a flashlight that lights up one stretch of path brightly. The <strong>information</strong> curve shows where. Steeper items (bigger a) shine brighter; guessing dims them.</p>
+<p><img loading="lazy" src="../figures/ch6-2-irt-models-pic2-1.png" /></p>
+</div>
+</div>
+<details class="check">
+<summary>
+A 3PL item has c = .25 and b = 1. What’s P(correct) for a student at θ = 1?
+</summary>
+<div>
+.25 + (1 − .25) ÷ 2 = .625.
+</div>
+</details>
+<!-- pictures:end -->
 <h2 id="reading-an-item-characteristic-curve"><span class="secno">6.2.1</span> Reading an item characteristic curve<a class="hlink" href="#reading-an-item-characteristic-curve" aria-label="Link to this section">#</a></h2>
 <p>The ICC plots the probability of success (vertical) against <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span></span></span></span> (horizontal).</p>
 <ul>
@@ -297,7 +355,7 @@ M834 80h400000v40h-400000z'/></svg></span></span></span><span class="vlist-s">�
 </ul>
 <h2 id="quiz">Test yourself<a class="hlink" href="#quiz" aria-label="Link to this section">#</a></h2><div class="quiz" id="quizbox"></div><script type="application/json" id="quiz-data">[{"q": "In the 2PL, P = .50 at", "o": ["\u03b8 = b", "\u03b8 = 0", "\u03b8 = a"], "a": 0, "w": "b is the location."}, {"q": "The Rasch model assumes", "o": ["Equal discrimination for all items", "Guessing on every item", "Two traits"], "a": 0, "w": "Only difficulty varies."}, {"q": "Yen's Q3 is used to check", "o": ["Local independence", "Reliability", "Guessing"], "a": 0, "w": "Residual correlations after \u03b8."}, {"q": "Fitting a 2PL to data with substantial guessing tends to", "o": ["Underestimate difficulty and discrimination", "Overestimate discrimination", "Have no effect"], "a": 0, "w": "Lucky correct answers make items look easier and flatter."}, {"q": "Item A: a = 2.0, b = 0. Item B: a = 0.5, b = 0. At \u03b8 = 0, which gives more information?", "o": ["Item A, 16 times as much", "Item B", "They're equal"], "a": 0, "w": "Information \u221d a\u00b2: (2.0/0.5)\u00b2 = 16."}, {"q": "A 3PL item has c = .25, b = 1. For \u03b8 = 1, P =", "o": [".625", ".50", ".25"], "a": 0, "w": "c + (1 \u2212 c)/2 = .25 + .375."}, {"q": "Rasch outfit = 1.8 for an item. It is", "o": ["Noisier than expected (underfit)", "Too predictable (overfit)", "Perfect"], "a": 0, "w": "Values well above 1 indicate unexpected responses."}, {"q": "Standardized loading .60 on the probit metric gives logistic a \u2248", "o": ["1.28", "0.75", "0.60"], "a": 0, "w": ".60/\u221a(1 \u2212 .36) = .75; \u00d7 1.702 \u2248 1.28."}]</script><h2 id="code-it">Code it yourself<a class="hlink" href="#code-it" aria-label="Link to this section">#</a></h2><p>Now write some R. Fill in every <code>___</code>, tap <b>Run and check</b>, and read what R prints. R runs right here in your browser (the first run takes 10 to 30 seconds to start). Stuck? Take a hint or look at a solution, then try the next one on your own.</p><div id="challenges"></div><script type="application/json" id="ch-data">[{"title": "Item information", "task": "<p>Compute 2PL item information at \u03b8 = \u22121, 0, 1 for an item with a = 1.8 and b = 0.<\/p>", "data": false, "starter": "a <- 1.8; b <- 0\ntheta <- c(-1, 0, 1)\np <- plogis(a * (theta - b))\ninfo <- a^2 * p * (1 - ___)\nround(info, 3)\n", "solution": "a <- 1.8; b <- 0\ntheta <- c(-1, 0, 1)\np <- plogis(a * (theta - b))\ninfo <- a^2 * p * (1 - p)\nround(info, 3)\n", "check": "if (!exists(\"info\") || abs(info[2] - 0.81) > 1e-8) \"Information is a^2 * p * (1 - p).\" else TRUE", "hint": "Use <code>1 - p<\/code>.", "win": "Information peaks at \u03b8 = b (0.81) and falls off symmetrically."}, {"title": "Loadings to IRT parameters", "task": "<p>A standardized loading is .60 and the threshold is .30. Convert to logistic a and b.<\/p>", "data": false, "starter": "lam <- 0.60; tau <- 0.30\na <- 1.702 * lam / sqrt(1 - lam^2)\nb <- tau / ___\nround(c(a = a, b = b), 2)\n", "solution": "lam <- 0.60; tau <- 0.30\na <- 1.702 * lam / sqrt(1 - lam^2)\nb <- tau / lam\nround(c(a = a, b = b), 2)\n", "check": "if (!exists(\"b\") || abs(b - 0.5) > 1e-8) \"b is the threshold divided by the loading.\" else TRUE", "hint": "<code>b = tau / lam<\/code>.", "win": "a \u2248 1.28, b = 0.50."}]</script></article><nav class="prev-next-area"><a class="left-prev" href="../chapters/6-1-why-irt.html"><span class="chev">‹</span><span><small>previous</small>6.1. Why move beyond classical test theory?</span></a><a class="right-next" href="../chapters/6-3-polytomous.html"><span><small>next</small>6.3. Polytomous IRT for rating scales</span><span class="chev">›</span></a></nav>
 <footer class="bd-footer">By JZ<br>© Copyright 2026.</footer></main>
-<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#reading-an-item-characteristic-curve">6.2.1 Reading an item characteristic curve</a></li><li><a href="#three-models-for-rightwrong-items">6.2.2 Three models for right/wrong items</a></li><li><a href="#estimating-the-models-for-the-raíces-test">6.2.3 Estimating the models for the Raíces test</a></li><li><a href="#what-ignoring-guessing-does">6.2.4 What ignoring guessing does</a></li><li><a href="#choosing-a-model-and-handling-misfit">6.2.5 Choosing a model and handling misfit</a></li><li><a href="#summary">6.2.6 Summary</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
+<aside id="pagetoc" class="bd-sidebar-secondary" aria-label="On this page"><p class="pt-h"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M40 48C26.7 48 16 58.7 16 72v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24V72c0-13.3-10.7-24-24-24H40zm152 16c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zm0 160c-17.7 0-32 14.3-32 32s14.3 32 32 32h288c17.7 0 32-14.3 32-32s-14.3-32-32-32H192zM16 232v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40c-13.3 0-24 10.7-24 24zm24 136c-13.3 0-24 10.7-24 24v48c0 13.3 10.7 24 24 24h48c13.3 0 24-10.7 24-24v-48c0-13.3-10.7-24-24-24H40z"/></svg> Contents</p><ul><li><a href="#the-chapter-in-pictures">The chapter in pictures</a></li><li><a href="#reading-an-item-characteristic-curve">6.2.1 Reading an item characteristic curve</a></li><li><a href="#three-models-for-rightwrong-items">6.2.2 Three models for right/wrong items</a></li><li><a href="#estimating-the-models-for-the-raíces-test">6.2.3 Estimating the models for the Raíces test</a></li><li><a href="#what-ignoring-guessing-does">6.2.4 What ignoring guessing does</a></li><li><a href="#choosing-a-model-and-handling-misfit">6.2.5 Choosing a model and handling misfit</a></li><li><a href="#summary">6.2.6 Summary</a></li><li><a href="#quiz">Test yourself</a></li><li><a href="#code-it">Code it yourself</a></li></ul></aside>
 </div></div></div>
 <div id="scrim" hidden></div>
 <div id="searchpanel" role="dialog" aria-label="Search" hidden><div class="sp-box"><span class="si"><svg viewBox="0 0 512 512" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M416 208c0 45.9-14.9 88.3-40 122.7l126.6 126.7c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0s208 93.1 208 208zM208 352a144 144 0 1 0 0-288 144 144 0 1 0 0 288z"/></svg></span><input id="sq" type="search" placeholder="Search this book..." autocomplete="off"><button class="hb" id="spclose" aria-label="Close search">✕</button></div><div id="sres"></div></div>

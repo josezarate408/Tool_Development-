@@ -195,3 +195,58 @@ details.recall > div { margin-top: 8px; color: var(--ink); }
 #sres p { padding: 12px 14px; margin: 0; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 @media print { .bd-sidebar-primary, .bd-header-article, .bd-sidebar-secondary, .prev-next-area, #challenges, .copy { display: none !important; } .bd-article { padding: 0; } body { font-size: 12pt; } }
+
+/* Illustrated pages (picture-style explanations) */
+@font-face { font-family: 'Comic Neue'; src: url(fonts/comic-neue-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Comic Neue'; src: url(fonts/comic-neue-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+.qpage { counter-reset: qs; margin: 1em 0 1.4em; padding: .3rem .9rem .6rem; background: #fffdf3; border: 2px solid #efe2ad; border-radius: 16px; box-shadow: 0 .2rem .6rem rgba(0,0,0,.05); }
+.qstep { position: relative; counter-increment: qs; padding: .9rem 0 .4rem 3.1rem; min-height: 2.6rem; }
+.qstep + .qstep, .qnote + .qstep, .qstep + .qnote { border-top: 2px dashed #eadfb6; }
+.qstep::before { content: counter(qs); position: absolute; left: 0; top: .85rem; width: 2.3rem; height: 2.3rem; border: 3px solid #323232; border-radius: 50%; background: #fff; font: 700 1.3rem/2.15rem 'Comic Neue', sans-serif; text-align: center; color: #323232; }
+.qstep > p:first-child { margin-top: 0; }
+.qstep figure, .qstep .qfig { margin: .6rem 0 .2rem -3.1rem; width: calc(100% + 3.1rem); max-width: none; }
+.qstep figure img { width: 100%; border-radius: 10px; }
+.qstep figcaption { display: none; }
+.qstep table { font-size: .95em; }
+.qnote { margin: .9rem 0 .3rem; padding: .6rem .9rem; border: 3px solid #22a046; border-radius: 12px; background: #f3fbf4; transform: rotate(-.4deg); }
+.qnote > p:first-child { margin-top: 0; } .qnote > p:last-child { margin-bottom: 0; }
+body > main > .qnote, .content > .qnote { transform: none; }
+.k-yes { color: #e07b00; font-weight: 700; } .k-no { color: #7a8794; font-weight: 700; } .k-chance { color: #1f9d55; font-weight: 700; } .k-odds { color: #2f86b8; font-weight: 700; } .k-log { color: #8a4fd3; font-weight: 700; }
+[data-theme="dark"] .qpage { background: #1f1d16; border-color: #4a4329; }
+[data-theme="dark"] .qstep + .qstep, [data-theme="dark"] .qnote + .qstep, [data-theme="dark"] .qstep + .qnote { border-top-color: #4a4329; }
+[data-theme="dark"] .qstep::before { background: #121212; color: #ced6dd; border-color: #ced6dd; }
+[data-theme="dark"] .qnote { background: #15241a; }
+[data-theme="dark"] .qfig { background: #fffdf3; border-radius: 10px; }
+/* Formula and read-the-output cards inside illustrated pages */
+.qformula, .qread { position: relative; margin: 1rem 0 .4rem; padding: .3rem .9rem .5rem; border-radius: 12px; }
+.qformula { border: 2.5px solid #8a4fd3; background: #faf6ff; }
+.qread { border: 2.5px solid #2f86b8; background: #f2f8fc; }
+.qformula::before, .qread::before { display: block; margin: 0 -.9rem .5rem; padding: .35rem .9rem; font: 700 .92em 'Comic Neue', sans-serif; border-radius: 9px 9px 0 0; }
+.qformula::before { content: "∑  The formula, letter by letter"; color: #6b35b5; background: rgba(138,79,211,.12); }
+.qread::before { content: "🔎  Read the output: plain English, then APA 7"; color: #1f6a96; background: rgba(47,134,184,.12); }
+.qformula .katex-display { margin: .4rem 0 .6rem; }
+.qformula table, .qread table { font-size: .93em; margin: .4rem 0; }
+.qread blockquote { margin: .6rem 0 .3rem; padding: .5rem .8rem; border-left: 4px solid #e07b00; background: #fff; border-radius: 0 8px 8px 0; font-style: normal; }
+.qread blockquote p { margin: 0; }
+.qread .rsays { font-family: ui-monospace, Menlo, monospace; font-size: .85em; background: #fff; border: 1px solid #cfe2ee; border-radius: 6px; padding: .4rem .6rem; display: block; white-space: pre-wrap; }
+[data-theme="dark"] .qformula { background: #1d1726; border-color: #9b6be0; }
+[data-theme="dark"] .qread { background: #13202a; }
+[data-theme="dark"] .qread blockquote, [data-theme="dark"] .qread .rsays { background: #121212; border-color: #48566b; }
+/* Stack card tables into readable rows */
+.qformula table, .qread table { width: 100%; border-collapse: collapse; }
+.qformula thead, .qread thead { display: none; }
+.qformula tr, .qread tr { display: block; padding: .45rem 0; border-bottom: 1px dashed rgba(0,0,0,.12); }
+.qformula td, .qread td { display: block; border: 0 !important; padding: 0 !important; background: none !important; }
+.qformula td:nth-child(1) { display: inline; font-weight: 700; color: #6b35b5; }
+.qformula td:nth-child(1)::after { content: "  "; }
+.qformula td:nth-child(2) { display: inline; }
+.qformula td:nth-child(3) { margin-top: .15rem; color: #646464; font-size: .95em; }
+.qformula td:nth-child(3)::before { content: "here: "; font-style: italic; }
+.qread td:nth-child(1) { font-family: ui-monospace, Menlo, monospace; font-size: .85em; color: #1f6a96; }
+.qread td:nth-child(1)::before { content: "R: "; font-weight: 700; }
+.qread td:nth-child(2) { margin-top: .15rem; }
+[data-theme="dark"] .qformula td:nth-child(1) { color: #c4a3f0; } [data-theme="dark"] .qread td:nth-child(1) { color: #7cc0e8; }
+.qformula table, .qread table, .qformula tbody, .qread tbody { display: block; width: 100% !important; max-width: none !important; }
+.qformula .table-wrap, .qread .table-wrap, .qformula div:has(> table), .qread div:has(> table) { width: 100%; overflow: visible; }
+
+.qpage > h3, .qpage > p.qtitle { font-family: "Comic Neue", sans-serif; }

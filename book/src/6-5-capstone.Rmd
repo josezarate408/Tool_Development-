@@ -1,8 +1,6 @@
 ```{r setup, include=FALSE}
-library(ggplot2)
+source("../book/src/_illus.R")
 suppressMessages(library(psych))
-theme_set(theme_minimal(base_size = 18) + theme(panel.grid.minor = element_blank()))
-blue <- "#459db9"; orange <- "#ee9040"; green <- "#00854d"; grey <- "#adb5bd"
 raices <- read.csv("raices_scale.csv")
 f <- function(x, k = 2) formatC(x, format = "f", digits = k)
 ```
@@ -12,6 +10,37 @@ After construction, item analysis, reliability, validity, interpretation and IRT
 The district's assessment director asks for a two-page summary she can bring to the school board: "Can we use this scale, and for what?" Every chapter of this book has produced a piece of evidence. Some pieces support the intended use; some point to problems; some show where evidence is still missing.
 
 This chapter assembles them into a **validity argument** (Kane, 2013): the chain of inferences from students' answers to decisions, each backed by evidence or flagged as weak. It's also a review of the whole book, and a template for the technical report you'd write for your own measure.
+
+
+
+<!-- pictures:start -->
+## The chapter in pictures {.unnumbered}
+
+::: {.qnote}
+**The whole chapter in one breath:** gather the evidence from every chapter into one argument, say plainly which uses it supports and which it doesn't, and keep the argument open for new evidence.
+:::
+
+:::: {.qpage}
+::: {.qstep}
+Here's the whole Raíces argument as a chain, colored by how strong each link is. For **program evaluation**, every link holds (with help3 to fix). For **individual referral**, the decision link breaks, so that use isn't supported.
+
+```{r pic1, echo=FALSE, fig.width=5.2, fig.height=2.8}
+lk <- data.frame(x = 1:5, l = c("Scoring", "Generali-\nzation", "Extra-\npolation", "Group\ncomparison", "Decision"), s = c("strong", "strong", "strong", "fix help3", "evaluation only"), c = c(green, green, green, orange, orange))
+ov <- function(cx) { t <- seq(0, 2*pi, length.out = 80); data.frame(x = cx + .62*cos(t), y = .42*sin(t), g = cx) }
+oo <- do.call(rbind, lapply(1:5, ov)); oo$c <- lk$c[oo$g]
+ggplot() + geom_path(data = oo, aes(x, y, group = g, colour = c), linewidth = 5) + scale_colour_identity() + geom_text(data = lk, aes(x, 0, label = l), family = "Comic Relief", size = 3.5, fontface = "bold", lineheight = .85) +
+  geom_text(data = lk, aes(x, -.72, label = s, colour = c), family = "Comic Relief", size = 3.4) + coord_equal(xlim = c(.3, 5.7), ylim = c(-.95, .6)) + void
+```
+:::
+
+::: {.qstep}
+Building a validity argument is like a lawyer's closing statement: every claim points to an exhibit, the weak spots are admitted rather than hidden, and the verdict is about one specific question ("Can we use these scores to evaluate the unit?"), not "Is the test good?"
+:::
+::::
+
+<details class="check"><summary>A neighboring district wants to use Raíces with middle schoolers. Is the scale "already validated" for them?</summary><div>No. Validity evidence is specific to a population and a use; new evidence is needed for younger students in another district.</div></details>
+
+<!-- pictures:end -->
 
 ## From pieces to an argument
 
